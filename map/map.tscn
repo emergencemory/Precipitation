@@ -1,0 +1,183 @@
+[gd_scene format=4 uid="uid://dd77q86r2y44"]
+
+[ext_resource type="Texture2D" uid="uid://d3mbvhh72l8i6" path="res://map/lined_wall_atlas.png" id="1_hgrid"]
+[ext_resource type="Shader" uid="uid://j08wxf46v044" path="res://actor/outline.gdshader" id="2_4hjbm"]
+[ext_resource type="Texture2D" uid="uid://bsrvdgn73h57s" path="res://actor/4_direction_spritesheet.png" id="3_lgq1i"]
+[ext_resource type="Texture2D" uid="uid://d0un10l2tt3eh" path="res://actor/small_rifle_2b0000_R.png" id="4_kxmgb"]
+[ext_resource type="Texture2D" uid="uid://jghuhl2rs64s" path="res://actor/medium_smg_30000_R.png" id="5_e8e5r"]
+[ext_resource type="Texture2D" uid="uid://7xrm61qucgt2" path="res://actor/large_pistol_30000_R.png" id="6_112ik"]
+[ext_resource type="Texture2D" uid="uid://bucfljvcnutg" path="res://actor/G3KA4.png" id="7_i5grx"]
+[ext_resource type="Texture2D" uid="uid://b5su216mvsdij" path="res://actor/shotgun_30000_R.png" id="8_lct0g"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
+texture = ExtResource("1_hgrid")
+margins = Vector2i(10, 10)
+separation = Vector2i(20, 20)
+texture_region_size = Vector2i(60, 60)
+0:0/0 = 0
+0:0/0/terrain_set = 0
+0:0/0/terrain = 0
+0:0/0/terrains_peering_bit/bottom_side = 0
+0:0/0/terrains_peering_bit/left_side = 0
+1:0/0 = 0
+1:0/0/terrain_set = 0
+1:0/0/terrain = 0
+1:0/0/terrains_peering_bit/bottom_side = 0
+1:0/0/terrains_peering_bit/left_side = 0
+1:0/0/terrains_peering_bit/top_side = 0
+2:0/0 = 0
+2:0/0/terrain_set = 0
+2:0/0/terrain = 0
+2:0/0/terrains_peering_bit/right_side = 0
+2:0/0/terrains_peering_bit/bottom_side = 0
+2:0/0/terrains_peering_bit/left_side = 0
+3:0/0 = 0
+3:0/0/terrain_set = 0
+3:0/0/terrain = 0
+3:0/0/terrains_peering_bit/right_side = 0
+3:0/0/terrains_peering_bit/bottom_side = 0
+3:0/0/terrains_peering_bit/left_side = 0
+3:0/0/terrains_peering_bit/top_side = 0
+0:1/0 = 0
+0:1/0/terrain_set = 0
+0:1/0/terrain = 0
+0:1/0/terrains_peering_bit/left_side = 0
+1:1/0 = 0
+1:1/0/terrain_set = 0
+1:1/0/terrain = 0
+1:1/0/terrains_peering_bit/left_side = 0
+1:1/0/terrains_peering_bit/top_side = 0
+2:1/0 = 0
+2:1/0/terrain_set = 0
+2:1/0/terrain = 0
+2:1/0/terrains_peering_bit/right_side = 0
+2:1/0/terrains_peering_bit/left_side = 0
+3:1/0 = 0
+3:1/0/terrain_set = 0
+3:1/0/terrain = 0
+3:1/0/terrains_peering_bit/right_side = 0
+3:1/0/terrains_peering_bit/left_side = 0
+3:1/0/terrains_peering_bit/top_side = 0
+0:2/0 = 0
+0:2/0/terrain_set = 0
+0:2/0/terrain = 0
+0:2/0/terrains_peering_bit/bottom_side = 0
+1:2/0 = 0
+1:2/0/terrain_set = 0
+1:2/0/terrain = 0
+1:2/0/terrains_peering_bit/bottom_side = 0
+1:2/0/terrains_peering_bit/top_side = 0
+2:2/0 = 0
+2:2/0/terrain_set = 0
+2:2/0/terrain = 0
+2:2/0/terrains_peering_bit/right_side = 0
+2:2/0/terrains_peering_bit/bottom_side = 0
+3:2/0 = 0
+3:2/0/terrain_set = 0
+3:2/0/terrain = 0
+3:2/0/terrains_peering_bit/right_side = 0
+3:2/0/terrains_peering_bit/bottom_side = 0
+3:2/0/terrains_peering_bit/top_side = 0
+0:3/0 = 0
+0:3/0/terrain_set = 0
+0:3/0/terrain = 0
+1:3/0 = 0
+1:3/0/terrain_set = 0
+1:3/0/terrain = 0
+1:3/0/terrains_peering_bit/top_side = 0
+2:3/0 = 0
+2:3/0/terrain_set = 0
+2:3/0/terrain = 0
+2:3/0/terrains_peering_bit/right_side = 0
+3:3/0 = 0
+3:3/0/terrain_set = 0
+3:3/0/terrain = 0
+3:3/0/terrains_peering_bit/right_side = 0
+3:3/0/terrains_peering_bit/top_side = 0
+
+[sub_resource type="TileSet" id="TileSet_v0d41"]
+tile_size = Vector2i(60, 60)
+terrain_set_0/mode = 2
+terrain_set_0/terrain_0/name = "Terrain 0"
+terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
+sources/0 = SubResource("TileSetAtlasSource_a0dt8")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4hjbm"]
+shader = ExtResource("2_4hjbm")
+shader_parameter/outline_color = Color(1, 1, 1, 0.94509804)
+shader_parameter/outline_thickness = 2.0000000475
+
+[node name="TileMapLayer" type="TileMapLayer" unique_id=1453585121]
+tile_map_data = PackedByteArray("AAACAAEAAAAAAAEAAAABAAEAAAACAAEAAAAAAAEAAAACAAIAAAAAAAIAAAABAAMAAAACAAMAAAAAAAIAAAAEAAEAAAACAAMAAAACAAQAAAADAAMAAAADAAQAAAACAAEAAAAEAAQAAAACAAEAAAAFAAQAAAABAAEAAAAFAAMAAAAAAAIAAAD9/wIAAAAAAAIAAAD9/wMAAAABAAIAAAD9/wQAAAABAAIAAAD9/wUAAAABAAIAAAD9/wYAAAABAAAAAAD9/wcAAAADAAMAAAD+/wcAAAACAAEAAAD//wcAAAACAAEAAAAAAAcAAAABAAEAAAAAAAYAAAACAAIAAAABAAYAAAACAAEAAAACAAYAAAACAAEAAAADAAYAAAACAAEAAAAEAAYAAAACAAEAAAAFAAYAAAACAAEAAAAGAAYAAAACAAEAAAAHAAYAAAACAAEAAAAIAP7/AAAAAAIAAAAIAP//AAABAAIAAAAIAAAAAAABAAIAAAAIAAEAAAABAAAAAAAIAAIAAAABAAIAAAAIAAMAAAABAAIAAAAIAAQAAAABAAIAAAAIAAUAAAABAAIAAAAIAAYAAAADAAEAAAAHAAEAAAACAAEAAAAGAAEAAAACAAEAAAAFAAEAAAACAAEAAAD//wQAAAAAAAMAAAACAP//AAACAAMAAAADAP//AAACAAEAAAAEAP//AAAAAAEAAAAGAP3/AAABAAMAAAAGAPz/AAACAAIAAAAHAPz/AAADAAEAAAAIAPz/AAACAAEAAAAJAPz/AAACAAEAAAAKAPz/AAACAAAAAAAKAP3/AAABAAMAAAALAAAAAAAAAAIAAAALAAEAAAABAAIAAAALAAIAAAADAAIAAAALAAMAAAADAAIAAAALAAQAAAABAAIAAAALAAUAAAABAAIAAAALAAYAAAADAAEAAAD9////AAABAAMAAAD9//7/AAABAAIAAAD9//3/AAACAAIAAAD+//3/AAACAAEAAAD///3/AAACAAEAAAAAAP3/AAABAAEAAAAAAPz/AAADAAIAAAABAPz/AAADAAEAAAACAPz/AAADAAEAAAADAPz/AAAAAAEAAAACAPv/AAABAAAAAAACAPr/AAABAAIAAAACAPn/AAACAAIAAAADAPn/AAACAAEAAAAEAPn/AAACAAEAAAAFAPn/AAACAAEAAAAGAPn/AAACAAEAAAAHAPn/AAAAAAAAAAAHAPr/AAADAAIAAAAHAPv/AAABAAIAAAAPAAMAAAABAAAAAAAOAAMAAAADAAMAAAAMAAMAAAABAAEAAAAMAAIAAAAAAAAAAAAOAAIAAAACAAIAAAAPAAIAAAABAAAAAAAPAAEAAAAAAAIAAAAPAP3/AAABAAMAAAAPAPz/AAAAAAAAAAABAPv/AAACAAAAAAAAAPv/AAACAAAAAAD///v/AAACAAEAAAD+//v/AAACAAEAAAD9//v/AAACAAEAAAD8//v/AAACAAEAAAD7//v/AAACAAEAAAD6//v/AAACAAEAAAD5//v/AAACAAIAAAD5//z/AAABAAAAAAD5//3/AAABAAIAAAD5//7/AAABAAIAAAD5////AAABAAAAAAD5/wAAAAABAAIAAAD5/wEAAAABAAAAAAD5/wIAAAABAAIAAAD5/wMAAAABAAIAAAD5/wQAAAABAAAAAAD5/wUAAAABAAIAAAD6/wYAAAACAAEAAAD7/wYAAAACAAEAAAD8/wYAAAACAAEAAAD5/wYAAAADAAMAAAAJAAYAAAACAAEAAAAKAAYAAAACAAEAAAAMAAYAAAACAAEAAAANAAYAAAACAAEAAAAOAAYAAAACAAEAAAAPAAUAAAABAAIAAAAPAAQAAAADAAIAAAAPAAYAAAABAAEAAAASAP7/AAADAAMAAAATAP7/AAABAAEAAAASAP3/AAACAAIAAAATAP3/AAAAAAAAAAALAPz/AAACAAEAAAAMAPz/AAACAAEAAAANAPz/AAACAAEAAAAOAPz/AAACAAEAAAAIAPr/AAACAAEAAAAJAPr/AAACAAEAAAAKAPr/AAACAAEAAAALAPr/AAACAAEAAAAMAPr/AAACAAEAAAANAPr/AAACAAEAAAAOAPr/AAACAAEAAAAPAPr/AAACAAEAAAAQAAQAAAACAAEAAAARAAQAAAABAAEAAAARAAMAAAACAAIAAAASAAMAAAABAAEAAAASAAIAAAACAAIAAAATAAIAAAACAAEAAAAUAAIAAAACAAEAAAAVAAIAAAABAAEAAAAVAAEAAAACAAIAAAAWAAEAAAABAAEAAAAWAAAAAAACAAIAAAAXAP//AAACAAIAAAAYAP7/AAABAAIAAAAYAP3/AAABAAIAAAAYAPz/AAAAAAAAAAAXAPz/AAACAAEAAAAWAPz/AAACAAEAAAAVAPz/AAADAAMAAAAVAPv/AAAAAAAAAAAUAPv/AAACAAEAAAATAPv/AAACAAEAAAASAPv/AAACAAEAAAARAPv/AAADAAMAAAARAPr/AAAAAAAAAAAQAPr/AAACAAEAAAAYAP//AAABAAAAAAAYAAAAAAABAAEAAAAXAAAAAAADAAEAAAD4//z/AAACAAEAAAD3//z/AAACAAEAAAD2//z/AAACAAIAAAD2//3/AAABAAIAAAD2//7/AAABAAIAAAD2////AAADAAMAAAD3////AAACAAEAAAD4////AAACAAEAAAD4/wEAAAACAAEAAAD3/wEAAAACAAEAAAD2/wEAAAACAAIAAAD2/wIAAAABAAIAAAD2/wMAAAABAAIAAAD3/wQAAAACAAEAAAD4/wQAAAACAAEAAAD2/wQAAAADAAMAAAA=")
+tile_set = SubResource("TileSet_v0d41")
+
+[node name="4DirectionSpritesheet" type="Sprite2D" parent="." unique_id=387677810]
+self_modulate = Color(0.9019608, 0.9019608, 0.42352942, 1)
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(432, 139)
+texture = ExtResource("3_lgq1i")
+hframes = 3
+vframes = 4
+
+[node name="4DirectionSpritesheet2" type="Sprite2D" parent="." unique_id=1540026377]
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(331, -45)
+texture = ExtResource("3_lgq1i")
+hframes = 3
+vframes = 4
+frame = 2
+
+[node name="4DirectionSpritesheet3" type="Sprite2D" parent="." unique_id=59440116]
+self_modulate = Color(0, 1, 1, 1)
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(211, 82)
+texture = ExtResource("3_lgq1i")
+hframes = 3
+vframes = 4
+
+[node name="4DirectionSpritesheet4" type="Sprite2D" parent="." unique_id=1057941861]
+self_modulate = Color(1, 0.43529412, 1, 1)
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(-87, 260)
+texture = ExtResource("3_lgq1i")
+hframes = 3
+vframes = 4
+frame = 2
+
+[node name="4DirectionSpritesheet5" type="Sprite2D" parent="." unique_id=2058377005]
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(25, -96)
+texture = ExtResource("3_lgq1i")
+hframes = 3
+vframes = 4
+frame = 2
+
+[node name="SmallRifle2b0000R" type="Sprite2D" parent="." unique_id=1914748579]
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(214, 93)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_kxmgb")
+
+[node name="MediumSmg30000R" type="Sprite2D" parent="." unique_id=965456352]
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(325, -27)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("5_e8e5r")
+
+[node name="LargePistol30000R" type="Sprite2D" parent="." unique_id=1400455879]
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(424, 151.99998)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("6_112ik")
+
+[node name="G3ka4" type="Sprite2D" parent="." unique_id=681745958]
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(35, -83)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_i5grx")
+
+[node name="Shotgun30000R" type="Sprite2D" parent="." unique_id=623768878]
+material = SubResource("ShaderMaterial_4hjbm")
+position = Vector2(-79.99997, 273)
+scale = Vector2(0.2, 0.2)
+texture = ExtResource("8_lct0g")
