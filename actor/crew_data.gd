@@ -106,6 +106,15 @@ static func deserialize(data : Dictionary) -> CrewData:
 	crew_member.inventory = data.get("inventory", {})
 	return crew_member
 
+func serialize() -> Dictionary:
+	var crew_dict : Dictionary = {}
+	crew_dict["id"] = id
+	crew_dict["level"] = level
+	crew_dict["xp"] = xp
+	crew_dict["stats"] = stats
+	crew_dict["inventory"] = inventory
+	return crew_dict
+
 func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
 	if current_state == CrewState.DEAD or not is_instance_valid(current_cell) or not is_instance_valid(target_cell):
 		return false
