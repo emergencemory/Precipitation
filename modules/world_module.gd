@@ -54,19 +54,6 @@ const CHUNK_RADIUS : int = 5
 const CHUNK_DIAMETER : int = CHUNK_RADIUS * 2 + 1
 const GROUND_TILES_PER_CHUNK : int = CHUNK_DIAMETER * CHUNK_DIAMETER
 
-static func deterministic_randi(min_value : int = -2147483648, max_value : int = 2147483647, deterministic_var : Variant = 0, salt : int = 0) -> int:
-	var result : int = 0
-	if deterministic_var == null or min_value > max_value:
-		if OS.is_debug_build():
-			printerr("deterministic_randi called with max: " + str(max_value) + ", min: " + str(min_value) + ", var: " + str(deterministic_var) + ", returning lowest")
-			print_stack()
-		return mini(max_value, min_value)
-	else:
-		var range_size : int = max_value - min_value + 1
-		result = hash([Globals.rng_seed, deterministic_var, salt])
-		result = min_value + result % range_size
-	return result
-
 
 static func get_square_radius_neighbors(center: Vector2i, radius : int = 1) -> Array[Vector2i]:
 	var result : Array[Vector2i] = []

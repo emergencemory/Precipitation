@@ -2,21 +2,22 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jghuhl2rs64s"
-path="res://.godot/imported/medium_smg_30000_R.png-25bdbd2dcce3e81319598eb435707852.ctex"
+uid="uid://b5su216mvsdij"
+path="res://.godot/imported/shotgun.png-fc4363fe9c0fabfc73c78b4ee580357e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://actor/medium_smg_30000_R.png"
-dest_files=["res://.godot/imported/medium_smg_30000_R.png-25bdbd2dcce3e81319598eb435707852.ctex"]
+source_file="res://actor/shotgun.png"
+dest_files=["res://.godot/imported/shotgun.png-fc4363fe9c0fabfc73c78b4ee580357e.ctex"]
 
 [params]
 
 compress/mode=0
 compress/high_quality=false
+compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
@@ -25,6 +26,8 @@ compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=false
+mipmaps/alpha_test_threshold=0.5
 roughness/mode=0
 roughness/src_normal=""
 process/channel_remap/red=0

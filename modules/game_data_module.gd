@@ -1,6 +1,348 @@
 extends RefCounted
 class_name GameData
 
-const PROFILE_TEMPLATE : Dictionary = {
-	
+#TODO add none and ammo
+const ITEM_ICONS : Dictionary = {
+	ItemType.PISTOL : preload("res://actor/pistol.png"),
+	ItemType.SMG : preload("res://actor/smg.png"),
+	ItemType.SHOTGUN : preload("res://actor/shotgun.png"),
+	ItemType.CARBINE : preload("res://actor/carbine.png"),
+	ItemType.BATTLE_RIFLE : preload("res://actor/battle_rifle.png"),
 }
+
+enum ItemClass {
+	NO_CLASS,
+	WEAPON,
+	AMMO,
+}
+
+const STRING_TO_ITEM_CLASS: Dictionary[String, ItemClass] = {
+	"no_class" : ItemClass.NO_CLASS,
+	"weapon" : ItemClass.WEAPON,
+	"ammo" : ItemClass.AMMO,
+}
+
+enum ItemAttribute {
+	NO_ATTRIBUTE,
+	CLASS,
+	AMMO_CAPACITY,
+	MAX_STACK,
+	BASE_DAMAGE,
+	BASE_PENETRATION,
+	ACCURACY_MOD,
+	AMMO_TYPE,
+}
+
+const STRING_TO_ITEM_ATTRIBUTE: Dictionary[String, ItemAttribute] = {
+	"no_attribute" : ItemAttribute.NO_ATTRIBUTE,
+	"class" : ItemAttribute.CLASS,
+	"ammo_capacity" : ItemAttribute.AMMO_CAPACITY,
+	"max_stack" : ItemAttribute.MAX_STACK,
+	"base_damage" : ItemAttribute.BASE_DAMAGE,
+	"base_penetration" : ItemAttribute.BASE_PENETRATION,
+	"accuracy_mod" : ItemAttribute.ACCURACY_MOD,
+	"ammo_type" : ItemAttribute.AMMO_TYPE,
+}
+
+enum ItemType {
+	NO_ITEM,
+	PISTOL,
+	AMMO_PISTOL,
+	SMG,
+	AMMO_SMG,
+	SHOTGUN,
+	AMMO_SHOTGUN,
+	CARBINE,
+	AMMO_CARBINE,
+	BATTLE_RIFLE,
+	AMMO_BATTLE_RIFLE
+}
+
+const STRING_TO_ITEM_TYPE: Dictionary[String, ItemType] = {
+	"no_item" : ItemType.NO_ITEM,
+	"pistol": ItemType.PISTOL,
+	"pistol_ammo": ItemType.AMMO_PISTOL,
+	"smg": ItemType.SMG,
+	"smg_ammo": ItemType.AMMO_SMG,
+	"shotgun": ItemType.SHOTGUN,
+	"shotgun_ammo": ItemType.AMMO_SHOTGUN,
+	"carbine": ItemType.CARBINE,
+	"carbine_ammo": ItemType.AMMO_CARBINE,
+	"battle_rifle": ItemType.BATTLE_RIFLE,
+	"battle_rifle_ammo": ItemType.AMMO_BATTLE_RIFLE
+}
+
+static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
+	ItemType.NO_ITEM					: {
+		ItemAttribute.CLASS				: ItemClass.NO_CLASS,
+		ItemAttribute.AMMO_CAPACITY		: 0,
+		ItemAttribute.MAX_STACK			: 0,
+		ItemAttribute.BASE_DAMAGE		: 0.0,
+		ItemAttribute.BASE_PENETRATION	: 0.0,
+		ItemAttribute.ACCURACY_MOD		: 0.0,
+		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+	},
+	ItemType.PISTOL					: {
+		ItemAttribute.CLASS				: ItemClass.WEAPON,
+		ItemAttribute.AMMO_CAPACITY		: 7,
+		ItemAttribute.MAX_STACK			: 1,
+		ItemAttribute.BASE_DAMAGE		: 25.0,
+		ItemAttribute.BASE_PENETRATION	: 30.0,
+		ItemAttribute.ACCURACY_MOD		: 0.6,
+		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_PISTOL,
+	},
+	ItemType.AMMO_PISTOL			: {
+		ItemAttribute.CLASS				: ItemClass.AMMO,
+		ItemAttribute.AMMO_CAPACITY		: 0,
+		ItemAttribute.MAX_STACK			: 70,
+		ItemAttribute.BASE_DAMAGE		: 0.0,
+		ItemAttribute.BASE_PENETRATION	: 0.0,
+		ItemAttribute.ACCURACY_MOD		: 0.0,
+		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+	},
+	ItemType.SMG					: {
+		ItemAttribute.CLASS				: ItemClass.WEAPON,
+		ItemAttribute.AMMO_CAPACITY		: 30,
+		ItemAttribute.MAX_STACK			: 1,
+		ItemAttribute.BASE_DAMAGE		: 17.0,
+		ItemAttribute.BASE_PENETRATION	: 15.0,
+		ItemAttribute.ACCURACY_MOD		: 0.4,
+		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SMG,
+	},
+	ItemType.AMMO_SMG				: {
+		ItemAttribute.CLASS				: ItemClass.AMMO,
+		ItemAttribute.AMMO_CAPACITY		: 0,
+		ItemAttribute.MAX_STACK			: 270,
+		ItemAttribute.BASE_DAMAGE		: 0.0,
+		ItemAttribute.BASE_PENETRATION	: 0.0,
+		ItemAttribute.ACCURACY_MOD		: 0.0,
+		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+	},
+	ItemType.SHOTGUN				: {
+		ItemAttribute.CLASS				: ItemClass.WEAPON,
+		ItemAttribute.AMMO_CAPACITY		: 8,
+		ItemAttribute.MAX_STACK			: 1,
+		ItemAttribute.BASE_DAMAGE		: 75.0,
+		ItemAttribute.BASE_PENETRATION	: 5.0,
+		ItemAttribute.ACCURACY_MOD		: 0.2,
+		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SHOTGUN,
+	},
+	ItemType.AMMO_SHOTGUN			: {
+		ItemAttribute.CLASS				: ItemClass.AMMO,
+		ItemAttribute.AMMO_CAPACITY		: 0,
+		ItemAttribute.MAX_STACK			: 40,
+		ItemAttribute.BASE_DAMAGE		: 0.0,
+		ItemAttribute.BASE_PENETRATION	: 0.0,
+		ItemAttribute.ACCURACY_MOD		: 0.0,
+		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+	},
+	ItemType.CARBINE				: {
+		ItemAttribute.CLASS				: ItemClass.WEAPON,
+		ItemAttribute.AMMO_CAPACITY		: 30,
+		ItemAttribute.MAX_STACK			: 1,
+		ItemAttribute.BASE_DAMAGE		: 45.0,
+		ItemAttribute.BASE_PENETRATION	: 60.0,
+		ItemAttribute.ACCURACY_MOD		: 0.9,
+		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_CARBINE,
+	},
+	ItemType.AMMO_CARBINE			: {
+		ItemAttribute.CLASS				: ItemClass.AMMO,
+		ItemAttribute.AMMO_CAPACITY		: 0,
+		ItemAttribute.MAX_STACK			: 120,
+		ItemAttribute.BASE_DAMAGE		: 0.0,
+		ItemAttribute.BASE_PENETRATION	: 0.0,
+		ItemAttribute.ACCURACY_MOD		: 0.0,
+		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+	},
+	ItemType.BATTLE_RIFLE			: {
+		ItemAttribute.CLASS				: ItemClass.WEAPON,
+		ItemAttribute.AMMO_CAPACITY		: 20,
+		ItemAttribute.MAX_STACK			: 1,
+		ItemAttribute.BASE_DAMAGE		: 60,
+		ItemAttribute.BASE_PENETRATION	: 80.0,
+		ItemAttribute.ACCURACY_MOD		: 0.8,
+		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_BATTLE_RIFLE,
+	},
+	ItemType.AMMO_BATTLE_RIFLE		: {
+		ItemAttribute.CLASS				: ItemClass.AMMO,
+		ItemAttribute.AMMO_CAPACITY		: 0,
+		ItemAttribute.MAX_STACK			: 100,
+		ItemAttribute.BASE_DAMAGE		: 0.0,
+		ItemAttribute.BASE_PENETRATION	: 0.0,
+		ItemAttribute.ACCURACY_MOD		: 0.0,
+		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+	},
+}
+
+enum EnumType {
+	ItemClass,
+	ItemAttribute,
+	ItemType,
+}
+
+const STRING_TO_ENUM_ARRAY : Array[Dictionary] = [
+	STRING_TO_ITEM_CLASS,
+	STRING_TO_ITEM_ATTRIBUTE,
+	STRING_TO_ITEM_TYPE,
+]
+ 
+static var enum_to_string_array : Array[Dictionary] = []
+	#ResourceType_to_string_dict,
+
+static func initialize_enum_to_string_array() -> void:
+	for dictionary : Dictionary in STRING_TO_ENUM_ARRAY:
+		enum_to_string_array.append(invert_dictionary(dictionary))
+
+static func invert_dictionary(dictionary: Dictionary) -> Dictionary:
+	var inverted: Dictionary = {}
+	for key : Variant in dictionary.keys():
+		var value : Variant = dictionary[key]
+		inverted[value] = key
+	return inverted
+static func normalize_enum(value : Variant) -> Variant:
+	if value is String:
+		var string_value : String = value
+		string_value = string_value.to_snake_case()
+		for string_to_enum_dict : Dictionary in STRING_TO_ENUM_ARRAY:
+			if string_to_enum_dict.get(string_value, null) != null:
+				value = string_to_enum_dict[string_value]
+				break
+
+	elif value is Array:
+		var value_array : Array = value
+		var new_csv_array : Array = []
+		var err : Error = new_csv_array.resize(value_array.size()) as Error
+		if not err == OK:
+			if OS.is_debug_build():
+				printerr("⛔ERROR: Failed to resize new_csv_array to size: ", value_array.size(), " with error: ", err)
+		var i : int = 0
+		for item : Variant in value_array:
+			item = normalize_enum(item)
+			new_csv_array[i] = item
+			i += 1
+		value = new_csv_array
+	elif value is Dictionary:
+		var value_dict : Dictionary = value
+		var new_csv_dict : Dictionary = {}
+		for key : Variant in value_dict.keys():
+			var normalized_key : Variant = normalize_enum(key)
+			new_csv_dict[normalized_key] = normalize_enum(value[key])
+		value = new_csv_dict
+	return value
+
+static func is_valid_enum(enum_type: EnumType, value : Variant) -> bool:
+	if not value is int or value < 0:
+		if OS.is_debug_build():
+			printerr("⛔ERROR: Value is not an int or is negative for enum conversion: " + str(value))
+			print_stack()
+		return false
+	if enum_type < 0 or enum_type >= STRING_TO_ENUM_ARRAY.size():
+		if OS.is_debug_build():
+			printerr("⛔ERROR: Invalid enum type: " + str(enum_type))
+			print_stack()
+		return false
+	var enum_dict : Dictionary = STRING_TO_ENUM_ARRAY[enum_type]
+	if not value < enum_dict.size():
+		if OS.is_debug_build():
+			printerr("⛔ERROR: Invalid value for enum type: " + str(enum_type) + ", value: " + str(value))
+			print_stack()
+		return false
+	return true
+
+static func convert_enum_to_string(enum_type: EnumType, enum_value : Variant) -> String:
+	if enum_type < 0 or enum_type >= enum_to_string_array.size():
+		if OS.is_debug_build():
+			printerr("⛔ERROR: Invalid enum type: " + str(enum_type))
+		return ""
+	var dictionary : Dictionary = enum_to_string_array[enum_type]
+	if not dictionary.has(enum_value):
+		if OS.is_debug_build():
+			printerr("⛔ERROR: Enum value not found in dictionary for type: " + str(enum_type) + ", value: " + str(enum_value) + ", allowed values: " + str(dictionary.keys()) + " and strings " + str(dictionary.values()))
+			print_stack()
+		return ""
+	return dictionary[enum_value]
+
+const PROFILE_TEMPLATE : Dictionary = {
+	"profile_id" : "",
+	"ship_name" : "",
+	"crew" : [],
+	"money" : 1000.0,
+	"created_at" : 0.0,
+	"saved_at" : 0.0,
+	"stats" : {
+		"wins" : 0,
+		"losses" : 0,
+		"lost_crew" : [],
+	}
+}
+
+const CREW_FIRST_NAMES : Array = [
+	"Amos", "Naomi", "Alex", "James", "Roberta", "Josephus", "Camina", "Klaes", "Clarissa", "Anderson",
+	"Silas", "Garrick", "Marcus", "Nathaniel", "Vance", "Kael", "Tarek", "Rourke", "Cassian", "Mercer",
+	"Dev", "Orson", "Theron", "Gabriel", "Darius", "Soren", "Zane", "Wade", "Conrad", "Jonas",
+	"Knox", "Kane", "Jax", "Sterling", "Ridley", "Dax", "Vanya", "Astrid", "Kira", "Sabine",
+	"Mara", "Oksana", "Belen", "Tycho", "Vector", "Cross", "Kepler", "Rook", "Pike", "Harlan",
+	"Tobin", "Severin", "Aurelian", "Cyras", "Mordain", "Caius", "Valerius", "Thaddeus", "Corvus", "Bram",
+	"Dorian", "Elias", "Ephraim", "Felix", "Gideon", "Hadrian", "Hector", "Ignatius", "Jasper", "Julian",
+	"Kellan", "Lucius", "Malcolm", "Magnus", "Orin", "Percival", "Quentin", "Rowan", "Samson", "Theodore",
+	"Ulric", "Victor", "Wallace", "Xander", "Zachary", "Ambrose", "Belisard", "Callum", "Draker", "Evander"
+]
+
+const CREW_LAST_NAMES : Array = [
+	"Vance", "Holden", "Chen", "Nagata", "Volkov", "Mercer", "Cross", "Krenshaw", "Vane", "Tycho",
+	"Sterling", "Stryker", "Apex", "Vector", "Ironclad", "Coldwell", "Richter", "Carver", "Theron", "Brand",
+	"Voss", "Frost", "Varga", "Solano", "Petrov", "Sinclair", "Calder", "Blackwood", "Hayes", "Novak",
+	"Karr", "Drake", "Briggs", "Hale", "Thorne", "Steele", "Vex", "Rasmussen", "Proctor", "Graves",
+	"Stern", "Kepler", "Castellan", "Kovacs", "O'Reilly", "Sovereign", "Kildare", "Bane", "Hawke", "Stroud",
+	"Vanderbilt", "Ironwood", "Riggs", "Hardy", "Corvus", "Ashford", "Drummer", "Stanton", "Davenport", "Brunner",
+	"Kaelen", "Blackwell", "Ironmark", "Steelwind", "Voidwright", "Ethercoil", "Fluxward", "Coreman", "Drivewright", "Hullmark",
+	"Aftward", "Vectorborne", "Gridwell", "Relayman", "Thruster", "Burnside", "Riftward", "Gimbal", "Inertial", "Bulkhead"
+]
+
+const SHIP_PREFIX : Array = [
+	"Aegis", "Apex", "Archon", "Astro", "Astra", "Boreas", "Centauri", "Cerberus", "Chrono", "Cobalt",
+	"Vector", "Dawn", "Eclipse", "Hyperion", "Iron", "Leviathan", "Zenith", "Obsidian", "Orion", "Nova",
+	"Polaris", "Sol", "Stellar", "Tempest", "Vanguard", "Void", "Helios", "Titan", "Spectre", "Phantom",
+	"Dread", "Talon", "Nebula", "Quantum", "Pulsar", "Crimson", "Solar", "Celestial", "Kinetic", "Thermal",
+	"Inertial", "Null", "Prime", "Alpha", "Omega", "Atlas", "Hermes", "Prometheus", "Valiant", "Resolute",
+	"Defiant", "Dauntless", "Endeavour", "Intrepid", "Vengeance", "Thunder", "Shadow", "Ghost", "Rogue", "Ironclad",
+	"Hard", "Cold", "Steel", "Ashen", "Ebon", "Gale", "Frost", "Storm", "Grit", "Forge",
+	"Corrid", "Trench", "Bastion", "Sentinel", "Warden", "Bulwark", "Vigil", "Beacon", "Flux", "Parallax"
+]
+
+const SHIP_SUFFIX_JOINED : Array = [
+	"wing", "runner", "breaker", "forge", "star", "spire", "borne", "rider", "spear", "claw",
+	"reach", "crest", "craft", "scout", "vanguard", "ward", "strike", "pulse", "bound", "lance",
+	"blade", "keep", "hold", "drift", "vector", "weaver", "walker", "shaper", "seeker", "chaser",
+	"hammer", "anvil", "hull", "core", "burn", "drive", "spark", "line", "mark", "trail",
+	"ship", "vessel", "hauler", "miner", "freighter", "cutter", "skiff", "corvette", "frigate", "cruiser",
+	"titan", "bastion", "bulwark", "station", "array", "platform", "outpost", "relay", "terminal", "hub",
+	"complex", "depot", "vault", "dock", "yard", "foundry", "refinery", "furnace", "engine", "rig",
+	"barge", "tender", "dredge", "tug", "spike", "shield", "ram", "breacher", "infiltrator", "interceptor"
+]
+
+const SHIP_SUFFIX_SPACED : Array = [
+	" Heavy", " Class", " Protocol", " Prime", " Station", " Array", " Carrier", " Vanguard", " Runner", " Dreadnought",
+	" Cruiser", " Frigate", " Corvette", " Cutter", " Hauler", " Rig", " Sentinel", " Platform", " Outpost", " Facility",
+	" Hub", " Complex", " Terminal", " Bastion", " Citadel", " Relay", " Beacon", " Vector", " Apex", " Initiative",
+	" Dynamics", " Corp", " Logistics", " Transport", " Interceptor", " Breacher", " Dread", " Titan", " Freighter", " Miner",
+	" Dredge", " Barge", " Tender", " Skiff", " Vessel", " Craft", " Strike", " Force", " Armada", " Squadron",
+	" Division", " Fleet", " Wing", " Command", " Core", " System", " Network", " Grid", " Matrix", " Engine",
+	" Reactor", " Vault", " Depot", " Dock", " Drydock", " Yard", " Foundry", " Refinery", " Furnace", " Sanctum"
+]
+
+
+
+const MAX_CREW : int = 9
+
+static func generate_crew_name() -> String: 
+	var first_name : String = CREW_FIRST_NAMES.pick_random()
+	var last_name : String  = CREW_LAST_NAMES.pick_random()
+	return first_name + " " + last_name
+
+static func generate_ship_name() -> String:
+	var roll : float = randf()
+	if roll < (float(SHIP_SUFFIX_JOINED.size()) / (float(SHIP_SUFFIX_JOINED.size()) + float(SHIP_SUFFIX_SPACED.size()))):
+
+		return SHIP_PREFIX.pick_random() + SHIP_SUFFIX_JOINED.pick_random()
+	return SHIP_PREFIX.pick_random() + SHIP_SUFFIX_SPACED.pick_random()

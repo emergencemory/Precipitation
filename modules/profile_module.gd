@@ -82,7 +82,7 @@ static func _cull_outdated_profiles(profiles : Array[Dictionary]) -> Array:
 	return valid_profiles
 
 
-static func get_profiles() -> Array:
+static func get_profiles() -> Array[Dictionary]:
 	if OS.get_name() == "Web":
 		return _get_profiles_web()
 	else:
@@ -167,8 +167,8 @@ static func _delete_profile_web(profile_id : String) -> void:
 
 
 ## Native OS
-static func _get_profiles_native() -> Array:
-	var profiles : Array = []
+static func _get_profiles_native() -> Array[Dictionary]:
+	var profiles : Array[Dictionary] = []
 	var dir : DirAccess = DirAccess.open(PROFILE_DIR)
 	if not dir:
 		return profiles
@@ -230,32 +230,45 @@ static func _delete_profile_native(_profile_id : String) -> void:
 ## Generation/Formatting functions
 
 
-static func generate_new_profile() -> Dictionary:
-	var new_character : Dictionary = GameDataResource.CHARACTER_TEMPLATE.duplicate(true)#generate_new_character(true, GameDataResource.CharacterType.HUMAN)
-	new_character["name"] = character_data.get("name", GameDataResource.generate_name(GameDataResource.CharacterType.HUMAN))
-	new_character["portrait_index"] = character_data.get("portrait_index", GameDataResource.generate_portrait_index(GameDataResource.CharacterType.HUMAN))
-	new_character["line_color_index"] = character_data.get("line_color_index", GameDataResource.generate_line_color_index(GameDataResource.CharacterType.HUMAN))
-	new_character["fill_color_index"] = character_data.get("fill_color_index", GameDataResource.generate_fill_color_index(GameDataResource.CharacterType.HUMAN))
-	new_character["personality"] = character_data.get("personality", GameDataResource.generate_personality_index(GameDataResource.CharacterType.HUMAN))
-	new_character["id"] = new_character["name"] + "_" + HelperModule.get_random_string(16)
-	var new_profile_id : String = new_character["name"] + " " + str(randi() % 10000)
+static func generate_new_profile(ship_name : String = "") -> Dictionary:
 	var new_profile : Dictionary = GameData.PROFILE_TEMPLATE.duplicate(true)
-	new_profile["profile_id"] = new_profile_id
-	new_profile["owner_id"] = Online.user_id
-	if new_profile["owner_id"] == "":
-		new_profile["owner_id"] = Online.device_id
-	new_profile["stats"]["created"] = int(Time.get_unix_time_from_system())
-	new_profile["character"] = new_character
-	new_profile["companion_offer"] = GameDataResource.generate_new_character(GameData.CharacterType.HUMAN)
-	new_profile["stats"]["overmap_seed"] = map_seed
-	if OS.is_debug_build():
-		print("Overmap seed for new profile: " + str(map_seed))
+	if ship_name == "":
+		ship_name = GameData.generate_ship_name()
+	new_profile["ship_name"] = ship_name
+	new_profile["profile_id"] = ship_name + "_" + HelperModule.get_random_string(16)
+	new_profile["created_at"] = Time.get_unix_time_from_system()
+	var new_crew : Array[CrewData] = []#new_profile.get("crew", [])
+	new_profile["crew"] = fill_missing_crew(new_crew)
 	return new_profile
 
-func _serialize_profile(profile : Dictionary) -> Dictionary:
-	var serialized_profile : Dictionary = profile.duplicate()
+static func _serialize_profile(profile : Dictionary) -> Dictionary:
+	var serialized_profile : Dictionary = profile.duplicate(true)
+	var deserialized_crew : Array[CrewData] = profile.get("crew", [])
+	var serialized_crew : Array = []
+	for deserialized_crew_data in deserialized_crew:
+		var serialized_crew_data : Dictionary = deserialized_crew_data.serialize()
+		serialized_crew.append(serialized_crew_data)
+	serialized_profile["crew"] = serialized_crew
+	
 	return serialized_profile
 
-func _deserialize_profile(profile : Dictionary) -> Dictionary:
-	var deserialized_profile : Dictionary = profile.duplicate()
+static func _deserialize_profile(profile : Dictionary) -> Dictionary:
+	var deserialized_profile : Dictionary = profile.duplicate(true)
+	var serialized_crew : Array = profile.get("crew", [])
+	var deserialized_crew : Array[CrewData] = []
+	for serialized_crew_data in serialized_crew:
+		var deserialized_crew_data : CrewData = CrewData.deserialize(serialized_crew_data)
+		deserialized_crew.append(deserialized_crew_data)
+	deserialized_profile["crew"] = deserialized_crew
 	return deserialized_profile
+
+static func fill_missing_crew(crew : Array[CrewData]) -> Array[CrewData]:
+	#var duplicate_profile : Dictionary = profile.duplicate(true)
+	#if not duplicate_profile.has("crew"):
+	#	duplicate_profile["crew"] = []
+	#var crew : Array[CrewData] = duplicate_profile.get("crew", [])
+	while crew.size() < GameData.MAX_CREW:
+		var new_crew : CrewData = CrewData.generate()
+		crew.append(new_crew)
+	#profile["crew"] = crew
+	return crew

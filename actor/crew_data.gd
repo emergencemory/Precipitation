@@ -19,12 +19,13 @@ enum ActionType {
 	HUNKER,
 	SET_OVERWATCH,
 	SHOOT,
+	RELOAD,
 	TAKE_DAMAGE,
 	DIE,
 }
 
 enum StatType {
-	MAX_HEALTH,
+	HEALTH,
 	AGILITY,
 	MARKSMANSHIP,
 	MECHANICAL,
@@ -33,9 +34,9 @@ enum StatType {
 	HELMESMANSHIP,
 	SHIP_WEAPONS,
 }
-
+const BASE_HEALTH : float = 50.0
 const BASE_SKILL_POINTS : float = 160.0
-const MAX_ACTION_POINTS = 2
+const MAX_ACTION_POINTS : int = 2
 const ACTION_POINT_COST : Dictionary[ActionType, int] = {
 	ActionType.PASS: 0,
 	ActionType.UNSTRAP: 1,
@@ -46,6 +47,7 @@ const ACTION_POINT_COST : Dictionary[ActionType, int] = {
 	ActionType.HUNKER: 2,
 	ActionType.SET_OVERWATCH : 0,
 	ActionType.SHOOT: 2,
+	ActionType.RELOAD : 2,
 	ActionType.TAKE_DAMAGE: 2,
 	ActionType.DIE: 2,
 }
@@ -55,10 +57,13 @@ var current_action :  ActionType = ActionType.PASS
 var current_action_points : int = 2
 var current_cell : CellData = null
 var line_of_sight_targets : Array[CrewData] = []
+var max_health : float = BASE_HEALTH
 var current_health : float = 0.0
+var current_item : GameData.ItemType = GameData.ItemType.NO_ITEM
+var current_ammo : int = 0
 
 var stats : Dictionary[StatType, Variant] = {
-	StatType.MAX_HEALTH: 0.0, # current/max modifies effectiveness
+	StatType.HEALTH: 0.0, # current/max modifies effectiveness
 	StatType.AGILITY: 0.0, # move distance and initiative
 	StatType.MARKSMANSHIP: 0.0, # boarding phase shot chance mod
 	StatType.MECHANICAL: 0.0, # repair modifier (combine with the system skill)
@@ -67,15 +72,20 @@ var stats : Dictionary[StatType, Variant] = {
 	StatType.HELMESMANSHIP: 0.0, # navigaion advantage (combined with power to engines)
 	StatType.SHIP_WEAPONS: 0.0, # ship weapons effectiveness
 }
+var name : String = ""
 var id : String = ""
 var level : int = 0
 var xp : float = 0.0
-var inventory : Dictionary = {} #TODO make item data for weapons/ammo
+var inventory : Dictionary[GameData.ItemType, int] = {
+	GameData.ItemType.PISTOL : 1,
+	GameData.ItemType.AMMO_PISTOL : 70,
+}
+
 
 static func generate() -> CrewData:
 	var crew_member : CrewData = CrewData.new()
-	crew_member.id = HelperModule.get_random_string(16)
-	
+	crew_member.name = GameData.generate_crew_name()
+	crew_member.id = crew_member.name + "_" + HelperModule.get_random_string(16)
 	crew_member.level = 1
 	crew_member.xp = 0.0
 	var stat_list : Array[StatType] = crew_member.stats.keys().duplicate()
@@ -83,7 +93,7 @@ static func generate() -> CrewData:
 	var remaining_skill_points : float = BASE_SKILL_POINTS
 	var remaining_stat_types : int = stat_list.size()
 	for stat_type : StatType in stat_list:
-		var stat_value = (remaining_skill_points / remaining_stat_types) * randf()
+		var stat_value : float = (remaining_skill_points / remaining_stat_types) * randf()
 		crew_member.stats[stat_type] = stat_value
 		remaining_skill_points -= stat_value
 		remaining_stat_types -= 1
@@ -92,7 +102,9 @@ static func generate() -> CrewData:
 		var stat_value : float = minf(remaining_skill_points, 1.0)
 		crew_member.stats[stat_type] += stat_value
 		remaining_skill_points -= stat_value
-
+	crew_member.initialize_health()
+	crew_member.equip_item()
+	crew_member.reload_current_item()
 	return crew_member
 
 static func deserialize(data : Dictionary) -> CrewData:
@@ -102,8 +114,21 @@ static func deserialize(data : Dictionary) -> CrewData:
 	crew_member.xp = data.get("xp", 0.0)
 	var stat_list : Array[StatType] = crew_member.stats.keys().duplicate()
 	for stat_type : StatType in stat_list:
-		crew_member.stats[stat_type] = data.get(stat_type, BASE_SKILL_POINTS / stat_list.size())
-	crew_member.inventory = data.get("inventory", {})
+		crew_member.stats[stat_type] = data.get(stat_type, BASE_SKILL_POINTS / stat_list.size())			
+	crew_member.initialize_health()
+	var serialized_inventory : Dictionary  = data.get("inventory", {})
+	var deserialized_inventory : Dictionary[GameData.ItemType, int]
+	var weapon : GameData.ItemType = GameData.ItemType.PISTOL
+	for _item : int in serialized_inventory.keys():
+		if GameData.is_valid_enum(GameData.EnumType.ItemType, _item):
+			var item_type : GameData.ItemType = _item as GameData.ItemType
+			deserialized_inventory[item_type] = GameData.ITEM_DATA[item_type][GameData.ItemAttribute.MAX_STACK] # refill ammo
+			if GameData.ITEM_DATA[item_type][GameData.ItemAttribute.AMMO_TYPE] != GameData.ItemType.NO_ITEM:
+				weapon = item_type
+				
+	crew_member.inventory = deserialized_inventory
+	crew_member.equip_item(weapon)
+	crew_member.reload_current_item()
 	return crew_member
 
 func serialize() -> Dictionary:
@@ -114,6 +139,8 @@ func serialize() -> Dictionary:
 	crew_dict["stats"] = stats
 	crew_dict["inventory"] = inventory
 	return crew_dict
+
+
 
 func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
 	if current_state == CrewState.DEAD or not is_instance_valid(current_cell) or not is_instance_valid(target_cell):
@@ -126,9 +153,10 @@ func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
 		return false
 	if current_state != CrewState.RESTRAINED and action_type == ActionType.UNSTRAP:
 		return false
-
+	if action_type == ActionType.RELOAD and not can_reload_current_item():
+		return false
 	#TODO check valid path
-	if action_type == ActionType.MOVE and (target_cell == current_cell or is_instance_valid(target_cell.crew_member) or target_cell.cell_type in [CellData.CellType.WALL, CellData.CellType.EMPTY] or target_cell.cover_type == CoverType.HIGH):
+	if action_type == ActionType.MOVE and (target_cell == current_cell or is_instance_valid(target_cell.crew_member) or target_cell.cell_type in [CellData.CellType.WALL, CellData.CellType.EMPTY] or target_cell.cover_type == CellData.CoverType.HIGH):
 		return false
 	
 	if action_type == ActionType.SHOOT and (line_of_sight_targets.is_empty() or not is_instance_valid(target_cell.crew_member) or not line_of_sight_targets.has(target_cell.crew_member) or target_cell.crew_member == self):
@@ -164,7 +192,9 @@ func resolve_action(action_type : ActionType, target_cell : CellData, context : 
 				current_state = CrewState.IDLE
 	elif action_type in [ActionType.STRAP_IN, ActionType.MAN_SYSTEM]:
 		current_state = CrewState.RESTRAINED
-	elif action_type in [ActionType.UNSTRAP, ActionType.SHOOT, ActionType.MOVE, ActionType.REPAIR]:
+	elif action_type in [ActionType.UNSTRAP, ActionType.SHOOT, ActionType.MOVE, ActionType.REPAIR, ActionType.RELOAD]:
+		if action_type == ActionType.RELOAD:
+			reload_current_item()
 		current_state = CrewState.IDLE
 	else:
 		if OS.is_debug_build():
@@ -181,8 +211,45 @@ func take_damage(context : Dictionary = {}) -> bool:
 
 	return killed
 
+func equip_item(item_type : GameData.ItemType = GameData.ItemType.PISTOL) -> void:
+	current_item = item_type
 
-#var max_health : float = 0.0 
+func reload_current_item() -> void:
+	var ammo_type : GameData.ItemType = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_TYPE]
+	var ammo_capacity : int = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_CAPACITY]
+	var to_load : int = ammo_capacity - current_ammo
+	for item : GameData.ItemType in inventory:
+		if item == ammo_type:
+			var total_ammo : int = inventory[item]
+			var ammo_to_load : int = min(total_ammo, to_load)
+			inventory[item] -= ammo_to_load
+			current_ammo += ammo_to_load
+			if inventory[item] <= 0:
+				var success : bool = inventory.erase(item)
+				if OS.is_debug_build() and not success:
+					printerr("Failed to remove item from inventory: " + GameData.convert_enum_to_string(GameData.EnumType.ItemType, item))
+			break
+
+func can_reload_current_item() -> bool:
+	var ammo_type : GameData.ItemType = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_TYPE]
+	if ammo_type == GameData.ItemType.NO_ITEM:
+		return false
+	for item : GameData.ItemType in inventory:
+		if item == ammo_type:
+			if inventory[item] <= 0:
+				var success : bool = inventory.erase(item)
+				if OS.is_debug_build() and not success:
+					printerr("Failed to remove item from inventory: " + GameData.convert_enum_to_string(GameData.EnumType.ItemType, item))
+				return false
+			return true
+	return false
+
+func initialize_health() -> void:
+	max_health = stats[StatType.HEALTH] + BASE_HEALTH
+	current_health = max_health
+
+
+#var health : float = 0.0 
 #var agility : float = 0.0 
 #var marksmanship : float = 0.0 
 #var mechanical : float = 0.0 
