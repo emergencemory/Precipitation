@@ -114,7 +114,7 @@ static func deserialize(data : Dictionary) -> CrewData:
 	crew_member.xp = data.get("xp", 0.0)
 	var stat_list : Array[StatType] = crew_member.stats.keys().duplicate()
 	for stat_type : StatType in stat_list:
-		crew_member.stats[stat_type] = data.get(stat_type, BASE_SKILL_POINTS / stat_list.size())			
+		crew_member.stats[stat_type] = data.get("stats", {}).get(stat_type, BASE_SKILL_POINTS / stat_list.size())			
 	crew_member.initialize_health()
 	var serialized_inventory : Dictionary  = data.get("inventory", {})
 	var deserialized_inventory : Dictionary[GameData.ItemType, int]

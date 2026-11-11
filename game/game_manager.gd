@@ -22,6 +22,8 @@ func _ready() -> void:
 	input_manager.name = "InputManager"
 	input_manager.request_game_state.connect(_on_request_game_state)
 	current_profile = ProfileModule.initialize()
+	#if OS.is_debug_build():
+	#	ProfileModule.delete_profile(current_profile.get("profile_id", ""))
 	reset_game_state()
 
 

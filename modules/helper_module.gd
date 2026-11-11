@@ -126,10 +126,16 @@ static func normalize_numbers(value : Variant) -> Variant:
 		else:
 			return value
 	elif typeof(value) == TYPE_DICTIONARY:
-		var value_dict : Dictionary = value
-		for key : Variant in value_dict.keys():
-			value[key] = normalize_numbers(value_dict[key])
-		return value
+		var value_keys : Array = normalize_numbers(value.keys())
+		var value_values : Array = normalize_numbers(value.values())
+		var value_dict : Dictionary = {}
+		for i : int in range(value_keys.size()):
+			value_dict[value_keys[i]] = value_values[i]
+		
+		
+		#for key : Variant in value_dict.keys():
+		#	value[key] = normalize_numbers(value_dict[key])
+		return value_dict
 	elif typeof(value) == TYPE_ARRAY:
 		var value_array : Array = value
 		for i : int in range(value_array.size()):
@@ -145,7 +151,8 @@ static func normalize_json(data: Dictionary) -> Dictionary:
 		if parse_result is Dictionary:
 			parse_result = normalize_numbers(parse_result)
 		else:
-			printerr("⛔ERROR: Failed to parse JSON string: ", json_response, " with result: ", parse_result)
+			if OS.is_debug_build():
+				printerr("⛔ERROR: Failed to parse JSON string: ", json_response, " with result: ", parse_result)
 			return {}
 
 		return parse_result

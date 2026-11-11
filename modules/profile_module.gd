@@ -95,6 +95,14 @@ static func save_profile(current_profile : Dictionary) -> void:
 		return
 
 	current_profile["saved_at"] = Time.get_unix_time_from_system()
+	var current_crew : Array = current_profile.get("crew", [])
+	var new_crew : Array[CrewData]
+	for _crew_member : Variant in current_crew:
+		if _crew_member is CrewData:
+			new_crew.append(_crew_member)
+		elif OS.is_debug_build():
+			printerr("Invalid crew data format: " + str(_crew_member))
+	current_profile["crew"] = fill_missing_crew(new_crew)
 	var serialized_profile : Dictionary = _serialize_profile(current_profile)
 	if OS.get_name() == "Web":
 		_save_profile_web(serialized_profile)
@@ -109,7 +117,7 @@ static func save_profile(current_profile : Dictionary) -> void:
 			break
 		i += 1
 	if not found:
-		availiable_profiles.append(current_profile)
+		availiable_profiles = get_profiles()
 	
 
 ## Web OS
@@ -141,7 +149,7 @@ static func _get_profiles_web() -> Array[Dictionary]:
 				parsed = JSON.parse_string(parsed)
 
 			if typeof(parsed) == TYPE_DICTIONARY:
-				profiles.append(parsed)
+				profiles.append(HelperModule.normalize_json(parsed))
 
 	return profiles
 
@@ -179,7 +187,7 @@ static func _get_profiles_native() -> Array[Dictionary]:
 		if file_name.ends_with(".json"):
 			var parsed_profile : Dictionary = parse_profile(file_name)
 			if parsed_profile.size() > 0:
-				profiles.append(parsed_profile)
+				profiles.append(HelperModule.normalize_json(parsed_profile))
 		file_name = dir.get_next()
 	dir.list_dir_end()
 	return profiles
@@ -237,15 +245,15 @@ static func generate_new_profile(ship_name : String = "") -> Dictionary:
 	new_profile["ship_name"] = ship_name
 	new_profile["profile_id"] = ship_name + "_" + HelperModule.get_random_string(16)
 	new_profile["created_at"] = Time.get_unix_time_from_system()
-	var new_crew : Array[CrewData] = []#new_profile.get("crew", [])
-	new_profile["crew"] = fill_missing_crew(new_crew)
+
+	save_profile(new_profile)
 	return new_profile
 
 static func _serialize_profile(profile : Dictionary) -> Dictionary:
 	var serialized_profile : Dictionary = profile.duplicate(true)
 	var deserialized_crew : Array[CrewData] = profile.get("crew", [])
 	var serialized_crew : Array = []
-	for deserialized_crew_data in deserialized_crew:
+	for deserialized_crew_data : CrewData in deserialized_crew:
 		var serialized_crew_data : Dictionary = deserialized_crew_data.serialize()
 		serialized_crew.append(serialized_crew_data)
 	serialized_profile["crew"] = serialized_crew
@@ -256,10 +264,21 @@ static func _deserialize_profile(profile : Dictionary) -> Dictionary:
 	var deserialized_profile : Dictionary = profile.duplicate(true)
 	var serialized_crew : Array = profile.get("crew", [])
 	var deserialized_crew : Array[CrewData] = []
-	for serialized_crew_data in serialized_crew:
+	for serialized_crew_data : Dictionary in serialized_crew:
 		var deserialized_crew_data : CrewData = CrewData.deserialize(serialized_crew_data)
 		deserialized_crew.append(deserialized_crew_data)
 	deserialized_profile["crew"] = deserialized_crew
+	var serialized_inventory : Dictionary = profile.get("inventory", {})
+	var deserialized_inventory : Dictionary[GameData.ItemType, int] = {}
+	for _item_type : Variant in serialized_inventory:
+		if not GameData.is_valid_enum(GameData.EnumType.ItemType, _item_type):
+			if OS.is_debug_build():
+				printerr("Invalid item in profile inventory, " + str(_item_type))
+			continue
+		var item_type : GameData.ItemType = _item_type as GameData.ItemType
+		var item_count : int = int(serialized_inventory[_item_type])
+		deserialized_inventory[item_type] = item_count
+	deserialized_profile["inventory"] = deserialized_inventory
 	return deserialized_profile
 
 static func fill_missing_crew(crew : Array[CrewData]) -> Array[CrewData]:

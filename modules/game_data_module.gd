@@ -266,6 +266,7 @@ const PROFILE_TEMPLATE : Dictionary = {
 	"profile_id" : "",
 	"ship_name" : "",
 	"crew" : [],
+	"inventory" : {},
 	"money" : 1000.0,
 	"created_at" : 0.0,
 	"saved_at" : 0.0,
