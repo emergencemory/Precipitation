@@ -24,6 +24,7 @@ func _ready() -> void:
 	current_profile = ProfileModule.initialize()
 	#if OS.is_debug_build():
 	#	ProfileModule.delete_profile(current_profile.get("profile_id", ""))
+	SignalBus.request_game_state.connect(_on_request_game_state)
 	reset_game_state()
 
 
@@ -55,13 +56,13 @@ func _on_request_game_state(state: GameState) -> void:
 			if OS.is_debug_build():
 				print("Game state: READY")
 			reset_game_state()
-			#ui_manager._on_request_ui_state(UIManager.UIState.MENU)
+			ui_manager._on_request_ui_state(UIManager.UIState.MENU)
 		GameState.IN_GAME:
 			if OS.is_debug_build():
 				print("Game state: IN_GAME")
 			if not is_instance_valid(ui_manager) or not is_instance_valid(match_manager):
 				reset_game_state()
-			#ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD)
+			ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD)
 	current_game_state = state
-	
+	ui_manager.game_state_changed(state)
 	

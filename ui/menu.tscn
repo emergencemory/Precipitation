@@ -1,0 +1,87 @@
+[gd_scene format=3 uid="uid://dty48m3wf4p82"]
+
+[ext_resource type="Script" uid="uid://cr02pr1hejq57" path="res://ui/menu.gd" id="1_bwjgb"]
+
+[node name="Menu" type="Control" unique_id=235038962]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_bwjgb")
+
+[node name="TitleMargin" type="MarginContainer" parent="." unique_id=346798423]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -46.0
+offset_right = 46.0
+offset_bottom = 40.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="PanelContainer" type="PanelContainer" parent="TitleMargin" unique_id=1883733294]
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="TitleMargin/PanelContainer" unique_id=1716372077]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="TitleMargin/PanelContainer" unique_id=1552165590]
+layout_mode = 2
+text = "Aspect Shift"
+
+[node name="NavigationMargin" type="MarginContainer" parent="." unique_id=476657918]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -54.0
+offset_top = -20.0
+offset_right = 54.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="PanelContainer" type="PanelContainer" parent="NavigationMargin" unique_id=647193131]
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="NavigationMargin/PanelContainer" unique_id=1488991074]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="NavigationMargin/PanelContainer" unique_id=1742488948]
+layout_mode = 2
+
+[node name="ResumeButton" type="Button" parent="NavigationMargin/PanelContainer/VBoxContainer" unique_id=1716372061]
+layout_mode = 2
+text = "Resume"
+
+[node name="PlayButton" type="Button" parent="NavigationMargin/PanelContainer/VBoxContainer" unique_id=223538314]
+layout_mode = 2
+text = "Play"
+
+[node name="LoadButton" type="Button" parent="NavigationMargin/PanelContainer/VBoxContainer" unique_id=1654863680]
+layout_mode = 2
+text = "Load"
+
+[node name="OptionsButton" type="Button" parent="NavigationMargin/PanelContainer/VBoxContainer" unique_id=1220758130]
+layout_mode = 2
+text = "Options"
+
+[node name="CreditsButton" type="Button" parent="NavigationMargin/PanelContainer/VBoxContainer" unique_id=1587000793]
+layout_mode = 2
+text = "Credits"
+
+[node name="QuitButton" type="Button" parent="NavigationMargin/PanelContainer/VBoxContainer" unique_id=1800448594]
+layout_mode = 2
+text = "Quit"
