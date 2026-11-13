@@ -110,7 +110,7 @@ static func save_profile(current_profile : Dictionary) -> void:
 		_save_profile_native(serialized_profile)
 	var i : int = 0
 	var found : bool = false
-	for profile in availiable_profiles:
+	for profile : Dictionary in availiable_profiles:
 		if profile.get("profile_id", "") == current_profile.get("profile_id", ""):
 			availiable_profiles[i] = current_profile
 			found = true
@@ -201,7 +201,7 @@ static func parse_profile(profile_filename : String) -> Dictionary:
 	var text : String = file.get_as_text()
 	file.close()
 
-	var parsed = JSON.parse_string(text)
+	var parsed : Variant = JSON.parse_string(text)
 	if typeof(parsed) == TYPE_DICTIONARY:
 		return parsed
 	else:
@@ -229,7 +229,7 @@ static func _delete_profile_native(_profile_id : String) -> void:
 	var file : FileAccess = FileAccess.open(path, FileAccess.READ)
 	if file:
 		file.close()
-		var err = OS.move_to_trash(ProjectSettings.globalize_path(path))
+		var err : Error = OS.move_to_trash(ProjectSettings.globalize_path(path)) as Error
 		if err != OK:
 			if OS.is_debug_build():
 				printerr("Error: " + str(err) + " Failed to delete profile file: " + path)

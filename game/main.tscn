@@ -1,6 +1,16 @@
 [gd_scene format=3 uid="uid://s235wkvmh54y"]
 
 [ext_resource type="Script" uid="uid://c4d0fe8a0qhve" path="res://game/game_manager.gd" id="1_oa506"]
+[ext_resource type="AudioStream" uid="uid://bertdfhl2gt0g" path="res://audio/music/Ship Yard.mp3" id="2_itumj"]
 
 [node name="GameManager" type="Node" unique_id=1463138523]
 script = ExtResource("1_oa506")
+
+[node name="MusicAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=705299092]
+stream = ExtResource("2_itumj")
+autoplay = true
+bus = &"Music"
+
+[node name="SFXAudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=451727605]
+max_polyphony = 15
+bus = &"SFX"

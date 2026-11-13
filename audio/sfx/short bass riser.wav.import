@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dkn52bacw5hmf"
+path="res://.godot/imported/short bass riser.wav-8f808a384532b587c02b89a81ed3bb6e.sample"
+
+[deps]
+
+source_file="res://audio/sfx/short bass riser.wav"
+dest_files=["res://.godot/imported/short bass riser.wav-8f808a384532b587c02b89a81ed3bb6e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

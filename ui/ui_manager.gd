@@ -7,9 +7,34 @@ enum UIState {
 	BOARDING_PHASE_HUD,
 }
 
-const MAIN_MENU_SCENE : PackedScene = preload("res://ui/menu.tscn")
-const SYSTEM_HUD_SCENE : PackedScene = preload("res://ui/system_hud.tscn")
-const BOARDING_HUD_SCENE : PackedScene = preload("res://ui/boarding_hud.tscn")
+enum OverlayType {
+	NONE,
+	CREDITS,
+	OPTIONS,
+	PROFILE_SELECT,
+	PREP,
+	SYSTEM_ACTION,
+	BOARDING_ACTION,
+	SUMMARY,
+}
+
+const UI_STATE_SCENES : Dictionary[UIState, PackedScene] = {
+	UIState.MENU : preload("res://ui/menu.tscn"),
+	UIState.SYSTEM_PHASE_HUD : preload("res://ui/system_hud.tscn"),
+	UIState.BOARDING_PHASE_HUD : preload("res://ui/boarding_hud.tscn"),
+}
+const OVERLAY_SCENES : Dictionary[OverlayType, PackedScene] = {
+	OverlayType.NONE : null,
+	OverlayType.CREDITS : preload("res://ui/credits.tscn"),
+	OverlayType.OPTIONS : preload("res://ui/options.tscn"),
+	OverlayType.PROFILE_SELECT : preload("res://ui/profile_select.tscn"),
+	OverlayType.PREP : null,
+	OverlayType.SYSTEM_ACTION : null,
+	OverlayType.BOARDING_ACTION : null,
+	OverlayType.SUMMARY : null,
+}
+
+var overlays : Array[Control] = []
 
 var fallback_ui_state : UIState = UIState.MENU
 var current_ui_state : UIState = UIState.MENU
@@ -21,42 +46,94 @@ var boarding_hud_instance : BoardingHud = null
 var message_log : String = ""
 
 func _ready() -> void:
-	SignalBus.add_to_log.connect(_on_add_to_log)
+	var err : Error = Error.OK
+	err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("UIManager failed to connect add_to_log signal.")
+	err = SignalBus.request_overlay.connect(_on_request_overlay) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("UIManager failed to connect request overlay signal.")
+	err = SignalBus.request_resume.connect(_on_request_resume) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("UIManager failed to connect request resume signal.")
 
-	main_menu_instance = MAIN_MENU_SCENE.instantiate()
+	main_menu_instance = UI_STATE_SCENES[UIState.MENU].instantiate()
 	add_child(main_menu_instance)
 	main_menu_instance.name = "MainMenu"
 
-	system_hud_instance = SYSTEM_HUD_SCENE.instantiate()
+	system_hud_instance = UI_STATE_SCENES[UIState.SYSTEM_PHASE_HUD].instantiate()
 	add_child(system_hud_instance)
 	system_hud_instance.name = "SystemHUD"
 	system_hud_instance.visible = false
 
-	boarding_hud_instance = BOARDING_HUD_SCENE.instantiate()
+	boarding_hud_instance = UI_STATE_SCENES[UIState.BOARDING_PHASE_HUD].instantiate()
 	add_child(boarding_hud_instance)
 	boarding_hud_instance.name = "BoardingHUD"
 	boarding_hud_instance.visible = false
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("back"):
-		_on_request_ui_state(fallback_ui_state)
-		#TODO
-		#match current_ui_state:
-		#	UIState.MENU:
-		#		if is_instance_valid(main_menu_instance) and main_menu_instance.visible:
-		#			match main_menu_instance.current_menu_state:
-		#				Menu.MenuState.MAIN:
-		#					_on_request_ui_state(fallback_ui_state)
-		#				_:
-		#					main_menu_instance._on_request_menu_state(Menu.MenuState.MAIN)
-		#					if OS.is_debug_build():
-		#						print("show main menu")
-		#		else:
-		#			_on_request_ui_state(UIState.MENU)
-		#	UIState.HUD, UIState.PROFILE_CREATE:
-		#		_on_request_ui_state(UIState.MENU)
+		var visible_overlay : bool = _free_visible_overlays()
+		if not visible_overlay:
+			_on_request_resume()
 
-func _on_request_ui_state(state: UIState) -> void:
+func _on_request_resume() -> void:
+	_on_request_ui_state(fallback_ui_state)
+
+func _free_visible_overlays() -> bool:
+	var found : bool = false
+	var to_remove : Array[Control] = []
+	for overlay : Control in overlays:
+		if not is_instance_valid(overlay) or overlay.is_queued_for_deletion():
+			to_remove.append(overlay)
+			continue
+		if overlay.is_visible_in_tree():
+			found = true
+			to_remove.append(overlay)
+
+	for overlay : Control in to_remove:
+		overlays.erase(overlay)
+		if is_instance_valid(overlay) and not overlay.is_queued_for_deletion():
+			overlay.queue_free()
+	
+	return found
+
+func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context : Dictionary = {}) -> void:
+	var overlay_instance : Control = null
+	match overlay_type:
+		OverlayType.NONE:
+			var visible_overlay : bool = _free_visible_overlays()
+			if not visible_overlay and OS.is_debug_build():
+				printerr("Request no overlay, but no overlay is visible.")
+		OverlayType.CREDITS:
+			overlay_instance = OVERLAY_SCENES[OverlayType.CREDITS].instantiate()
+			main_menu_instance.add_child(overlay_instance)
+
+		OverlayType.OPTIONS:
+			overlay_instance = OVERLAY_SCENES[OverlayType.OPTIONS].instantiate()
+			main_menu_instance.add_child(overlay_instance)
+		
+		OverlayType.PROFILE_SELECT:
+			overlay_instance = OVERLAY_SCENES[OverlayType.PROFILE_SELECT].instantiate()
+			main_menu_instance.add_child(overlay_instance)
+			if overlay_instance is ProfileSelect and context.get("current_profile", null) is String:
+				var profile_select : ProfileSelect = overlay_instance
+				var current_profile : String = context["current_profile"]
+				profile_select.initialize(current_profile)
+
+		OverlayType.PREP:
+			pass
+		OverlayType.SYSTEM_ACTION:
+			pass
+		OverlayType.BOARDING_ACTION:
+			pass
+		OverlayType.SUMMARY:
+			pass
+	if is_instance_valid(overlay_instance):
+		overlays.append(overlay_instance)
+
+
+func _on_request_ui_state(state: UIState = UIState.MENU) -> void:
 	if state == current_ui_state:
 		if OS.is_debug_build():
 			printerr("UI state is already set to " + str(state))
@@ -69,18 +146,22 @@ func _on_request_ui_state(state: UIState) -> void:
 			main_menu_instance.visible = true
 		UIState.SYSTEM_PHASE_HUD:
 			system_hud_instance.visible = true
+
 		UIState.BOARDING_PHASE_HUD:
 			boarding_hud_instance.visible = true
+
 	fallback_ui_state = current_ui_state
 	current_ui_state = state
 
 
-func game_state_changed(game_state : GameManager.GameState) -> void:
-	match game_state:
-		GameManager.GameState.READY:
-			pass
-		GameManager.GameState.IN_GAME:
-			pass
+func game_state_changed(game_state : GameManager.GameState, context : Dictionary = {}) -> void:
+	if is_instance_valid(main_menu_instance):
+		main_menu_instance.game_state_changed(game_state)
+	
+	if is_instance_valid(system_hud_instance):
+		if context.get("profile_data", null) is Dictionary:
+			var current_profile : Dictionary = context["profile_data"]
+			system_hud_instance.initialize(current_profile)
 
 func _on_add_to_log(message: String) -> void:
 	message_log +=  message + "\n"

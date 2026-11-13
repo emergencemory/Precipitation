@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://ct8pk1etneoh7"]
+
+[ext_resource type="Script" uid="uid://jlaa4gpufosp" path="res://ui/credits.gd" id="1_ed0b0"]
+
+[node name="Credits" type="MarginContainer" unique_id=1318594702]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -103.5
+offset_top = -56.0
+offset_right = 103.5
+offset_bottom = 56.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ed0b0")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=679042940]
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="PanelContainer" unique_id=1341782700]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1408377059]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer" unique_id=2028263110]
+layout_mode = 2
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=777361766]
+layout_mode = 2
+text = "Game : Emery Smith"
+
+[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer" unique_id=35006297]
+layout_mode = 2
+text = "SFX & Music : @smthngclvr"
+
+[node name="CloseButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=613570115]
+layout_mode = 2
+text = "Close"

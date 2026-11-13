@@ -17,7 +17,9 @@ const PHYSICS_CULL_THRESHOLD : int = 500
 
 var rng_seed : int = 0
 var sfx_volume : float = 0.0
+var stored_sfx_level : float = 0.0
 var music_volume : float = 0.0
+var stored_music_level : float = 0.0
 
 
 var current_control_mode : ControlMode = ControlMode.AUTO:
@@ -119,7 +121,7 @@ func init_audio_settings() -> void:
 	#	set_music_volume(-80.0)
 	#	set_sfx_volume(2.5)
 	#	return
-	set_music_volume(-5.0)
+	set_music_volume(0.0)
 	set_sfx_volume(2.5)
 
 

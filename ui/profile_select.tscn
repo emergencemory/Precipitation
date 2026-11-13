@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://b442xcd86oja5"]
+
+[ext_resource type="Script" uid="uid://ddvwj1ssorxm7" path="res://ui/profile_select.gd" id="1_hb5rg"]
+
+[node name="ProfileSelect" type="MarginContainer" unique_id=1366113328]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -44.0
+offset_top = -31.0
+offset_right = 44.0
+offset_bottom = 31.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hb5rg")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1430665970]
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="PanelContainer" unique_id=394919742]
+layout_mode = 2
+
+[node name="MenuContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1312585924]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/MenuContainer" unique_id=937122694]
+layout_mode = 2
+text = "Load Game"
+horizontal_alignment = 1
+
+[node name="LoadContainer" type="VBoxContainer" parent="PanelContainer/MenuContainer" unique_id=354972358]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LoadButton" type="Button" parent="PanelContainer/MenuContainer" unique_id=524060678]
+visible = false
+layout_mode = 2
+text = "Load"
+
+[node name="CloseButton" type="Button" parent="PanelContainer/MenuContainer" unique_id=1910692622]
+layout_mode = 2
+text = "Close"
