@@ -18,6 +18,13 @@ enum SFXType {
 	INVALID
 }
 
+const GAME_STATE_TO_STRING_DICT : Dictionary = {
+	GameState.READY : "Ready",
+	GameState.IN_GAME: "In Game",
+}
+static func _state_string(state : GameState) -> String:
+	return GAME_STATE_TO_STRING_DICT[state]
+
 const SFX_STREAM_NAMES : Dictionary[SFXType, AudioStream] = {
 	SFXType.NONE : null,
 	SFXType.WURBLE : preload("res://audio/sfx/Sci-Fi Digi Wurb.wav"),
@@ -58,6 +65,16 @@ func _ready() -> void:
 	err = SignalBus.request_load_profile.connect(_on_request_load_profile) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("GameManager failed to connect request profile select from signal bus.")
+	err = SignalBus.request_accept_prep.connect(_on_request_accept_prep) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request accept prep from signal bus.")
+	err = SignalBus.ship_disabled.connect(_on_ship_disabled) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request disabled ship from signal bus.")
+	err = SignalBus.match_over.connect(_on_match_over) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request match over from signal bus.")
+	
 
 	current_profile = ProfileModule.initialize()
 
@@ -88,23 +105,24 @@ func reset_game_state() -> void:
 func _on_request_game_state(state: GameState) -> void:
 	if current_game_state == state:
 		if OS.is_debug_build():
-			print("Game state already ", str(state))
+			printerr("Game state already set to " + _state_string(state) + ".")
 		return
+	if OS.is_debug_build():
+		print("Game state changed from " + _state_string(current_game_state) + " to " + _state_string(state) + ".")
 	match state:
 		GameState.READY:
-			if OS.is_debug_build():
-				print("Game state: READY")
 			reset_game_state()
 			ui_manager._on_request_ui_state(UIManager.UIState.MENU)
+			ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {})
 			ProfileModule.save_profile(current_profile)
-			match_manager.change_match_state(MatchManager.MatchState.NONE, {})
+			match_manager._on_request_match_state(MatchManager.MatchState.NONE, {})
 		GameState.IN_GAME:
-			if OS.is_debug_build():
-				print("Game state: IN_GAME")
 			if not is_instance_valid(ui_manager) or not is_instance_valid(match_manager):
 				reset_game_state()
 			ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD)
-			match_manager.change_match_state(MatchManager.MatchState.PREP, {"profile_data" : current_profile})
+			ui_manager._on_request_overlay(UIManager.OverlayType.PREP, {"profile_data" : current_profile})
+			match_manager._on_request_match_state(MatchManager.MatchState.PREP, {"profile_data" : current_profile})
+			
 	current_game_state = state
 	ui_manager.game_state_changed(state, {"profile_data" : current_profile})
 	
@@ -124,3 +142,22 @@ func _on_request_load_profile(profile_id : String) -> void:
 		printerr("Failed to load profile: ", profile_id)
 	reset_game_state()
 	_on_request_game_state(GameState.IN_GAME)
+
+func _on_request_accept_prep() -> void:
+	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {"profile_data" : current_profile})
+	await get_tree().create_timer(0.1).timeout
+	match_manager._on_request_match_state(MatchManager.MatchState.SYSTEM_PHASE, {"profile_data" : current_profile})
+	
+
+func _on_ship_disabled() -> void:
+	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {"profile_data" : current_profile})
+	await get_tree().create_timer(0.1).timeout
+	match_manager._on_request_match_state(MatchManager.MatchState.BOARDING_PHASE, {"profile_data" : current_profile})
+	ui_manager._on_request_ui_state(UIManager.UIState.BOARDING_PHASE_HUD)
+
+
+func _on_match_over() -> void:
+	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {"profile_data" : current_profile})
+	await get_tree().create_timer(0.1).timeout
+	match_manager._on_request_match_state(MatchManager.MatchState.SUMMARY, {"profile_data" : current_profile})
+	ui_manager._on_request_overlay(UIManager.OverlayType.SUMMARY, {"profile_data" : current_profile})

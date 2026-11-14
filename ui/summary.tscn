@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://dhsv3aiht7lxc"]
+
+[ext_resource type="Script" uid="uid://gts71htrwbbq" path="res://ui/summary.gd" id="1_e6ol8"]
+
+[node name="Summary" type="MarginContainer" unique_id=971673152]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -76.5
+offset_top = -56.0
+offset_right = 76.5
+offset_bottom = 56.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_e6ol8")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1354293340]
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="PanelContainer" unique_id=1624627630]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=700225126]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1874398406]
+layout_mode = 2
+text = "Match Summary"
+horizontal_alignment = 1
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=2134936123]
+layout_mode = 2
+text = "Win/Lose:"
+
+[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1436682752]
+layout_mode = 2
+text = "Crew Results/Stats:"
+
+[node name="AcceptButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1595924788]
+layout_mode = 2
+text = "Save and Continue"

@@ -28,11 +28,24 @@ const OVERLAY_SCENES : Dictionary[OverlayType, PackedScene] = {
 	OverlayType.CREDITS : preload("res://ui/credits.tscn"),
 	OverlayType.OPTIONS : preload("res://ui/options.tscn"),
 	OverlayType.PROFILE_SELECT : preload("res://ui/profile_select.tscn"),
-	OverlayType.PREP : null,
-	OverlayType.SYSTEM_ACTION : null,
-	OverlayType.BOARDING_ACTION : null,
-	OverlayType.SUMMARY : null,
+	OverlayType.PREP : preload("res://ui/prep.tscn"),
+	OverlayType.SYSTEM_ACTION : preload("res://ui/system_action.tscn"),
+	OverlayType.BOARDING_ACTION : preload("res://ui/boarding_action.tscn"),
+	OverlayType.SUMMARY : preload("res://ui/summary.tscn"),
 }
+
+const OVERLAY_TYPE_TO_STRING_DICT : Dictionary[OverlayType, String] = {
+	OverlayType.NONE : "None",
+	OverlayType.CREDITS : "Credits",
+	OverlayType.OPTIONS : "Options",
+	OverlayType.PROFILE_SELECT : "ProfileSelect",
+	OverlayType.PREP : "Prep",
+	OverlayType.SYSTEM_ACTION : "SystemAction",
+	OverlayType.BOARDING_ACTION : "BoardingAction",
+	OverlayType.SUMMARY : "Summary",
+}
+static func _overlay_string(type : OverlayType) -> String:
+	return OVERLAY_TYPE_TO_STRING_DICT[type]
 
 var overlays : Array[Control] = []
 
@@ -73,9 +86,11 @@ func _ready() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("back"):
-		var visible_overlay : bool = _free_visible_overlays()
-		if not visible_overlay:
-			_on_request_resume()
+		if current_ui_state == UIState.MENU:
+			var visible_overlay : bool = _free_visible_overlays()
+			if visible_overlay:
+				return
+		_on_request_resume()
 
 func _on_request_resume() -> void:
 	_on_request_ui_state(fallback_ui_state)
@@ -90,7 +105,8 @@ func _free_visible_overlays() -> bool:
 		if overlay.is_visible_in_tree():
 			found = true
 			to_remove.append(overlay)
-
+	if OS.is_debug_build():
+		print("Visible overlays freed: ", to_remove)
 	for overlay : Control in to_remove:
 		overlays.erase(overlay)
 		if is_instance_valid(overlay) and not overlay.is_queued_for_deletion():
@@ -100,36 +116,44 @@ func _free_visible_overlays() -> bool:
 
 func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context : Dictionary = {}) -> void:
 	var overlay_instance : Control = null
-	match overlay_type:
-		OverlayType.NONE:
-			var visible_overlay : bool = _free_visible_overlays()
-			if not visible_overlay and OS.is_debug_build():
-				printerr("Request no overlay, but no overlay is visible.")
-		OverlayType.CREDITS:
-			overlay_instance = OVERLAY_SCENES[OverlayType.CREDITS].instantiate()
-			main_menu_instance.add_child(overlay_instance)
+	if overlay_type == OverlayType.NONE:
+		var visible_overlay : bool = _free_visible_overlays()
+		if not visible_overlay and OS.is_debug_build():
+			printerr("Request no overlay, but no overlay is visible.")
+		return
+	if not OVERLAY_SCENES[overlay_type] is PackedScene:
+		printerr("No overlay scene found for overlay type: " + _overlay_string(overlay_type))
+		return
+	overlay_instance = OVERLAY_SCENES[overlay_type].instantiate()
+	for overlay : Control in overlays:
+		if typeof(overlay_instance) == typeof(overlay):
+			overlay.queue_free()
+			overlays.erase(overlay)
+			break
+	
 
-		OverlayType.OPTIONS:
-			overlay_instance = OVERLAY_SCENES[OverlayType.OPTIONS].instantiate()
+
+	match overlay_type:
+		OverlayType.CREDITS, OverlayType.OPTIONS, OverlayType.PROFILE_SELECT:
+			overlay_instance = OVERLAY_SCENES[overlay_type].instantiate()
 			main_menu_instance.add_child(overlay_instance)
-		
-		OverlayType.PROFILE_SELECT:
-			overlay_instance = OVERLAY_SCENES[OverlayType.PROFILE_SELECT].instantiate()
-			main_menu_instance.add_child(overlay_instance)
-			if overlay_instance is ProfileSelect and context.get("current_profile", null) is String:
+			if overlay_instance is ProfileSelect and context.get("current_profile", null) is String and overlay_instance.has_method("initialize"):
 				var profile_select : ProfileSelect = overlay_instance
 				var current_profile : String = context["current_profile"]
 				profile_select.initialize(current_profile)
 
-		OverlayType.PREP:
-			pass
-		OverlayType.SYSTEM_ACTION:
-			pass
-		OverlayType.BOARDING_ACTION:
-			pass
-		OverlayType.SUMMARY:
-			pass
+		OverlayType.PREP, OverlayType.SYSTEM_ACTION:
+			system_hud_instance.add_child(overlay_instance)
+
+
+		OverlayType.BOARDING_ACTION, OverlayType.SUMMARY:
+			boarding_hud_instance.add_child(overlay_instance)
+
 	if is_instance_valid(overlay_instance):
+		overlay_instance.name = "Overlay_" + _overlay_string(overlay_type)
+		if OS.is_debug_build():
+			print("Showing overlay: " + overlay_instance.name)
+
 		overlays.append(overlay_instance)
 
 
@@ -158,10 +182,12 @@ func game_state_changed(game_state : GameManager.GameState, context : Dictionary
 	if is_instance_valid(main_menu_instance):
 		main_menu_instance.game_state_changed(game_state)
 	
-	if is_instance_valid(system_hud_instance):
+	if is_instance_valid(system_hud_instance) and is_instance_valid(boarding_hud_instance):
 		if context.get("profile_data", null) is Dictionary:
 			var current_profile : Dictionary = context["profile_data"]
 			system_hud_instance.initialize(current_profile)
+			boarding_hud_instance.initialize(current_profile)
+
 
 func _on_add_to_log(message: String) -> void:
 	message_log +=  message + "\n"

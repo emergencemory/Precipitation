@@ -8,8 +8,12 @@ signal toggle_keyboard_mouse
 signal add_to_log(msg : String)
 signal request_ui_state(state : UIManager.UIState)
 signal request_game_state(state : GameManager.GameState)
+signal request_match_state(state : MatchManager.MatchState, context : Dictionary)
+signal request_system_state(state : PhaseManager.SystemState)
 signal request_resume
-
+signal request_accept_prep
+signal ship_disabled
+signal match_over
 signal request_profile_select
 signal request_load_profile(profile_id : String)
 signal request_overlay(overlay_type : UIManager.OverlayType, context : Dictionary)
@@ -25,9 +29,12 @@ func _init_signals() -> void:
 	request_ui_state.emit(UIManager.UIState.MENU)
 	request_game_state.emit(GameManager.GameState.READY)
 	request_resume.emit()
-
+	request_match_state.emit(MatchManager.MatchState.NONE, {})
+	request_system_state.emit(PhaseManager.SystemState)
+	request_accept_prep.emit()
+	ship_disabled.emit()
+	match_over.emit()
 	request_load_profile.emit("")
 	request_profile_select.emit()
 	request_overlay.emit(UIManager.OverlayType.NONE, {})
-
 	request_sfx.emit(GameManager.SFXType.NONE)

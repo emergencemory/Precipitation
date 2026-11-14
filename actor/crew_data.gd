@@ -61,6 +61,7 @@ var max_health : float = BASE_HEALTH
 var current_health : float = 0.0
 var current_item : GameData.ItemType = GameData.ItemType.NO_ITEM
 var current_ammo : int = 0
+var current_kills : Array[CrewData] = []
 
 var stats : Dictionary[StatType, Variant] = {
 	StatType.HEALTH: 0.0, # current/max modifies effectiveness
