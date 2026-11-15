@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b5su216mvsdij"
-path="res://.godot/imported/shotgun.png-fc4363fe9c0fabfc73c78b4ee580357e.ctex"
+uid="uid://coqlvawx6sm23"
+path="res://.godot/imported/female_4.png-827f5632bb7602624359c7d92aed4811.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://actor/shotgun.png"
-dest_files=["res://.godot/imported/shotgun.png-fc4363fe9c0fabfc73c78b4ee580357e.ctex"]
+source_file="res://ui/portraits/female_4.png"
+dest_files=["res://.godot/imported/female_4.png-827f5632bb7602624359c7d92aed4811.ctex"]
 
 [params]
 

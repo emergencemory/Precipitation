@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bucfljvcnutg"
-path="res://.godot/imported/battle_rifle.png-7ac9fc2ad1ee32e5bca3eae8071dd272.ctex"
+uid="uid://b406yyexu6tib"
+path="res://.godot/imported/crosshair.png-7f43f971f56ce56eb3437866eb34475b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://actor/battle_rifle.png"
-dest_files=["res://.godot/imported/battle_rifle.png-7ac9fc2ad1ee32e5bca3eae8071dd272.ctex"]
+source_file="res://ui/assets/crosshair.png"
+dest_files=["res://.godot/imported/crosshair.png-7f43f971f56ce56eb3437866eb34475b.ctex"]
 
 [params]
 

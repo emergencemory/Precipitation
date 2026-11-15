@@ -153,7 +153,9 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 		overlay_instance.name = "Overlay_" + _overlay_string(overlay_type)
 		if OS.is_debug_build():
 			print("Showing overlay: " + overlay_instance.name)
-
+		if overlay_instance.has_method("initialize") and context.get("profile_data", null) is Dictionary:
+			var profile_data : Dictionary = context["profile_data"]
+			overlay_instance.initialize(profile_data)
 		overlays.append(overlay_instance)
 
 

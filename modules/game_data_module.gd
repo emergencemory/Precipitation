@@ -3,11 +3,11 @@ class_name GameData
 
 #TODO add none and ammo
 const ITEM_ICONS : Dictionary = {
-	ItemType.PISTOL : preload("res://actor/pistol.png"),
-	ItemType.SMG : preload("res://actor/smg.png"),
-	ItemType.SHOTGUN : preload("res://actor/shotgun.png"),
-	ItemType.CARBINE : preload("res://actor/carbine.png"),
-	ItemType.BATTLE_RIFLE : preload("res://actor/battle_rifle.png"),
+	ItemType.PISTOL : preload("res://ui/equipment/pistol.png"),
+	ItemType.SMG : preload("res://ui/equipment/smg.png"),
+	ItemType.SHOTGUN : preload("res://ui/equipment/shotgun.png"),
+	ItemType.CARBINE : preload("res://ui/equipment/carbine.png"),
+	ItemType.BATTLE_RIFLE : preload("res://ui/equipment/battle_rifle.png"),
 }
 
 enum ItemClass {

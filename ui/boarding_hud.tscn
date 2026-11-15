@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://b53bbwa3bxxnx"]
 
 [ext_resource type="Script" uid="uid://bs02v37ugwgqh" path="res://ui/boarding_hud.gd" id="1_y54cf"]
+[ext_resource type="PackedScene" uid="uid://bg7dp5t2rnxfw" path="res://ui/crew_container.tscn" id="2_fxexf"]
 
 [node name="BoardingHud" type="Control" unique_id=876761979]
 layout_mode = 3
@@ -10,3 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_y54cf")
+
+[node name="CrewContainer" parent="." unique_id=1656482026 instance=ExtResource("2_fxexf")]
+layout_mode = 1
+offset_top = -121.0

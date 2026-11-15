@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7xrm61qucgt2"
-path="res://.godot/imported/pistol.png-917302c0c8ea1ab77d815a5d325a3154.ctex"
+uid="uid://dfl63fa7535dl"
+path="res://.godot/imported/male_22.png-7932e29ac3c84edcd66400f488f3bf2f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://actor/pistol.png"
-dest_files=["res://.godot/imported/pistol.png-917302c0c8ea1ab77d815a5d325a3154.ctex"]
+source_file="res://ui/portraits/male_22.png"
+dest_files=["res://.godot/imported/male_22.png-7932e29ac3c84edcd66400f488f3bf2f.ctex"]
 
 [params]
 

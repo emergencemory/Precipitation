@@ -2,27 +2,27 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0un10l2tt3eh"
-path="res://.godot/imported/carbine.png-e53840d7532420b1a9683c997441dc03.ctex"
+uid="uid://tglq456gq0rm"
+path="res://.godot/imported/male_19.png-c4854b26848f61aee4551021b99cf646.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://actor/carbine.png"
-dest_files=["res://.godot/imported/carbine.png-e53840d7532420b1a9683c997441dc03.ctex"]
+source_file="res://ui/portraits/male_19.png"
+dest_files=["res://.godot/imported/male_19.png-c4854b26848f61aee4551021b99cf646.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=0
 compress/high_quality=false
 compress/high_quality_mode=0
-compress/lossy_quality=1.0
+compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=2
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=false
 mipmaps/limit=-1
@@ -34,10 +34,10 @@ process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2
 process/channel_remap/alpha=3
-process/fix_alpha_border=false
-process/premult_alpha=true
+process/fix_alpha_border=true
+process/premult_alpha=false
 process/normal_map_invert_y=false
-process/hdr_as_srgb=true
+process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1

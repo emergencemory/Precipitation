@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://jghuhl2rs64s"
-path="res://.godot/imported/smg.png-461d02d4e504501d27fce5f1ddf723e2.ctex"
+uid="uid://dyh4tasock4u1"
+path="res://.godot/imported/tick_empty_2.png-4984a12ff98f95cfe4f037151782136e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://actor/smg.png"
-dest_files=["res://.godot/imported/smg.png-461d02d4e504501d27fce5f1ddf723e2.ctex"]
+source_file="res://ui/assets/tick_empty_2.png"
+dest_files=["res://.godot/imported/tick_empty_2.png-4984a12ff98f95cfe4f037151782136e.ctex"]
 
 [params]
 

@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://bg7dp5t2rnxfw"]
+
+[ext_resource type="Script" uid="uid://danj5gpkalndf" path="res://ui/crew_container.gd" id="1_1tylk"]
+[ext_resource type="PackedScene" uid="uid://dxgknhem6iojb" path="res://ui/crew_card.tscn" id="2_nru8n"]
+
+[node name="CrewContainer" type="MarginContainer" unique_id=1656482026]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("1_1tylk")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1097752052]
+layout_mode = 2
+alignment = 1
+
+[node name="CrewCard" parent="HBoxContainer" unique_id=1054369607 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard2" parent="HBoxContainer" unique_id=1281817660 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard3" parent="HBoxContainer" unique_id=1890197524 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard4" parent="HBoxContainer" unique_id=314777045 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard5" parent="HBoxContainer" unique_id=445881780 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard6" parent="HBoxContainer" unique_id=903672723 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard7" parent="HBoxContainer" unique_id=1222224484 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard8" parent="HBoxContainer" unique_id=752729986 instance=ExtResource("2_nru8n")]
+layout_mode = 2
+
+[node name="CrewCard9" parent="HBoxContainer" unique_id=1740734542 instance=ExtResource("2_nru8n")]
+layout_mode = 2
