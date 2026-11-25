@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://ct8pk1etneoh7"]
 
 [ext_resource type="Script" uid="uid://jlaa4gpufosp" path="res://ui/credits.gd" id="1_ed0b0"]
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_orljq"]
+[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_74u3g"]
 
 [node name="Credits" type="MarginContainer" unique_id=1318594702]
 anchors_preset = 8
@@ -14,12 +16,14 @@ offset_right = 103.5
 offset_bottom = 56.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_orljq")
 script = ExtResource("1_ed0b0")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=679042940]
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="PanelContainer" unique_id=1341782700]
+material = ExtResource("3_74u3g")
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1408377059]
@@ -30,13 +34,69 @@ layout_mode = 2
 text = "Credits"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=777361766]
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=682623827]
 layout_mode = 2
-text = "Game : Emery Smith"
 
-[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer" unique_id=35006297]
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=777361766]
 layout_mode = 2
-text = "SFX & Music : @smthngclvr"
+text = "Game : "
+
+[node name="VSeparator" type="VSeparator" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=2113780298]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=999681915]
+layout_mode = 2
+text = " Emery Smith"
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=781708688]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer2" unique_id=35006297]
+layout_mode = 2
+text = "SFX & Music : "
+
+[node name="VSeparator" type="VSeparator" parent="PanelContainer/VBoxContainer/HBoxContainer2" unique_id=211137589]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer2" unique_id=214305871]
+layout_mode = 2
+text = "@smthngclvr"
+
+[node name="HBoxContainer3" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1234608390]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer3" unique_id=93742402]
+layout_mode = 2
+text = "Spaceship Sprites : "
+
+[node name="VSeparator" type="VSeparator" parent="PanelContainer/VBoxContainer/HBoxContainer3" unique_id=1184881280]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer3" unique_id=1320625344]
+layout_mode = 2
+text = "David Baumgart"
+
+[node name="HBoxContainer4" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=425532098]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer4" unique_id=397684141]
+layout_mode = 2
+text = "Glass Pane Shader : "
+
+[node name="VSeparator" type="VSeparator" parent="PanelContainer/VBoxContainer/HBoxContainer4" unique_id=1270091339]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer4" unique_id=1996296341]
+layout_mode = 2
+text = "binbun3d"
 
 [node name="CloseButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=613570115]
 layout_mode = 2

@@ -24,16 +24,7 @@ enum ActionType {
 	DIE,
 }
 
-enum StatType {
-	HEALTH,
-	AGILITY,
-	MARKSMANSHIP,
-	MECHANICAL,
-	GENERATORS,
-	SENSORS,
-	HELMESMANSHIP,
-	SHIP_WEAPONS,
-}
+
 const BASE_HEALTH : float = 50.0
 const BASE_SKILL_POINTS : float = 160.0
 const MAX_ACTION_POINTS : int = 2
@@ -63,18 +54,19 @@ var current_item : GameData.ItemType = GameData.ItemType.NO_ITEM
 var current_ammo : int = 0
 var current_kills : Array[CrewData] = []
 
-var stats : Dictionary[StatType, Variant] = {
-	StatType.HEALTH: 0.0, # current/max modifies effectiveness
-	StatType.AGILITY: 0.0, # move distance and initiative
-	StatType.MARKSMANSHIP: 0.0, # boarding phase shot chance mod
-	StatType.MECHANICAL: 0.0, # repair modifier (combine with the system skill)
-	StatType.GENERATORS: 0.0, # how much extra power when manning generator station to ship systems, encompases engine skill
-	StatType.SENSORS: 0.0, # Scanning, ECM, ECCM, guidance effectiveness
-	StatType.HELMESMANSHIP: 0.0, # navigaion advantage (combined with power to engines)
-	StatType.SHIP_WEAPONS: 0.0, # ship weapons effectiveness
+var stats : Dictionary[GameData.StatType, float] = {
+	GameData.StatType.HEALTH: 0.0, # current/max modifies effectiveness
+	GameData.StatType.AGILITY: 0.0, # move distance and initiative
+	GameData.StatType.MARKSMANSHIP: 0.0, # boarding phase shot chance mod
+	GameData.StatType.MECHANICAL: 0.0, # repair modifier (combine with the system skill)
+	GameData.StatType.GENERATORS: 0.0, # how much extra power when manning generator station to ship systems, encompases engine skill
+	GameData.StatType.SENSORS: 0.0, # Scanning, ECM, ECCM, guidance effectiveness
+	GameData.StatType.HELMESMANSHIP: 0.0, # navigaion advantage (combined with power to engines)
+	GameData.StatType.SHIP_WEAPONS: 0.0, # ship weapons effectiveness
 }
 var name : String = ""
 var id : String = ""
+var portrait_index : int = 0
 var level : int = 0
 var xp : float = 0.0
 var inventory : Dictionary[GameData.ItemType, int] = {
@@ -83,39 +75,67 @@ var inventory : Dictionary[GameData.ItemType, int] = {
 }
 
 
-static func generate() -> CrewData:
+static func generate(_level : int = 1) -> CrewData:
 	var crew_member : CrewData = CrewData.new()
 	crew_member.name = GameData.generate_crew_name()
 	crew_member.id = crew_member.name + "_" + HelperModule.get_random_string(16)
-	crew_member.level = 1
+	crew_member.level = _level
 	crew_member.xp = 0.0
-	var stat_list : Array[StatType] = crew_member.stats.keys().duplicate()
-	stat_list.shuffle()
-	var remaining_skill_points : float = BASE_SKILL_POINTS
-	var remaining_stat_types : int = stat_list.size()
-	for stat_type : StatType in stat_list:
-		var stat_value : float = (remaining_skill_points / remaining_stat_types) * randf()
-		crew_member.stats[stat_type] = stat_value
-		remaining_skill_points -= stat_value
-		remaining_stat_types -= 1
-	while remaining_skill_points > 0.0:
-		var stat_type : StatType = stat_list.pick_random()
-		var stat_value : float = minf(remaining_skill_points, 1.0)
-		crew_member.stats[stat_type] += stat_value
-		remaining_skill_points -= stat_value
+	crew_member.portrait_index = HelperModule.deterministic_randi(0, GameData.PORTRAIT_ARRAY.size() - 1, crew_member.id)
+	var stat_dict : Dictionary[GameData.StatType, float] = crew_member.stats.duplicate()
+	crew_member.stats = generate_stats(stat_dict, crew_member.level)
 	crew_member.initialize_health()
 	crew_member.equip_item()
 	crew_member.reload_current_item()
 	return crew_member
+
+static func generate_stats(stat_dict : Dictionary[GameData.StatType, float], _level : int = 1) -> Dictionary[GameData.StatType, float]:
+	var stat_list : Array[GameData.StatType] = stat_dict.keys().duplicate()
+	stat_list.shuffle()
+	var remaining_skill_points : float = BASE_SKILL_POINTS
+	var remaining_stat_types : int = stat_list.size()
+	for stat_type : GameData.StatType in stat_list:
+		var stat_value : float = (remaining_skill_points / remaining_stat_types) * randf()
+		stat_dict[stat_type] = stat_value
+		remaining_skill_points -= stat_value
+		remaining_stat_types -= 1
+	while remaining_skill_points > 0.0:
+		var stat_type : GameData.StatType = stat_list.pick_random()
+		var stat_value : float = minf(remaining_skill_points, 1.0)
+		stat_dict[stat_type] += stat_value
+		remaining_skill_points -= stat_value
+	return stat_dict
 
 static func deserialize(data : Dictionary) -> CrewData:
 	var crew_member : CrewData = CrewData.new()
 	crew_member.id = data.get("id", HelperModule.get_random_string(16))
 	crew_member.level = data.get("level", 1)
 	crew_member.xp = data.get("xp", 0.0)
-	var stat_list : Array[StatType] = crew_member.stats.keys().duplicate()
-	for stat_type : StatType in stat_list:
-		crew_member.stats[stat_type] = data.get("stats", {}).get(stat_type, BASE_SKILL_POINTS / stat_list.size())			
+	crew_member.portrait_index = HelperModule.deterministic_randi(0, GameData.PORTRAIT_ARRAY.size() - 1, crew_member.id)
+	var _stat_dict : Variant = data.get("stats", {})
+	var stat_parse_failed : bool = false
+	if _stat_dict is Dictionary:
+		var stat_dict : Dictionary = _stat_dict
+		for _stat_type : Variant in stat_dict:
+			if GameData.is_valid_enum(GameData.EnumType.StatType, _stat_type):
+				var stat_type : GameData.StatType = _stat_type
+				var _value : Variant = stat_dict[_stat_type]
+				if _value is float:
+					var value : float = _value
+					crew_member.stats[stat_type] = value
+				else:
+					stat_parse_failed = true
+					break
+			else:
+				stat_parse_failed = true
+				break
+			#crew_member.stats[stat_type] = data.get("stats", {}).get(stat_type, BASE_SKILL_POINTS / stat_list.size())			
+	else:
+		stat_parse_failed = true
+	if stat_parse_failed:
+		if OS.is_debug_build():
+			printerr("Stat parse failed for " + crew_member.id)
+		crew_member.stats = generate_stats(crew_member.stats, crew_member.level)
 	crew_member.initialize_health()
 	var serialized_inventory : Dictionary  = data.get("inventory", {})
 	var deserialized_inventory : Dictionary[GameData.ItemType, int]
@@ -246,7 +266,7 @@ func can_reload_current_item() -> bool:
 	return false
 
 func initialize_health() -> void:
-	max_health = stats[StatType.HEALTH] + BASE_HEALTH
+	max_health = stats[GameData.StatType.HEALTH] + BASE_HEALTH
 	current_health = max_health
 
 

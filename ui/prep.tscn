@@ -1,9 +1,23 @@
 [gd_scene format=3 uid="uid://iffbhjqf0ks4"]
 
 [ext_resource type="Script" uid="uid://dxg0hfodormlb" path="res://ui/prep.gd" id="1_00ch7"]
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_cspq1"]
 [ext_resource type="PackedScene" uid="uid://wjyakj1fbbak" path="res://ui/prep_station.tscn" id="2_oxoq6"]
-[ext_resource type="PackedScene" uid="uid://buiqr2svkf1c1" path="res://ui/prep_crew.tscn" id="3_2qd07"]
 [ext_resource type="PackedScene" uid="uid://5t4h2k06sbdy" path="res://ui/prep_stash.tscn" id="4_cspq1"]
+[ext_resource type="PackedScene" uid="uid://buiqr2svkf1c1" path="res://ui/prep_crew.tscn" id="5_11l1j"]
+[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="6_11l1j"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h662m"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.6745098)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
 
 [node name="Prep" type="MarginContainer" unique_id=1985656613]
 anchors_preset = 15
@@ -11,31 +25,43 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_cspq1")
 script = ExtResource("1_00ch7")
+
+[node name="PrepStation" parent="." unique_id=446333104 instance=ExtResource("2_oxoq6")]
+layout_mode = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=583730037]
 layout_mode = 2
 
-[node name="PrepStation" parent="MarginContainer" unique_id=446333104 instance=ExtResource("2_oxoq6")]
-layout_mode = 2
-
-[node name="PrepCrew" parent="MarginContainer" unique_id=1959601366 instance=ExtResource("3_2qd07")]
+[node name="PrepCrew" parent="MarginContainer" unique_id=1959601366 instance=ExtResource("5_11l1j")]
+z_index = 1
 layout_mode = 2
 
 [node name="PrepStash" parent="MarginContainer" unique_id=728608151 instance=ExtResource("4_cspq1")]
 layout_mode = 2
 
 [node name="DialogueBox" type="MarginContainer" parent="." unique_id=1997401889]
+z_index = 1
+custom_minimum_size = Vector2(0, 124)
 layout_mode = 2
 size_flags_vertical = 8
+theme_override_constants/margin_left = 2
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 2
+theme_override_constants/margin_bottom = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="DialogueBox" unique_id=1283958294]
+z_index = 2
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="DialogueBox/PanelContainer" unique_id=2079732560]
+z_index = 1
+material = ExtResource("6_11l1j")
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="DialogueBox/PanelContainer" unique_id=876334475]
+z_index = 1
 layout_mode = 2
 
 [node name="Label" type="Label" parent="DialogueBox/PanelContainer/VBoxContainer" unique_id=1082297083]
@@ -43,13 +69,43 @@ layout_mode = 2
 text = "Prep your Crew"
 horizontal_alignment = 1
 
+[node name="Panel" type="Panel" parent="DialogueBox/PanelContainer/VBoxContainer/Label" unique_id=1652859721]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_h662m")
+
 [node name="Label2" type="Label" parent="DialogueBox/PanelContainer/VBoxContainer" unique_id=816036335]
 layout_mode = 2
 text = "Position:"
 
+[node name="Panel" type="Panel" parent="DialogueBox/PanelContainer/VBoxContainer/Label2" unique_id=1359177973]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_h662m")
+
 [node name="Label3" type="Label" parent="DialogueBox/PanelContainer/VBoxContainer" unique_id=1863976870]
 layout_mode = 2
 text = "Equipment:"
+
+[node name="Panel" type="Panel" parent="DialogueBox/PanelContainer/VBoxContainer/Label3" unique_id=1319918215]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_h662m")
 
 [node name="AcceptButton" type="Button" parent="DialogueBox/PanelContainer/VBoxContainer" unique_id=361100743]
 layout_mode = 2

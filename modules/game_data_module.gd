@@ -16,6 +16,8 @@ enum ItemClass {
 	AMMO,
 }
 
+
+
 const STRING_TO_ITEM_CLASS: Dictionary[String, ItemClass] = {
 	"no_class" : ItemClass.NO_CLASS,
 	"weapon" : ItemClass.WEAPON,
@@ -187,16 +189,40 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 	},
 }
 
+enum StatType {
+	HEALTH,
+	AGILITY,
+	MARKSMANSHIP,
+	MECHANICAL,
+	GENERATORS,
+	SENSORS,
+	HELMESMANSHIP,
+	SHIP_WEAPONS,
+}
+
+const STRING_TO_STAT_TYPE : Dictionary[String, StatType] = {
+	"health"		: StatType.HEALTH,
+	"agility"		: StatType.AGILITY,
+	"marksmanship"	: StatType.MARKSMANSHIP,
+	"mechanical"	: StatType.MECHANICAL,
+	"generators"	: StatType.GENERATORS,
+	"sensors"		: StatType.SENSORS,
+	"helmesmanship": StatType.HELMESMANSHIP,
+	"ship_weapons": StatType.SHIP_WEAPONS,
+}
+
 enum EnumType {
 	ItemClass,
 	ItemAttribute,
 	ItemType,
+	StatType,
 }
 
 const STRING_TO_ENUM_ARRAY : Array[Dictionary] = [
 	STRING_TO_ITEM_CLASS,
 	STRING_TO_ITEM_ATTRIBUTE,
 	STRING_TO_ITEM_TYPE,
+	STRING_TO_STAT_TYPE,
 ]
  
 static var enum_to_string_array : Array[Dictionary] = []
@@ -313,6 +339,43 @@ const CREW_LAST_NAMES : Array = [
 	"Aftward", "Vectorborne", "Gridwell", "Relayman", "Thruster", "Burnside", "Riftward", "Gimbal", "Inertial", "Bulkhead"
 ]
 
+const PORTRAIT_ARRAY : Array = [
+	"res://ui/portraits/male_0.png",
+	"res://ui/portraits/male_1.png",
+	"res://ui/portraits/male_2.png",
+	"res://ui/portraits/male_3.png",
+	"res://ui/portraits/male_4.png",
+	"res://ui/portraits/male_5.png",
+	"res://ui/portraits/male_6.png",
+	"res://ui/portraits/male_7.png",
+	"res://ui/portraits/male_8.png",
+	"res://ui/portraits/male_9.png",
+	"res://ui/portraits/male_10.png",
+	"res://ui/portraits/male_11.png",
+	"res://ui/portraits/male_12.png",
+	"res://ui/portraits/male_13.png",
+	"res://ui/portraits/male_14.png",
+	"res://ui/portraits/male_15.png",
+	"res://ui/portraits/male_16.png",
+	"res://ui/portraits/male_17.png",
+	"res://ui/portraits/male_18.png",
+	"res://ui/portraits/male_19.png",
+	"res://ui/portraits/male_20.png",
+	"res://ui/portraits/male_21.png",
+	"res://ui/portraits/male_22.png",
+	"res://ui/portraits/male_23.png",
+	"res://ui/portraits/male_24.png",
+	"res://ui/portraits/male_25.png",
+	"res://ui/portraits/male_26.png",
+	"res://ui/portraits/female_0.png",
+	"res://ui/portraits/female_1.png",
+	"res://ui/portraits/female_2.png",
+	"res://ui/portraits/female_3.png",
+	"res://ui/portraits/female_4.png",
+	"res://ui/portraits/female_5.png",
+	"res://ui/portraits/female_6.png",
+]
+
 const SHIP_PREFIX : Array = [
 	"Aegis", "Apex", "Archon", "Astro", "Astra", "Boreas", "Centauri", "Cerberus", "Chrono", "Cobalt",
 	"Vector", "Dawn", "Eclipse", "Hyperion", "Iron", "Leviathan", "Zenith", "Obsidian", "Orion", "Nova",
@@ -353,6 +416,23 @@ static func generate_crew_name() -> String:
 	var first_name : String = CREW_FIRST_NAMES.pick_random()
 	var last_name : String  = CREW_LAST_NAMES.pick_random()
 	return first_name + " " + last_name
+
+
+static func get_portrait_texture(index : int) -> Texture2D:
+	if index < 0 or index >= PORTRAIT_ARRAY.size():
+		if OS.is_debug_build():
+			printerr("Portrait index out of bounds: " + str(index))
+		return null
+	var portrait_path : String = PORTRAIT_ARRAY[index]
+	var portrait_texture : Variant  = load(portrait_path)
+	if portrait_texture is Texture2D:
+		return portrait_texture
+	else:
+		if OS.is_debug_build():
+			printerr("Invalid portrait texture for index: " + str(index))
+	return null
+
+
 
 static func generate_ship_name() -> String:
 	var roll : float = randf()

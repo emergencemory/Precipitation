@@ -1,3 +1,32 @@
 [gd_resource type="Theme" format=3 uid="uid://c7rkri1b0thyn"]
 
+[ext_resource type="StyleBox" uid="uid://db8ltl18fdi1n" path="res://ui/effects/base_stylebox.tres" id="1_vos2p"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vos2p"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.654902, 1, 1, 0.627451)
+border_blend = true
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 4
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+shadow_color = Color(0, 1, 0, 0.3254902)
+shadow_size = 1
+
 [resource]
+Panel/styles/panel = ExtResource("1_vos2p")
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_vos2p")

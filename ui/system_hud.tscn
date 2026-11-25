@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://byojfudv0iwk7"]
 
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_ay3mr"]
 [ext_resource type="Script" uid="uid://ukf34dbvbg7e" path="res://ui/system_hud.gd" id="1_uy2t7"]
 [ext_resource type="PackedScene" uid="uid://bg7dp5t2rnxfw" path="res://ui/crew_container.tscn" id="2_h4338"]
+[ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="2_x7h84"]
 
 [node name="SystemHud" type="Control" unique_id=688471067]
 layout_mode = 3
@@ -10,7 +12,19 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_ay3mr")
 script = ExtResource("1_uy2t7")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1447993674]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_x7h84")
+expand_mode = 3
+stretch_mode = 1
 
 [node name="CrewContainer" parent="." unique_id=1656482026 instance=ExtResource("2_h4338")]
 layout_mode = 1

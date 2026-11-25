@@ -7,17 +7,17 @@ uniform float brightness = 0.1;
 uniform float chromatic_shift_amount : hint_range(0.0, 1.0, 0.01) = 0.2;
 
 group_uniforms Refraction;
-uniform float bend_amount : hint_range(0.0, 1.0, 0.05) = 0.4;
+uniform float bend_amount : hint_range(0.0, 1.0, 0.01) = 0.4;
 
 group_uniforms Blur;
-uniform float blur_amount : hint_range(0.0, 10.0, 0.1) = 2.0;
+uniform float blur_amount : hint_range(0.0, 10.0, 0.01) = 2.0;
 
 group_uniforms Grain;
-uniform float grain_amount : hint_range(0.0, 1.0, 0.05) = 0.05;
+uniform float grain_amount : hint_range(0.0, 1.0, 0.01) = 0.05;
 
 group_uniforms Light;
-uniform float curve_light_blend : hint_range(0.0, 1.0, 0.05) = 0.5;
-uniform float rim_light_blend : hint_range(0.0, 1.0, 0.05) = 0.8;
+uniform float curve_light_blend : hint_range(0.0, 1.0, 0.01) = 0.5;
+uniform float rim_light_blend : hint_range(0.0, 1.0, 0.01) = 0.8;
 
 /**
 Does not actually set the shadow color, but rather is used to exclude shadow color from stylebox from blurring

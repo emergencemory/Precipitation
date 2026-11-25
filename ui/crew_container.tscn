@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bg7dp5t2rnxfw"]
 
 [ext_resource type="Script" uid="uid://danj5gpkalndf" path="res://ui/crew_container.gd" id="1_1tylk"]
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_g5msa"]
 [ext_resource type="PackedScene" uid="uid://dxgknhem6iojb" path="res://ui/crew_card.tscn" id="2_nru8n"]
 
 [node name="CrewContainer" type="MarginContainer" unique_id=1656482026]
@@ -10,6 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
+theme = ExtResource("1_g5msa")
 theme_override_constants/margin_bottom = 1
 script = ExtResource("1_1tylk")
 

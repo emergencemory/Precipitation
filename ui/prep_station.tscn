@@ -1,13 +1,37 @@
 [gd_scene format=3 uid="uid://wjyakj1fbbak"]
 
 [ext_resource type="Shader" uid="uid://colhmjoldl62j" path="res://vfx/outline.gdshader" id="1_hudn0"]
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_rhwny"]
+[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="2_gd385"]
 [ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="2_tf2vx"]
 [ext_resource type="Texture2D" uid="uid://pmmcswtv8ges" path="res://ui/assets/generator.png" id="3_jtwqt"]
 [ext_resource type="Texture2D" uid="uid://dq6ej6ex5e0s6" path="res://ui/assets/pilot.png" id="3_tf2vx"]
 [ext_resource type="Texture2D" uid="uid://b406yyexu6tib" path="res://ui/assets/crosshair.png" id="4_y5d02"]
 [ext_resource type="Texture2D" uid="uid://bylt5bgptqk14" path="res://ui/assets/sensor.png" id="6_rhwny"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ld74o"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mu6il"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xpiu6"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.6745098)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2qd07"]
 content_margin_left = 1.0
@@ -43,14 +67,16 @@ shader_parameter/outline_thickness = 1.0
 [node name="PrepStation" type="MarginContainer" unique_id=446333104]
 size_flags_horizontal = 8
 size_flags_vertical = 8
+theme = ExtResource("1_rhwny")
 theme_override_constants/margin_right = 96
 theme_override_constants/margin_bottom = 128
 
-[node name="Panel" type="Panel" parent="." unique_id=737969201]
-show_behind_parent = true
+[node name="Panel2" type="Panel" parent="." unique_id=1507737294]
+material = ExtResource("2_gd385")
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Panel" unique_id=510391285]
+[node name="TextureRect" type="TextureRect" parent="Panel2" unique_id=1315082054]
+show_behind_parent = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -67,11 +93,39 @@ texture = ExtResource("2_tf2vx")
 expand_mode = 4
 stretch_mode = 5
 
+[node name="Panel" type="Panel" parent="." unique_id=737969201]
+clip_contents = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mu6il")
+
+[node name="TextureRect" type="TextureRect" parent="Panel" unique_id=510391285]
+z_index = 1
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -265.0
+offset_top = -259.5
+offset_right = 263.0
+offset_bottom = 268.5
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_tf2vx")
+expand_mode = 4
+stretch_mode = 5
+
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=855637312]
+z_index = 1
 layout_mode = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=340269501]
 layout_mode = 2
+
+[node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer" unique_id=79349863]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xpiu6")
 
 [node name="Title" type="Label" parent="VBoxContainer/PanelContainer" unique_id=626486358]
 layout_mode = 2
@@ -80,7 +134,6 @@ horizontal_alignment = 1
 
 [node name="ShipPanel" type="PanelContainer" parent="VBoxContainer" unique_id=1952499140]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_ld74o")
 
 [node name="ShipGrid" type="GridContainer" parent="VBoxContainer/ShipPanel" unique_id=145249645]
 layout_mode = 2

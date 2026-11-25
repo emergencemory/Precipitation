@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://b442xcd86oja5"]
 
 [ext_resource type="Script" uid="uid://ddvwj1ssorxm7" path="res://ui/profile_select.gd" id="1_hb5rg"]
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_kplkj"]
+[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_nkien"]
 
 [node name="ProfileSelect" type="MarginContainer" unique_id=1366113328]
 anchors_preset = 8
@@ -14,12 +16,14 @@ offset_right = 44.0
 offset_bottom = 31.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_kplkj")
 script = ExtResource("1_hb5rg")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1430665970]
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="PanelContainer" unique_id=394919742]
+material = ExtResource("3_nkien")
 layout_mode = 2
 
 [node name="MenuContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1312585924]

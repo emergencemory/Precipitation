@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://j3l1yo16wpoh"]
 
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_dnk7n"]
 [ext_resource type="Script" uid="uid://w22sftu13aqo" path="res://ui/options.gd" id="1_ymcv4"]
 [ext_resource type="AudioStream" uid="uid://b7jw31cmhqiwg" path="res://audio/sfx/Sci-Fi Digi Wurb.wav" id="2_usno6"]
+[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_04syq"]
 
 [node name="Options" type="MarginContainer" unique_id=1677553951]
 anchors_preset = 8
@@ -15,12 +17,14 @@ offset_right = 59.0
 offset_bottom = 111.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("1_dnk7n")
 script = ExtResource("1_ymcv4")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=1156033529]
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="PanelContainer" unique_id=1023048191]
+material = ExtResource("3_04syq")
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=333351896]

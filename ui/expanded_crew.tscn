@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://c7kkvrgacowqp"]
 
 [ext_resource type="PackedScene" uid="uid://dxgknhem6iojb" path="res://ui/crew_card.tscn" id="1_d8ecd"]
+[ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_k3iwh"]
 [ext_resource type="Shader" uid="uid://colhmjoldl62j" path="res://vfx/outline.gdshader" id="2_2j7pq"]
+[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_acken"]
 [ext_resource type="Texture2D" uid="uid://d3xxksfkgeyui" path="res://ui/equipment/smg.png" id="3_tkup7"]
 [ext_resource type="Texture2D" uid="uid://61lo8leobo3j" path="res://ui/equipment/battle_rifle.png" id="4_t82xy"]
 [ext_resource type="Texture2D" uid="uid://bgwa5rne34l71" path="res://ui/equipment/pistol.png" id="5_sbf7v"]
@@ -12,24 +14,6 @@
 [ext_resource type="Texture2D" uid="uid://d0x8grvnvjkun" path="res://ui/equipment/pistol_ammo.png" id="10_k3iwh"]
 [ext_resource type="Texture2D" uid="uid://dkmwlijcpquvu" path="res://ui/equipment/smg_ammo.png" id="11_acken"]
 [ext_resource type="Texture2D" uid="uid://vccdp6iln1xq" path="res://ui/equipment/shotgun_ammo.png" id="12_ow0f1"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hd043"]
-content_margin_left = 1.0
-content_margin_top = 1.0
-content_margin_right = 1.0
-content_margin_bottom = 1.0
-bg_color = Color(0.4117647, 0.4117647, 0.4117647, 0)
-draw_center = false
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.13803375, 0.13803378, 0.13803363, 1)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-corner_detail = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fxexf"]
 content_margin_left = 1.0
@@ -86,13 +70,34 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iteik"]
-bg_color = Color(0, 0.8649049, 0.83707416, 0.6784314)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_843wh"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rhwny"]
+bg_color = Color(0, 0.8666667, 0.8352941, 0.6784314)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.40392157, 0.6156863, 0, 0.5529412)
+border_blend = true
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+corner_detail = 4
+shadow_color = Color(0, 0, 0, 0)
+shadow_size = 48
+anti_aliasing_size = 0.01
 
 [sub_resource type="DPITexture" id="DPITexture_xtyaf"]
 _source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"8\"><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" d=\"m4 6 4-3.5L12 6\"/></svg>
@@ -102,6 +107,7 @@ base_scale = 0.18
 [node name="ExpandedCrew" type="MarginContainer" unique_id=1632852037]
 offset_right = 70.0
 offset_bottom = 115.0
+theme = ExtResource("1_k3iwh")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=37032570]
 layout_mode = 2
@@ -111,10 +117,10 @@ layout_mode = 2
 
 [node name="Inventory" type="PanelContainer" parent="HBoxContainer" unique_id=1522327112]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hd043")
 
 [node name="Panel" type="Panel" parent="HBoxContainer/Inventory" unique_id=79262210]
 show_behind_parent = true
+material = ExtResource("3_acken")
 layout_mode = 2
 mouse_filter = 1
 
@@ -645,10 +651,10 @@ vertical_alignment = 1
 
 [node name="StatCard" type="PanelContainer" parent="HBoxContainer" unique_id=371250534]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hd043")
 
 [node name="Panel" type="Panel" parent="HBoxContainer/StatCard" unique_id=1199737857]
 show_behind_parent = true
+material = ExtResource("3_acken")
 layout_mode = 2
 mouse_filter = 1
 
@@ -685,6 +691,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Level" unique_id=406145326]
 self_modulate = Color(1, 1, 1, 0)
@@ -712,6 +719,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Health" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=2112535664]
 layout_mode = 2
@@ -745,6 +753,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Agility" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1043381321]
 layout_mode = 2
@@ -777,6 +786,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Marksmanship" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1755860024]
 layout_mode = 2
@@ -809,6 +819,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Mechanical" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1607823643]
 layout_mode = 2
@@ -841,6 +852,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Generators" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=102803115]
 layout_mode = 2
@@ -873,6 +885,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Sensors" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=501370801]
 layout_mode = 2
@@ -905,6 +918,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Helmsmanship" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=624558209]
 layout_mode = 2
@@ -937,6 +951,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="ShipWeapons" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1306597942]
 layout_mode = 2
@@ -969,18 +984,28 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="LevelUp" type="PanelContainer" parent="HBoxContainer" unique_id=663258522]
+z_index = 1
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_hd043")
 
 [node name="Panel" type="Panel" parent="HBoxContainer/LevelUp" unique_id=686558290]
-show_behind_parent = true
+self_modulate = Color(1, 1, 1, 0.43529412)
+z_index = 1
 layout_mode = 2
 mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_iteik")
+theme_override_styles/panel = SubResource("StyleBoxFlat_rhwny")
+
+[node name="Panel2" type="Panel" parent="HBoxContainer/LevelUp" unique_id=601417493]
+show_behind_parent = true
+z_index = 1
+material = ExtResource("3_acken")
+layout_mode = 2
+mouse_filter = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/LevelUp" unique_id=1103505528]
+z_index = 1
 layout_mode = 2
 theme_override_constants/separation = 1
 
@@ -1018,6 +1043,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_843wh")
 
 [node name="Label2" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Level2" unique_id=843288478]
 layout_mode = 2
