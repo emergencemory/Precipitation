@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://d3xxksfkgeyui" path="res://ui/equipment/smg.png" id="3_ieyn0"]
 [ext_resource type="Texture2D" uid="uid://dyh4tasock4u1" path="res://ui/assets/tick_empty_2.png" id="3_vh4t8"]
 [ext_resource type="Texture2D" uid="uid://bkh8rhr3svq0a" path="res://ui/assets/tick_full_2.png" id="4_vth10"]
-[ext_resource type="Texture2D" uid="uid://blrhvly34icqf" path="res://ui/assets/down.png" id="5_h662m"]
+[ext_resource type="Texture2D" uid="uid://chiwfesqhuudf" path="res://ui/assets/buckled.png" id="5_vh4t8"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6h2oi"]
 content_margin_left = 1.0
@@ -110,23 +110,26 @@ corner_detail = 5
 custom_maximum_size = Vector2(70, 115)
 clip_contents = true
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1295366837]
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1171963024]
+layout_mode = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer" unique_id=1295366837]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_6h2oi")
 
-[node name="Panel" type="Panel" parent="PanelContainer" unique_id=1466218596]
+[node name="Panel" type="Panel" parent="HBoxContainer/PanelContainer" unique_id=1466218596]
 show_behind_parent = true
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1553425607]
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/PanelContainer" unique_id=1553425607]
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="PortraitContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=255405286]
+[node name="PortraitContainer" type="HBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer" unique_id=255405286]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HealthBar" type="ProgressBar" parent="PanelContainer/VBoxContainer/PortraitContainer" unique_id=1040820959]
+[node name="HealthBar" type="ProgressBar" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer" unique_id=1040820959]
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_styles/background = SubResource("StyleBoxFlat_0q7y6")
@@ -135,12 +138,12 @@ value = 100.0
 fill_mode = 3
 show_percentage = false
 
-[node name="Portrait" type="TextureRect" parent="PanelContainer/VBoxContainer/PortraitContainer" unique_id=346718324]
+[node name="Portrait" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer" unique_id=346718324]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("2_3raof")
 
-[node name="InitLabel" type="Label" parent="PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=1097975600]
+[node name="InitLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=1097975600]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -152,7 +155,7 @@ theme_override_font_sizes/font_size = 12
 text = "Select"
 horizontal_alignment = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=525084941]
+[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=525084941]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -166,75 +169,75 @@ grow_vertical = 0
 theme_override_constants/separation = 0
 alignment = 2
 
-[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1587910535]
+[node name="APLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1587910535]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "AP"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=436060442]
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=436060442]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("3_vh4t8")
 expand_mode = 3
 
-[node name="TextureRect2" type="TextureRect" parent="PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1689305022]
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1689305022]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("4_vth10")
 expand_mode = 3
 
-[node name="Overlay" type="TextureRect" parent="PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=149756334]
-modulate = Color(1, 1, 1, 0.27450982)
+[node name="Overlay" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=149756334]
+modulate = Color(1, 1, 1, 0.5058824)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("5_h662m")
+texture = ExtResource("5_vh4t8")
 
-[node name="PanelContainer" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=153272567]
+[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/PanelContainer/VBoxContainer" unique_id=153272567]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wnx2k")
 
-[node name="Panel" type="Panel" parent="PanelContainer/VBoxContainer/PanelContainer" unique_id=1486850671]
+[node name="Panel" type="Panel" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer" unique_id=1486850671]
 show_behind_parent = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ey53m")
 
-[node name="NameLabel" type="Label" parent="PanelContainer/VBoxContainer/PanelContainer" unique_id=1247193054]
+[node name="NameLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer" unique_id=1247193054]
 layout_mode = 2
 theme_override_font_sizes/font_size = 6
 text = "Name"
 horizontal_alignment = 1
 
-[node name="InventoryContainer" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=2096675580]
+[node name="InventoryContainer" type="PanelContainer" parent="HBoxContainer/PanelContainer/VBoxContainer" unique_id=2096675580]
 custom_maximum_size = Vector2(72, 38)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_fxexf")
 
-[node name="Panel" type="Panel" parent="PanelContainer/VBoxContainer/InventoryContainer" unique_id=1940388049]
+[node name="Panel" type="Panel" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=1940388049]
 show_behind_parent = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_g5msa")
 
-[node name="EquippedIcon" type="TextureRect" parent="PanelContainer/VBoxContainer/InventoryContainer" unique_id=415611106]
+[node name="EquippedIcon" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=415611106]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("3_ieyn0")
 expand_mode = 5
 stretch_mode = 5
 
-[node name="AmmoLabel" type="Label" parent="PanelContainer/VBoxContainer/InventoryContainer" unique_id=2083774868]
+[node name="AmmoLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=2083774868]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 theme_override_font_sizes/font_size = 6
 text = "30/30"
 
-[node name="ItemLabel" type="Label" parent="PanelContainer/VBoxContainer/InventoryContainer" unique_id=860807406]
+[node name="ItemLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=860807406]
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 6

@@ -10,6 +10,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_constants/margin_bottom = 1
 script = ExtResource("1_1tylk")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1097752052]
@@ -38,7 +39,4 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="CrewCard8" parent="HBoxContainer" unique_id=752729986 instance=ExtResource("2_nru8n")]
-layout_mode = 2
-
-[node name="CrewCard9" parent="HBoxContainer" unique_id=1740734542 instance=ExtResource("2_nru8n")]
 layout_mode = 2

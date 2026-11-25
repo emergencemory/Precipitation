@@ -1,7 +1,7 @@
 extends MarginContainer
 class_name Prep
 
-@onready var accept_button: Button = $PanelContainer/VBoxContainer/AcceptButton
+@onready var accept_button: Button = $DialogueBox/PanelContainer/VBoxContainer/AcceptButton
 
 
 func _ready() -> void:

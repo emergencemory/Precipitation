@@ -1,0 +1,36 @@
+[gd_scene format=3 uid="uid://buiqr2svkf1c1"]
+
+[ext_resource type="PackedScene" uid="uid://c7kkvrgacowqp" path="res://ui/expanded_crew.tscn" id="1_dqqpu"]
+
+[node name="PrepCrew" type="MarginContainer" unique_id=1959601366]
+theme_override_constants/margin_top = 3
+
+[node name="CrewGrid" type="GridContainer" parent="." unique_id=1910039025]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+columns = 4
+
+[node name="ExpandedCrew" parent="CrewGrid" unique_id=1632852037 instance=ExtResource("1_dqqpu")]
+layout_mode = 2
+
+[node name="ExpandedCrew2" parent="CrewGrid" unique_id=1672141629 instance=ExtResource("1_dqqpu")]
+layout_mode = 2
+
+[node name="ExpandedCrew3" parent="CrewGrid" unique_id=2115681634 instance=ExtResource("1_dqqpu")]
+layout_mode = 2
+
+[node name="ExpandedCrew4" parent="CrewGrid" unique_id=2001970915 instance=ExtResource("1_dqqpu")]
+layout_mode = 2
+
+[node name="ExpandedCrew5" parent="CrewGrid" unique_id=1024500625 instance=ExtResource("1_dqqpu")]
+layout_mode = 2
+
+[node name="ExpandedCrew6" parent="CrewGrid" unique_id=564053817 instance=ExtResource("1_dqqpu")]
+layout_mode = 2
+
+[node name="ExpandedCrew7" parent="CrewGrid" unique_id=1538329458 instance=ExtResource("1_dqqpu")]
+layout_mode = 2
+
+[node name="ExpandedCrew8" parent="CrewGrid" unique_id=2068541058 instance=ExtResource("1_dqqpu")]
+layout_mode = 2

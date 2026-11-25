@@ -3,11 +3,11 @@
 [ext_resource type="Texture2D" uid="uid://d3mbvhh72l8i6" path="res://map/lined_wall_atlas.png" id="1_hgrid"]
 [ext_resource type="Shader" uid="uid://j08wxf46v044" path="res://actor/outline.gdshader" id="2_4hjbm"]
 [ext_resource type="Texture2D" uid="uid://bsrvdgn73h57s" path="res://actor/4_direction_spritesheet.png" id="3_lgq1i"]
-[ext_resource type="Texture2D" uid="uid://d0un10l2tt3eh" path="res://actor/carbine.png" id="4_kxmgb"]
-[ext_resource type="Texture2D" uid="uid://jghuhl2rs64s" path="res://actor/smg.png" id="5_e8e5r"]
-[ext_resource type="Texture2D" uid="uid://7xrm61qucgt2" path="res://actor/pistol.png" id="6_112ik"]
-[ext_resource type="Texture2D" uid="uid://bucfljvcnutg" path="res://actor/battle_rifle.png" id="7_i5grx"]
-[ext_resource type="Texture2D" uid="uid://b5su216mvsdij" path="res://actor/shotgun.png" id="8_lct0g"]
+[ext_resource type="Texture2D" uid="uid://y8mi3k81qxbo" path="res://ui/equipment/carbine.png" id="4_kxmgb"]
+[ext_resource type="Texture2D" uid="uid://d3xxksfkgeyui" path="res://ui/equipment/smg.png" id="5_e8e5r"]
+[ext_resource type="Texture2D" uid="uid://bgwa5rne34l71" path="res://ui/equipment/pistol.png" id="6_112ik"]
+[ext_resource type="Texture2D" uid="uid://61lo8leobo3j" path="res://ui/equipment/battle_rifle.png" id="7_i5grx"]
+[ext_resource type="Texture2D" uid="uid://2qs6dvyvk5r5" path="res://ui/equipment/shotgun.png" id="8_lct0g"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
 texture = ExtResource("1_hgrid")

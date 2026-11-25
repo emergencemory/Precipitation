@@ -31,6 +31,7 @@ enum ItemAttribute {
 	BASE_PENETRATION,
 	ACCURACY_MOD,
 	AMMO_TYPE,
+	BULK,
 }
 
 const STRING_TO_ITEM_ATTRIBUTE: Dictionary[String, ItemAttribute] = {
@@ -42,6 +43,7 @@ const STRING_TO_ITEM_ATTRIBUTE: Dictionary[String, ItemAttribute] = {
 	"base_penetration" : ItemAttribute.BASE_PENETRATION,
 	"accuracy_mod" : ItemAttribute.ACCURACY_MOD,
 	"ammo_type" : ItemAttribute.AMMO_TYPE,
+	"bulk" : ItemAttribute.BULK
 }
 
 enum ItemType {
@@ -81,6 +83,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 0.0,
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+		ItemAttribute.BULK				: 0.0,
 	},
 	ItemType.PISTOL					: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -90,6 +93,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 30.0,
 		ItemAttribute.ACCURACY_MOD		: 0.6,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_PISTOL,
+		ItemAttribute.BULK				: 5.0,
 	},
 	ItemType.AMMO_PISTOL			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -99,6 +103,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 0.0,
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+		ItemAttribute.BULK				: 0.1,
 	},
 	ItemType.SMG					: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -108,6 +113,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 15.0,
 		ItemAttribute.ACCURACY_MOD		: 0.4,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SMG,
+		ItemAttribute.BULK				: 15.0,
 	},
 	ItemType.AMMO_SMG				: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -117,6 +123,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 0.0,
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+		ItemAttribute.BULK				: 0.05,
 	},
 	ItemType.SHOTGUN				: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -126,6 +133,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 5.0,
 		ItemAttribute.ACCURACY_MOD		: 0.2,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SHOTGUN,
+		ItemAttribute.BULK				: 35.0,
 	},
 	ItemType.AMMO_SHOTGUN			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -135,6 +143,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 0.0,
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+		ItemAttribute.BULK				: 0.15,
 	},
 	ItemType.CARBINE				: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -144,6 +153,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 60.0,
 		ItemAttribute.ACCURACY_MOD		: 0.9,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_CARBINE,
+		ItemAttribute.BULK				: 25.0,
 	},
 	ItemType.AMMO_CARBINE			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -153,6 +163,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 0.0,
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+		ItemAttribute.BULK				: 0.07,
 	},
 	ItemType.BATTLE_RIFLE			: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -162,6 +173,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 80.0,
 		ItemAttribute.ACCURACY_MOD		: 0.8,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_BATTLE_RIFLE,
+		ItemAttribute.BULK				: 45.0,
 	},
 	ItemType.AMMO_BATTLE_RIFLE		: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -171,6 +183,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.BASE_PENETRATION	: 0.0,
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
+		ItemAttribute.BULK				: 0.8,
 	},
 }
 
