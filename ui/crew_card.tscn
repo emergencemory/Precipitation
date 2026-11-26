@@ -8,6 +8,15 @@
 [ext_resource type="Texture2D" uid="uid://dyh4tasock4u1" path="res://ui/assets/tick_empty_2.png" id="3_vh4t8"]
 [ext_resource type="Texture2D" uid="uid://bkh8rhr3svq0a" path="res://ui/assets/tick_full_2.png" id="4_vth10"]
 [ext_resource type="Texture2D" uid="uid://chiwfesqhuudf" path="res://ui/assets/buckled.png" id="5_vh4t8"]
+[ext_resource type="Texture2D" uid="uid://61lo8leobo3j" path="res://ui/equipment/battle_rifle.png" id="9_vg0qo"]
+[ext_resource type="Texture2D" uid="uid://dkmwlijcpquvu" path="res://ui/equipment/smg_ammo.png" id="10_ogl1i"]
+[ext_resource type="Texture2D" uid="uid://bgwa5rne34l71" path="res://ui/equipment/pistol.png" id="11_6e0m0"]
+[ext_resource type="Texture2D" uid="uid://2qs6dvyvk5r5" path="res://ui/equipment/shotgun.png" id="12_0k1al"]
+[ext_resource type="Texture2D" uid="uid://y8mi3k81qxbo" path="res://ui/equipment/carbine.png" id="13_m8tgn"]
+[ext_resource type="Texture2D" uid="uid://cg6ccphct7u8i" path="res://ui/equipment/carbine_ammo.png" id="14_kohjl"]
+[ext_resource type="Texture2D" uid="uid://cfp2pnnnljobe" path="res://ui/equipment/battle_rifle_ammo.png" id="15_o2s45"]
+[ext_resource type="Texture2D" uid="uid://d0x8grvnvjkun" path="res://ui/equipment/pistol_ammo.png" id="16_vhlxj"]
+[ext_resource type="Texture2D" uid="uid://vccdp6iln1xq" path="res://ui/equipment/shotgun_ammo.png" id="17_f6qjt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0q7y6"]
 content_margin_left = 2.0
@@ -90,32 +99,127 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ggec4"]
+content_margin_left = 1.0
+content_margin_top = 1.0
+content_margin_right = 1.0
+content_margin_bottom = 1.0
+bg_color = Color(0.4117647, 0.4117647, 0.4117647, 0)
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5058824, 0.32941177, 0.19607843, 0.5803922)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_csuym"]
+bg_color = Color(0.60784316, 0.5411765, 0.3882353, 0.6784314)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p3v7x"]
+shader = ExtResource("1_814fo")
+shader_parameter/outline_color = Color(1, 1, 1, 0.4)
+shader_parameter/outline_thickness = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryg04"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.42352942, 0.42352942, 0.42352942, 0.62352943)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chhu3"]
+bg_color = Color(0.635808, 0.5416101, 3.85046e-07, 0.84705883)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ntpf3"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ochdy"]
+bg_color = Color(0, 0.8666667, 0.8352941, 0.6784314)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.40392157, 0.6156863, 0, 0.5529412)
+border_blend = true
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+corner_detail = 4
+shadow_color = Color(0, 0, 0, 0)
+shadow_size = 48
+anti_aliasing_size = 0.01
+
+[sub_resource type="DPITexture" id="DPITexture_iqfvw"]
+_source = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"8\"><path fill=\"none\" stroke=\"#fff\" stroke-width=\"2\" d=\"m4 6 4-3.5L12 6\"/></svg>
+"
+base_scale = 0.18
+
 [node name="CrewCard" type="MarginContainer" unique_id=1054369607]
-custom_maximum_size = Vector2(70, 115)
+z_index = 1
+custom_maximum_size = Vector2(252, 115)
+offset_right = 188.0
+offset_bottom = 115.0
 theme = ExtResource("1_h662m")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1171963024]
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 
-[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer" unique_id=1295366837]
+[node name="OverviewContainer" type="PanelContainer" parent="HBoxContainer" unique_id=1295366837]
+custom_maximum_size = Vector2(70, -1)
 layout_mode = 2
 
-[node name="Panel" type="Panel" parent="HBoxContainer/PanelContainer" unique_id=1466218596]
+[node name="Panel" type="Panel" parent="HBoxContainer/OverviewContainer" unique_id=1466218596]
 show_behind_parent = true
 z_index = 1
 material = ExtResource("2_ey53m")
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/PanelContainer" unique_id=1553425607]
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/OverviewContainer" unique_id=1553425607]
 z_index = 1
 layout_mode = 2
 theme_override_constants/separation = 1
 
-[node name="PortraitContainer" type="HBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer" unique_id=255405286]
+[node name="PortraitContainer" type="HBoxContainer" parent="HBoxContainer/OverviewContainer/VBoxContainer" unique_id=255405286]
 layout_mode = 2
 theme_override_constants/separation = 0
 
-[node name="HealthBar" type="ProgressBar" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer" unique_id=1040820959]
+[node name="HealthBar" type="ProgressBar" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer" unique_id=1040820959]
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_styles/background = SubResource("StyleBoxFlat_0q7y6")
@@ -124,12 +228,12 @@ value = 100.0
 fill_mode = 3
 show_percentage = false
 
-[node name="Portrait" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer" unique_id=346718324]
+[node name="Portrait" type="TextureRect" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer" unique_id=346718324]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("2_3raof")
 
-[node name="InitLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=1097975600]
+[node name="InitLabel" type="Label" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=1097975600]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -141,7 +245,7 @@ theme_override_font_sizes/font_size = 12
 text = "Select"
 horizontal_alignment = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=525084941]
+[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=525084941]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -155,26 +259,26 @@ grow_vertical = 0
 theme_override_constants/separation = 0
 alignment = 2
 
-[node name="APLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1587910535]
+[node name="APLabel" type="Label" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1587910535]
 layout_mode = 2
 theme_override_font_sizes/font_size = 8
 text = "AP"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=436060442]
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=436060442]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("3_vh4t8")
 expand_mode = 3
 
-[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1689305022]
+[node name="TextureRect2" type="TextureRect" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer" unique_id=1689305022]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("4_vth10")
 expand_mode = 3
 
-[node name="Overlay" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=149756334]
+[node name="Overlay" type="TextureRect" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=149756334]
 modulate = Color(1, 1, 1, 0.5058824)
 layout_mode = 1
 anchors_preset = 15
@@ -184,47 +288,1106 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("5_vh4t8")
 
-[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/PanelContainer/VBoxContainer" unique_id=153272567]
+[node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/OverviewContainer/VBoxContainer" unique_id=153272567]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_wnx2k")
 
-[node name="Panel" type="Panel" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer" unique_id=1486850671]
+[node name="Panel" type="Panel" parent="HBoxContainer/OverviewContainer/VBoxContainer/PanelContainer" unique_id=1486850671]
 show_behind_parent = true
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ey53m")
 
-[node name="NameLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/PanelContainer" unique_id=1247193054]
+[node name="NameLabel" type="Label" parent="HBoxContainer/OverviewContainer/VBoxContainer/PanelContainer" unique_id=1247193054]
 layout_mode = 2
 theme_override_font_sizes/font_size = 6
 text = "Name"
 horizontal_alignment = 1
 
-[node name="InventoryContainer" type="PanelContainer" parent="HBoxContainer/PanelContainer/VBoxContainer" unique_id=2096675580]
+[node name="InventoryContainer" type="PanelContainer" parent="HBoxContainer/OverviewContainer/VBoxContainer" unique_id=2096675580]
 custom_maximum_size = Vector2(72, 38)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_fxexf")
 
-[node name="Panel" type="Panel" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=1940388049]
+[node name="Panel" type="Panel" parent="HBoxContainer/OverviewContainer/VBoxContainer/InventoryContainer" unique_id=1940388049]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_g5msa")
 
-[node name="EquippedIcon" type="TextureRect" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=415611106]
+[node name="EquippedIcon" type="TextureRect" parent="HBoxContainer/OverviewContainer/VBoxContainer/InventoryContainer" unique_id=415611106]
 material = SubResource("ShaderMaterial_rrxct")
 layout_mode = 2
 texture = ExtResource("3_ieyn0")
 expand_mode = 5
 stretch_mode = 5
 
-[node name="AmmoLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=2083774868]
+[node name="AmmoLabel" type="Label" parent="HBoxContainer/OverviewContainer/VBoxContainer/InventoryContainer" unique_id=2083774868]
 layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 theme_override_font_sizes/font_size = 6
 text = "30/30"
 
-[node name="ItemLabel" type="Label" parent="HBoxContainer/PanelContainer/VBoxContainer/InventoryContainer" unique_id=860807406]
+[node name="ItemLabel" type="Label" parent="HBoxContainer/OverviewContainer/VBoxContainer/InventoryContainer" unique_id=860807406]
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 6
 text = "SMG"
 horizontal_alignment = 1
+
+[node name="Inventory" type="PanelContainer" parent="HBoxContainer" unique_id=903239756]
+custom_maximum_size = Vector2(48, -1)
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory" unique_id=1369080920]
+show_behind_parent = true
+material = ExtResource("2_ey53m")
+layout_mode = 2
+mouse_filter = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/Inventory" unique_id=2126858908]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Title" type="Label" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=247434329]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "Inventory"
+horizontal_alignment = 1
+
+[node name="InventoryContainer1" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=1527042354]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer1" unique_id=632790123]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventorySMG" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer1" unique_id=1065688072]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("3_ieyn0")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer1/InventorySMG" unique_id=523734905]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "1"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer1/InventorySMG" unique_id=521459887]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 46.0
+offset_bottom = 15.0
+theme_override_font_sizes/font_size = 6
+text = "SMG"
+horizontal_alignment = 1
+
+[node name="InventoryContainer2" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=1714848527]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer2" unique_id=2003890231]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventorySMGAmmo" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer2" unique_id=1242553167]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("9_vg0qo")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer2/InventorySMGAmmo" unique_id=135088683]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "1"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer2/InventorySMGAmmo" unique_id=814430366]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 46.0
+offset_bottom = 15.0
+theme_override_font_sizes/font_size = 6
+text = "Battle Rifle"
+horizontal_alignment = 1
+
+[node name="InventoryContainer9" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=127469031]
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer9" unique_id=1104356482]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventorySMGAmmo" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer9" unique_id=1865523442]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("10_ogl1i")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer9/InventorySMGAmmo" unique_id=1143884061]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "270"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer9/InventorySMGAmmo" unique_id=1377406674]
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 40.0
+offset_bottom = 15.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 6
+text = "SMG Ammo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InventoryContainer0" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=1174160121]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer0" unique_id=912146404]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryEmpty" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer0" unique_id=1854720960]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer0/InventoryEmpty" unique_id=1813931823]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer0/InventoryEmpty" unique_id=911219063]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 46.0
+offset_bottom = 15.0
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1
+
+[node name="InventoryContainer11" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=1060638718]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer11" unique_id=712271258]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryEmpty" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer11" unique_id=571338723]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer11/InventoryEmpty" unique_id=847688182]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer11/InventoryEmpty" unique_id=1011941638]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 46.0
+offset_bottom = 15.0
+theme_override_font_sizes/font_size = 6
+horizontal_alignment = 1
+
+[node name="InventoryContainer3" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=2125706508]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer3" unique_id=1081282946]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryPistol" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer3" unique_id=261110956]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("11_6e0m0")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer3/InventoryPistol" unique_id=968522720]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "1"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer3/InventoryPistol" unique_id=1717038744]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 46.0
+offset_bottom = 15.0
+theme_override_font_sizes/font_size = 6
+text = "Pistol"
+horizontal_alignment = 1
+
+[node name="InventoryContainer4" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=2051486407]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer4" unique_id=1135769116]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryShotgun" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer4" unique_id=1664113266]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("12_0k1al")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer4/InventoryShotgun" unique_id=576033132]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "1"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer4/InventoryShotgun" unique_id=738988298]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 46.0
+offset_bottom = 15.0
+theme_override_font_sizes/font_size = 6
+text = "Shotgun"
+horizontal_alignment = 1
+
+[node name="InventoryContainer5" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=1596565818]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer5" unique_id=1168759684]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryCarbine" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer5" unique_id=1472694237]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("13_m8tgn")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer5/InventoryCarbine" unique_id=1109816094]
+layout_mode = 0
+offset_left = 42.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "1"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer5/InventoryCarbine" unique_id=1373747313]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 6.0
+offset_right = 34.0
+offset_bottom = 15.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 6
+text = "Carbine"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InventoryContainer6" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=297165799]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer6" unique_id=746899293]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryCarbineAmmo" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer6" unique_id=1140080561]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("14_kohjl")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer6/InventoryCarbineAmmo" unique_id=1157498750]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "120"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer6/InventoryCarbineAmmo" unique_id=1257517358]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 6.0
+offset_right = 45.0
+offset_bottom = 15.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 6
+text = "Carbine Ammo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InventoryContainer7" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=1805223997]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer7" unique_id=431055705]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryBattleRifleAmmo" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer7" unique_id=1524796802]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("15_o2s45")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer7/InventoryBattleRifleAmmo" unique_id=538653025]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "100"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer7/InventoryBattleRifleAmmo" unique_id=1749482981]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 37.0
+offset_bottom = 15.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 6
+text = "BR Ammo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InventoryContainer8" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=462193555]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer8" unique_id=620891866]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryPistolAmmo" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer8" unique_id=1319309713]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("16_vhlxj")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer8/InventoryPistolAmmo" unique_id=382120081]
+layout_mode = 0
+offset_left = 39.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "70"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer8/InventoryPistolAmmo" unique_id=1721901460]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 6.0
+offset_right = 41.0
+offset_bottom = 15.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 6
+text = "Pistol Ammo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="InventoryContainer10" type="PanelContainer" parent="HBoxContainer/Inventory/VBoxContainer" unique_id=1503294264]
+visible = false
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_ggec4")
+
+[node name="Panel" type="Panel" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer10" unique_id=1559545208]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_csuym")
+
+[node name="InventoryShotgunAmmo" type="TextureRect" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer10" unique_id=1583398625]
+material = SubResource("ShaderMaterial_p3v7x")
+layout_mode = 2
+texture = ExtResource("17_f6qjt")
+stretch_mode = 3
+
+[node name="CountLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer10/InventoryShotgunAmmo" unique_id=2146691641]
+layout_mode = 0
+offset_left = 39.0
+offset_top = 13.0
+offset_right = 46.0
+offset_bottom = 22.0
+size_flags_horizontal = 8
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 6
+text = "40"
+
+[node name="ItemLabel" type="Label" parent="HBoxContainer/Inventory/VBoxContainer/InventoryContainer10/InventoryShotgunAmmo" unique_id=1559831783]
+layout_mode = 0
+offset_top = 6.0
+offset_right = 45.0
+offset_bottom = 15.0
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 6
+text = "Shotgun Ammo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Encumberance" type="ProgressBar" parent="HBoxContainer" unique_id=986392161]
+custom_maximum_size = Vector2(4, -1)
+layout_mode = 2
+size_flags_vertical = 1
+tooltip_text = "Encumberance affects move distance."
+theme_override_styles/background = SubResource("StyleBoxFlat_ryg04")
+theme_override_styles/fill = SubResource("StyleBoxFlat_chhu3")
+value = 35.0
+fill_mode = 3
+show_percentage = false
+
+[node name="Label" type="Label" parent="HBoxContainer/Encumberance" unique_id=476591830]
+self_modulate = Color(1, 1, 1, 0.47843137)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -58.0
+offset_top = -11.5
+offset_right = 58.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+offset_transform_enabled = true
+offset_transform_rotation = 4.712389
+theme_override_font_sizes/font_size = 8
+text = "Encumberance"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StatCard" type="PanelContainer" parent="HBoxContainer" unique_id=1565443631]
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard" unique_id=741300412]
+show_behind_parent = true
+material = ExtResource("2_ey53m")
+layout_mode = 2
+mouse_filter = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/StatCard" unique_id=784385977]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Title" type="Label" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1823261460]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Stats"
+horizontal_alignment = 1
+
+[node name="Level" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1826002582]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Level" unique_id=1149476068]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Level"
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Level" unique_id=777263872]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Level/Value" unique_id=609999273]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Level" unique_id=1784159170]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Label2" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Level" unique_id=900548713]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "XP"
+
+[node name="Value2" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Level" unique_id=1093199709]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##/##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Level/Value2" unique_id=1154389540]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Health" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1282495985]
+layout_mode = 2
+tooltip_text = "Higher chance to survive taking damage.
+Portion of missing health affects performance."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Health" unique_id=1937022175]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Max Health"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Health" unique_id=1806254226]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Health" unique_id=2097478403]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Health/Value" unique_id=2076384419]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Agility" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1639461446]
+layout_mode = 2
+tooltip_text = "Greater move distance and earlier in turn order."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Agility" unique_id=2027592732]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Agility"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Agility" unique_id=977517794]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Agility" unique_id=361507387]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Agility/Value" unique_id=495319315]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Marksmanship" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=272243859]
+layout_mode = 2
+tooltip_text = "Greater chance to hit with handheld weapons."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Marksmanship" unique_id=984450517]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Marksmanship"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Marksmanship" unique_id=1805748871]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Marksmanship" unique_id=796633561]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Marksmanship/Value" unique_id=1151408513]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Mechanical" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1132688580]
+layout_mode = 2
+tooltip_text = "Repair ship systems faster."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Mechanical" unique_id=400741007]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Mechanical"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Mechanical" unique_id=1182056398]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Mechanical" unique_id=2135616097]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Mechanical/Value" unique_id=416577980]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Generators" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1245683058]
+layout_mode = 2
+tooltip_text = "More effective at boosting power output while manning the generator system."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Generators" unique_id=76000294]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Generators"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Generators" unique_id=1086959757]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Generators" unique_id=2033071277]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Generators/Value" unique_id=1537858486]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Sensors" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1731474620]
+layout_mode = 2
+tooltip_text = "More effective at electronic warfare actions taken while at the sensor station."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Sensors" unique_id=2133268529]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Sensors"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Sensors" unique_id=1455443964]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Sensors" unique_id=1013005872]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Sensors/Value" unique_id=1024685585]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Helmsmanship" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=560516472]
+layout_mode = 2
+tooltip_text = "More effective at maneuvering the ship into an advantageous position."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Helmsmanship" unique_id=1093804588]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Helmsmanship"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/Helmsmanship" unique_id=1075410804]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/Helmsmanship" unique_id=1625855658]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/Helmsmanship/Value" unique_id=1105244622]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="ShipWeapons" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=597004700]
+layout_mode = 2
+tooltip_text = "More effective at damaging the enemy ship."
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/ShipWeapons" unique_id=178687546]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Ship Weapons"
+
+[node name="VSeparator" type="VSeparator" parent="HBoxContainer/StatCard/VBoxContainer/ShipWeapons" unique_id=2048038214]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 5
+mouse_filter = 2
+
+[node name="Value" type="Label" parent="HBoxContainer/StatCard/VBoxContainer/ShipWeapons" unique_id=744808073]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/StatCard/VBoxContainer/ShipWeapons/Value" unique_id=426613407]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="LevelUp" type="PanelContainer" parent="HBoxContainer" unique_id=138443978]
+visible = false
+z_index = 1
+layout_mode = 2
+
+[node name="Panel" type="Panel" parent="HBoxContainer/LevelUp" unique_id=1791261572]
+self_modulate = Color(1, 1, 1, 0.43529412)
+z_index = 1
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ochdy")
+
+[node name="Panel2" type="Panel" parent="HBoxContainer/LevelUp" unique_id=1734445676]
+show_behind_parent = true
+z_index = 1
+material = ExtResource("2_ey53m")
+layout_mode = 2
+mouse_filter = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/LevelUp" unique_id=1263519308]
+z_index = 1
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Level" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=1221582427]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Level" unique_id=1258992576]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = " Level Up! "
+horizontal_alignment = 1
+
+[node name="Level2" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=1063484027]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Label" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Level2" unique_id=99726380]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Select "
+horizontal_alignment = 1
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Level2" unique_id=286473035]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "##"
+
+[node name="Panel" type="Panel" parent="HBoxContainer/LevelUp/VBoxContainer/Level2/Value" unique_id=1623771279]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_ntpf3")
+
+[node name="Label2" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Level2" unique_id=712127613]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = " stats."
+horizontal_alignment = 1
+
+[node name="Health" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=1656493190]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/Health" unique_id=1984328977]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Health" unique_id=1069398816]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"
+
+[node name="Agility" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=262201977]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/Agility" unique_id=1920611206]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Agility" unique_id=1610270715]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"
+
+[node name="Marksmanship" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=832016552]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/Marksmanship" unique_id=1378042047]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Marksmanship" unique_id=275570142]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"
+
+[node name="Mechanical" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=1409905631]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/Mechanical" unique_id=1199679868]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Mechanical" unique_id=1634584922]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"
+
+[node name="Genorators" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=1295302640]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/Genorators" unique_id=698755681]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Genorators" unique_id=1095595011]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"
+
+[node name="Sensors" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=795834790]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/Sensors" unique_id=931056468]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Sensors" unique_id=81797404]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"
+
+[node name="Helmsmanship" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=1084837388]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/Helmsmanship" unique_id=1369035280]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/Helmsmanship" unique_id=1831816934]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"
+
+[node name="ShipWeapons" type="HBoxContainer" parent="HBoxContainer/LevelUp/VBoxContainer" unique_id=427873968]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Button" parent="HBoxContainer/LevelUp/VBoxContainer/ShipWeapons" unique_id=436102130]
+layout_mode = 2
+size_flags_horizontal = 4
+toggle_mode = true
+icon = SubResource("DPITexture_iqfvw")
+
+[node name="Value" type="Label" parent="HBoxContainer/LevelUp/VBoxContainer/ShipWeapons" unique_id=646718528]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "(+#)"

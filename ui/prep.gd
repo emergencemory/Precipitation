@@ -6,11 +6,11 @@ class_name Prep
 
 func _ready() -> void:
 	var err : Error = Error.OK
-	err = accept_button.pressed.connect(on_accept_button_pressed) as Error
+	err = accept_button.pressed.connect(_on_accept_button_pressed) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("Prep failed to connect accept button signal")
 
-func on_accept_button_pressed() -> void:
+func _on_accept_button_pressed() -> void:
 	SignalBus.request_accept_prep.emit()
 	SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
 

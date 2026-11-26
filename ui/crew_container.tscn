@@ -15,30 +15,30 @@ theme = ExtResource("1_g5msa")
 theme_override_constants/margin_bottom = 1
 script = ExtResource("1_1tylk")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1097752052]
+[node name="CardRow" type="HBoxContainer" parent="." unique_id=1097752052]
 layout_mode = 2
 alignment = 1
 
-[node name="CrewCard" parent="HBoxContainer" unique_id=1054369607 instance=ExtResource("2_nru8n")]
+[node name="CrewCard" parent="CardRow" unique_id=1054369607 instance=ExtResource("2_nru8n")]
 layout_mode = 2
 
-[node name="CrewCard2" parent="HBoxContainer" unique_id=1281817660 instance=ExtResource("2_nru8n")]
+[node name="CrewCard2" parent="CardRow" unique_id=1281817660 instance=ExtResource("2_nru8n")]
 layout_mode = 2
 
-[node name="CrewCard3" parent="HBoxContainer" unique_id=1890197524 instance=ExtResource("2_nru8n")]
+[node name="CrewCard3" parent="CardRow" unique_id=1890197524 instance=ExtResource("2_nru8n")]
 layout_mode = 2
 
-[node name="CrewCard4" parent="HBoxContainer" unique_id=314777045 instance=ExtResource("2_nru8n")]
+[node name="CrewCard4" parent="CardRow" unique_id=314777045 instance=ExtResource("2_nru8n")]
 layout_mode = 2
 
-[node name="CrewCard5" parent="HBoxContainer" unique_id=445881780 instance=ExtResource("2_nru8n")]
+[node name="CrewCard5" parent="CardRow" unique_id=445881780 instance=ExtResource("2_nru8n")]
 layout_mode = 2
 
-[node name="CrewCard6" parent="HBoxContainer" unique_id=903672723 instance=ExtResource("2_nru8n")]
+[node name="CrewCard6" parent="CardRow" unique_id=903672723 instance=ExtResource("2_nru8n")]
 layout_mode = 2
 
-[node name="CrewCard7" parent="HBoxContainer" unique_id=1222224484 instance=ExtResource("2_nru8n")]
+[node name="CrewCard7" parent="CardRow" unique_id=1222224484 instance=ExtResource("2_nru8n")]
 layout_mode = 2
 
-[node name="CrewCard8" parent="HBoxContainer" unique_id=752729986 instance=ExtResource("2_nru8n")]
+[node name="CrewCard8" parent="CardRow" unique_id=752729986 instance=ExtResource("2_nru8n")]
 layout_mode = 2

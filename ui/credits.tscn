@@ -5,6 +5,7 @@
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_74u3g"]
 
 [node name="Credits" type="MarginContainer" unique_id=1318594702]
+z_index = 2
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5

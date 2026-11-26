@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://buiqr2svkf1c1"]
 
-[ext_resource type="PackedScene" uid="uid://c7kkvrgacowqp" path="res://ui/expanded_crew.tscn" id="1_dqqpu"]
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_ykm4x"]
+[ext_resource type="PackedScene" uid="uid://dxgknhem6iojb" path="res://ui/crew_card.tscn" id="2_ykm4x"]
 
 [node name="PrepCrew" type="MarginContainer" unique_id=1959601366]
 theme = ExtResource("1_ykm4x")
@@ -13,26 +13,26 @@ size_flags_horizontal = 4
 size_flags_vertical = 0
 columns = 4
 
-[node name="ExpandedCrew" parent="CrewGrid" unique_id=1632852037 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard" parent="CrewGrid" unique_id=1054369607 instance=ExtResource("2_ykm4x")]
 layout_mode = 2
 
-[node name="ExpandedCrew2" parent="CrewGrid" unique_id=1672141629 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard2" parent="CrewGrid" unique_id=2115489792 instance=ExtResource("2_ykm4x")]
 layout_mode = 2
 
-[node name="ExpandedCrew3" parent="CrewGrid" unique_id=2115681634 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard3" parent="CrewGrid" unique_id=225488314 instance=ExtResource("2_ykm4x")]
 layout_mode = 2
 
-[node name="ExpandedCrew4" parent="CrewGrid" unique_id=2001970915 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard4" parent="CrewGrid" unique_id=1113468116 instance=ExtResource("2_ykm4x")]
 layout_mode = 2
 
-[node name="ExpandedCrew5" parent="CrewGrid" unique_id=1024500625 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard5" parent="CrewGrid" unique_id=96054707 instance=ExtResource("2_ykm4x")]
 layout_mode = 2
 
-[node name="ExpandedCrew6" parent="CrewGrid" unique_id=564053817 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard6" parent="CrewGrid" unique_id=1458782289 instance=ExtResource("2_ykm4x")]
 layout_mode = 2
 
-[node name="ExpandedCrew7" parent="CrewGrid" unique_id=1538329458 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard7" parent="CrewGrid" unique_id=1197077365 instance=ExtResource("2_ykm4x")]
 layout_mode = 2
 
-[node name="ExpandedCrew8" parent="CrewGrid" unique_id=2068541058 instance=ExtResource("1_dqqpu")]
+[node name="CrewCard8" parent="CrewGrid" unique_id=485136958 instance=ExtResource("2_ykm4x")]
 layout_mode = 2

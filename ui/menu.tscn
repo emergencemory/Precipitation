@@ -7,6 +7,7 @@
 [ext_resource type="StyleBox" uid="uid://db8ltl18fdi1n" path="res://ui/effects/base_stylebox.tres" id="5_jbsda"]
 
 [node name="Menu" type="Control" unique_id=235038962]
+z_index = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

@@ -64,7 +64,7 @@ var stats : Dictionary[GameData.StatType, float] = {
 	GameData.StatType.HELMESMANSHIP: 0.0, # navigaion advantage (combined with power to engines)
 	GameData.StatType.SHIP_WEAPONS: 0.0, # ship weapons effectiveness
 }
-var name : String = ""
+var crew_name : String = ""
 var id : String = ""
 var portrait_index : int = 0
 var level : int = 0
@@ -77,8 +77,8 @@ var inventory : Dictionary[GameData.ItemType, int] = {
 
 static func generate(_level : int = 1) -> CrewData:
 	var crew_member : CrewData = CrewData.new()
-	crew_member.name = GameData.generate_crew_name()
-	crew_member.id = crew_member.name + "_" + HelperModule.get_random_string(16)
+	crew_member.crew_name = GameData.generate_crew_name()
+	crew_member.id = crew_member.crew_name + "_" + HelperModule.get_random_string(16)
 	crew_member.level = _level
 	crew_member.xp = 0.0
 	crew_member.portrait_index = HelperModule.deterministic_randi(0, GameData.PORTRAIT_ARRAY.size() - 1, crew_member.id)
@@ -108,7 +108,8 @@ static func generate_stats(stat_dict : Dictionary[GameData.StatType, float], _le
 
 static func deserialize(data : Dictionary) -> CrewData:
 	var crew_member : CrewData = CrewData.new()
-	crew_member.id = data.get("id", HelperModule.get_random_string(16))
+	crew_member.id = data.get("id", GameData.generate_crew_name()  + "_" +  HelperModule.get_random_string(16))
+	crew_member.crew_name = crew_member.id.get_slice("_", 0)
 	crew_member.level = data.get("level", 1)
 	crew_member.xp = data.get("xp", 0.0)
 	crew_member.portrait_index = HelperModule.deterministic_randi(0, GameData.PORTRAIT_ARRAY.size() - 1, crew_member.id)

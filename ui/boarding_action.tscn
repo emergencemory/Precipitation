@@ -3,15 +3,30 @@
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_1vkdj"]
 [ext_resource type="Script" uid="uid://ipiv70na6sh2" path="res://ui/boarding_action.gd" id="1_uohh0"]
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_xwj75"]
+[ext_resource type="Texture2D" uid="uid://b406yyexu6tib" path="res://ui/assets/crosshair.png" id="4_whosr"]
+[ext_resource type="Texture2D" uid="uid://blrhvly34icqf" path="res://ui/assets/down.png" id="5_4t8ui"]
+[ext_resource type="Texture2D" uid="uid://b4cav5t1efmdr" path="res://ui/assets/gear.png" id="6_btui3"]
+[ext_resource type="Texture2D" uid="uid://c16buvycthlkh" path="res://ui/assets/reload.png" id="7_2dneh"]
+[ext_resource type="Texture2D" uid="uid://uefw3t15bv2" path="res://ui/assets/skip.png" id="8_x7g7h"]
+[ext_resource type="Texture2D" uid="uid://c7s278jrd4djg" path="res://ui/assets/move.png" id="9_j0dpu"]
+[ext_resource type="Texture2D" uid="uid://dlh8ravgrlwnt" path="res://ui/assets/overwatch.png" id="10_yl1br"]
+[ext_resource type="Texture2D" uid="uid://chiwfesqhuudf" path="res://ui/assets/buckled.png" id="11_asce8"]
+[ext_resource type="Texture2D" uid="uid://f0in3p2skgb4" path="res://ui/assets/unbuckle.png" id="12_uone4"]
+[ext_resource type="Texture2D" uid="uid://dq6ej6ex5e0s6" path="res://ui/assets/pilot.png" id="14_ebhih"]
 
 [node name="BoardingAction" type="MarginContainer" unique_id=633918769]
-anchors_preset = 12
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -112.0
+offset_left = -380.0
+offset_top = -198.0
+offset_right = 380.0
 grow_horizontal = 2
 grow_vertical = 0
+size_flags_horizontal = 4
+size_flags_vertical = 8
 theme = ExtResource("1_1vkdj")
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 2
@@ -30,18 +45,355 @@ layout_mode = 2
 layout_mode = 2
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer" unique_id=675632013]
+visible = false
 layout_mode = 2
-text = "Boarding Action"
+theme_override_font_sizes/font_size = 21
+text = "Individual Action"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=699193330]
+[node name="ActionContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=653873238]
 layout_mode = 2
-text = "Options"
+alignment = 1
 
-[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer" unique_id=550826895]
+[node name="Unbuckle" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1713042106]
 layout_mode = 2
-text = "AP/Current Stats"
+icon = ExtResource("12_uone4")
+autowrap_mode = 1
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Unbuckle" unique_id=1837787756]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Release
+Restraints"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Unbuckle" unique_id=980242474]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 1"
+horizontal_alignment = 1
+
+[node name="Move" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1216333266]
+visible = false
+layout_mode = 2
+icon = ExtResource("9_j0dpu")
+autowrap_mode = 1
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Move" unique_id=151406577]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Move"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Move" unique_id=335754689]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 1"
+horizontal_alignment = 1
+
+[node name="Attack" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=2048070561]
+visible = false
+layout_mode = 2
+icon = ExtResource("4_whosr")
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Attack" unique_id=2120198365]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Attack"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Attack" unique_id=813943042]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 0"
+horizontal_alignment = 1
+
+[node name="Overwatch" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1660848188]
+visible = false
+layout_mode = 2
+icon = ExtResource("10_yl1br")
+autowrap_mode = 1
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Overwatch" unique_id=167719366]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Overwatch"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Overwatch" unique_id=454705357]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 0"
+horizontal_alignment = 1
+
+[node name="HunkerDown" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=420882976]
+visible = false
+layout_mode = 2
+icon = ExtResource("5_4t8ui")
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/HunkerDown" unique_id=1375858872]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Hunker"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/HunkerDown" unique_id=100748214]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 2"
+horizontal_alignment = 1
+
+[node name="Reload" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1552038048]
+visible = false
+layout_mode = 2
+icon = ExtResource("7_2dneh")
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Reload" unique_id=1116899607]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Reload"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Reload" unique_id=1864425812]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 2"
+horizontal_alignment = 1
+
+[node name="Repair" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1590316014]
+visible = false
+layout_mode = 2
+icon = ExtResource("6_btui3")
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Repair" unique_id=770210733]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Repair"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Repair" unique_id=1371634203]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 2"
+horizontal_alignment = 1
+
+[node name="Helm" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=450742133]
+visible = false
+layout_mode = 2
+icon = ExtResource("14_ebhih")
+autowrap_mode = 1
+icon_alignment = 1
+
+[node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/ActionContainer/Helm" unique_id=2033129369]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("11_asce8")
+expand_mode = 3
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Helm" unique_id=1861538555]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Man Station"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Helm" unique_id=140382338]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 2"
+horizontal_alignment = 1
+
+[node name="Buckle" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=331292086]
+visible = false
+layout_mode = 2
+icon = ExtResource("11_asce8")
+autowrap_mode = 1
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Buckle" unique_id=1258289219]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Strap In"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Buckle" unique_id=94421097]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 1"
+horizontal_alignment = 1
+
+[node name="Skip" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1918251235]
+layout_mode = 2
+icon = ExtResource("8_x7g7h")
+autowrap_mode = 1
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Skip" unique_id=373565809]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Pass Turn"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Skip" unique_id=1658518641]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 0"
+horizontal_alignment = 1
 
 [node name="AcceptButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1875640538]
+visible = false
 layout_mode = 2
-text = "Action Button"
+theme_override_font_sizes/font_size = 19
+text = "Accept"
