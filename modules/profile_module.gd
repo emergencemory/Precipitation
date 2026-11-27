@@ -269,15 +269,19 @@ static func _deserialize_profile(profile : Dictionary) -> Dictionary:
 		deserialized_crew.append(deserialized_crew_data)
 	deserialized_profile["crew"] = deserialized_crew
 	var serialized_inventory : Dictionary = profile.get("inventory", {})
-	var deserialized_inventory : Dictionary[GameData.ItemType, int] = {}
-	for _item_type : Variant in serialized_inventory:
-		if not GameData.is_valid_enum(GameData.EnumType.ItemType, _item_type):
-			if OS.is_debug_build():
-				printerr("Invalid item in profile inventory, " + str(_item_type))
-			continue
-		var item_type : GameData.ItemType = _item_type as GameData.ItemType
-		var item_count : int = int(serialized_inventory[_item_type])
-		deserialized_inventory[item_type] = item_count
+
+	var deserialized_inventory : Dictionary = {}
+	if not serialized_inventory:
+		deserialized_inventory = GameData.PROFILE_TEMPLATE["inventory"]
+	else:
+		for _item_type : Variant in serialized_inventory:
+			if not GameData.is_valid_enum(GameData.EnumType.ItemType, _item_type):
+				if OS.is_debug_build():
+					printerr("Invalid item in profile inventory, " + str(_item_type))
+				continue
+			var item_type : GameData.ItemType = _item_type
+			var item_count : int = serialized_inventory[_item_type]
+			deserialized_inventory[item_type] = item_count
 	deserialized_profile["inventory"] = deserialized_inventory
 	return deserialized_profile
 

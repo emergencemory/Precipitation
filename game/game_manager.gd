@@ -46,6 +46,9 @@ var ui_manager : UIManager = null
 var current_profile : Dictionary = {}
 
 func _ready() -> void:
+	#if OS.is_debug_build():
+	#	for item : String in GameData.STRING_TO_ITEM_TYPE:
+	#		print((item))
 	#initialize game data
 	GameData.initialize_enum_to_string_array()
 	#initialize game state

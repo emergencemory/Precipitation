@@ -1,6 +1,22 @@
 extends CanvasLayer
 class_name UIManager
 
+
+
+const BUCKLED_ICON : Texture2D = preload("res://ui/assets/buckled.png")
+const CROSSHAIR_ICON : Texture2D = preload("res://ui/assets/crosshair.png")
+const DOWN_ICON : Texture2D = preload("res://ui/assets/down.png")
+const GEAR_ICON : Texture2D = preload("res://ui/assets/gear.png")
+const GENERATOR_ICON : Texture2D = preload("res://ui/assets/generator.png")
+const MOVE_ICON : Texture2D = preload("res://ui/assets/move.png")
+const OVERWATCH_ICON : Texture2D = preload("res://ui/assets/overwatch.png")
+const PILOT_ICON : Texture2D = preload("res://ui/assets/pilot.png")
+const RELOAD_ICON : Texture2D = preload("res://ui/assets/reload.png")
+const SENSOR_ICON : Texture2D = preload("res://ui/assets/sensor.png")
+const SKIP_ICON : Texture2D = preload("res://ui/assets/skip.png")
+const SKULL_ICON : Texture2D = preload("res://ui/assets/skull.png")
+const UNBUCKLE_ICON : Texture2D = preload("res://ui/assets/unbuckle.png")
+
 enum UIState {
 	MENU,
 	SYSTEM_PHASE_HUD,
@@ -180,15 +196,26 @@ func _on_request_ui_state(state: UIState = UIState.MENU) -> void:
 	current_ui_state = state
 
 
-func game_state_changed(game_state : GameManager.GameState, context : Dictionary = {}) -> void:
+func game_state_changed(game_state : GameManager.GameState, _context : Dictionary = {}) -> void:
 	if is_instance_valid(main_menu_instance):
 		main_menu_instance.game_state_changed(game_state)
-	
+		#TODO init prep or summary
+
+	#TODO pass match state
+func match_state_changed(match_state : MatchManager.MatchState, context : Dictionary = {}) -> void:
 	if is_instance_valid(system_hud_instance) and is_instance_valid(boarding_hud_instance):
 		if context.get("profile_data", null) is Dictionary:
 			var current_profile : Dictionary = context["profile_data"]
-			system_hud_instance.initialize(current_profile)
-			boarding_hud_instance.initialize(current_profile)
+			match match_state:
+				MatchManager.MatchState.PREP:
+					pass
+				MatchManager.MatchState.SYSTEM_PHASE:
+					system_hud_instance.initialize(current_profile)
+				MatchManager.MatchState.BOARDING_PHASE:
+					boarding_hud_instance.initialize(current_profile)
+				MatchManager.MatchState.SUMMARY:
+					pass
+				
 
 
 func _on_add_to_log(message: String) -> void:

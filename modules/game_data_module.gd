@@ -1,14 +1,6 @@
 extends RefCounted
 class_name GameData
 
-#TODO add none and ammo
-const ITEM_ICONS : Dictionary = {
-	ItemType.PISTOL : preload("res://ui/equipment/pistol.png"),
-	ItemType.SMG : preload("res://ui/equipment/smg.png"),
-	ItemType.SHOTGUN : preload("res://ui/equipment/shotgun.png"),
-	ItemType.CARBINE : preload("res://ui/equipment/carbine.png"),
-	ItemType.BATTLE_RIFLE : preload("res://ui/equipment/battle_rifle.png"),
-}
 
 enum ItemClass {
 	NO_CLASS,
@@ -19,9 +11,9 @@ enum ItemClass {
 
 
 const STRING_TO_ITEM_CLASS: Dictionary[String, ItemClass] = {
-	"no_class" : ItemClass.NO_CLASS,
-	"weapon" : ItemClass.WEAPON,
-	"ammo" : ItemClass.AMMO,
+	"No Class" : ItemClass.NO_CLASS,
+	"Weapon" : ItemClass.WEAPON,
+	"Ammo" : ItemClass.AMMO,
 }
 
 enum ItemAttribute {
@@ -34,18 +26,20 @@ enum ItemAttribute {
 	ACCURACY_MOD,
 	AMMO_TYPE,
 	BULK,
+	ICON,
 }
 
 const STRING_TO_ITEM_ATTRIBUTE: Dictionary[String, ItemAttribute] = {
-	"no_attribute" : ItemAttribute.NO_ATTRIBUTE,
-	"class" : ItemAttribute.CLASS,
-	"ammo_capacity" : ItemAttribute.AMMO_CAPACITY,
-	"max_stack" : ItemAttribute.MAX_STACK,
-	"base_damage" : ItemAttribute.BASE_DAMAGE,
-	"base_penetration" : ItemAttribute.BASE_PENETRATION,
-	"accuracy_mod" : ItemAttribute.ACCURACY_MOD,
-	"ammo_type" : ItemAttribute.AMMO_TYPE,
-	"bulk" : ItemAttribute.BULK
+	"No Attribute" : ItemAttribute.NO_ATTRIBUTE,
+	"Class" : ItemAttribute.CLASS,
+	"Ammo Capacity" : ItemAttribute.AMMO_CAPACITY,
+	"Max Stack" : ItemAttribute.MAX_STACK,
+	"Base Damage" : ItemAttribute.BASE_DAMAGE,
+	"Base Penetration" : ItemAttribute.BASE_PENETRATION,
+	"Accuracy Modifier" : ItemAttribute.ACCURACY_MOD,
+	"Ammo Type" : ItemAttribute.AMMO_TYPE,
+	"Bulk" : ItemAttribute.BULK,
+	"Icon" : ItemAttribute.ICON,
 }
 
 enum ItemType {
@@ -63,17 +57,17 @@ enum ItemType {
 }
 
 const STRING_TO_ITEM_TYPE: Dictionary[String, ItemType] = {
-	"no_item" : ItemType.NO_ITEM,
-	"pistol": ItemType.PISTOL,
-	"pistol_ammo": ItemType.AMMO_PISTOL,
-	"smg": ItemType.SMG,
-	"smg_ammo": ItemType.AMMO_SMG,
-	"shotgun": ItemType.SHOTGUN,
-	"shotgun_ammo": ItemType.AMMO_SHOTGUN,
-	"carbine": ItemType.CARBINE,
-	"carbine_ammo": ItemType.AMMO_CARBINE,
-	"battle_rifle": ItemType.BATTLE_RIFLE,
-	"battle_rifle_ammo": ItemType.AMMO_BATTLE_RIFLE
+	"No Item" : ItemType.NO_ITEM,
+	"Pistol": ItemType.PISTOL,
+	"Pistol Ammo": ItemType.AMMO_PISTOL,
+	"SMG": ItemType.SMG,
+	"SMG Ammo": ItemType.AMMO_SMG,
+	"Shotgun": ItemType.SHOTGUN,
+	"Shotgun Ammo": ItemType.AMMO_SHOTGUN,
+	"Carbine": ItemType.CARBINE,
+	"Carbine Ammo": ItemType.AMMO_CARBINE,
+	"Battle Rifle": ItemType.BATTLE_RIFLE,
+	"BR Ammo": ItemType.AMMO_BATTLE_RIFLE
 }
 
 static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
@@ -86,6 +80,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.0,
+		ItemAttribute.ICON				: null
 	},
 	ItemType.PISTOL					: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -96,6 +91,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.6,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_PISTOL,
 		ItemAttribute.BULK				: 5.0,
+		ItemAttribute.ICON				: preload("res://ui/equipment/pistol.png"),
 	},
 	ItemType.AMMO_PISTOL			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -106,6 +102,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.1,
+		ItemAttribute.ICON				: preload("res://ui/equipment/pistol_ammo.png"),
 	},
 	ItemType.SMG					: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -116,6 +113,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.4,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SMG,
 		ItemAttribute.BULK				: 15.0,
+		ItemAttribute.ICON				: preload("res://ui/equipment/smg.png"),
 	},
 	ItemType.AMMO_SMG				: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -126,6 +124,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.05,
+		ItemAttribute.ICON				: preload("res://ui/equipment/smg_ammo.png"),
 	},
 	ItemType.SHOTGUN				: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -136,6 +135,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.2,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SHOTGUN,
 		ItemAttribute.BULK				: 35.0,
+		ItemAttribute.ICON				: preload("res://ui/equipment/shotgun.png"),
 	},
 	ItemType.AMMO_SHOTGUN			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -146,6 +146,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.15,
+		ItemAttribute.ICON				: preload("res://ui/equipment/shotgun_ammo.png"),
 	},
 	ItemType.CARBINE				: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -156,6 +157,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.9,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_CARBINE,
 		ItemAttribute.BULK				: 25.0,
+		ItemAttribute.ICON				: preload("res://ui/equipment/carbine.png"),
 	},
 	ItemType.AMMO_CARBINE			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -166,6 +168,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.07,
+		ItemAttribute.ICON				: preload("res://ui/equipment/carbine_ammo.png"),
 	},
 	ItemType.BATTLE_RIFLE			: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -176,6 +179,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.8,
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_BATTLE_RIFLE,
 		ItemAttribute.BULK				: 45.0,
+		ItemAttribute.ICON				: preload("res://ui/equipment/battle_rifle.png"),
 	},
 	ItemType.AMMO_BATTLE_RIFLE		: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -186,6 +190,7 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.8,
+		ItemAttribute.ICON				: preload("res://ui/equipment/battle_rifle_ammo.png"),
 	},
 }
 
@@ -201,14 +206,14 @@ enum StatType {
 }
 
 const STRING_TO_STAT_TYPE : Dictionary[String, StatType] = {
-	"health"		: StatType.HEALTH,
-	"agility"		: StatType.AGILITY,
-	"marksmanship"	: StatType.MARKSMANSHIP,
-	"mechanical"	: StatType.MECHANICAL,
-	"generators"	: StatType.GENERATORS,
-	"sensors"		: StatType.SENSORS,
-	"helmesmanship": StatType.HELMESMANSHIP,
-	"ship_weapons": StatType.SHIP_WEAPONS,
+	"Health"		: StatType.HEALTH,
+	"Agility"		: StatType.AGILITY,
+	"Marksmanship"	: StatType.MARKSMANSHIP,
+	"Mechanical"	: StatType.MECHANICAL,
+	"Generators"	: StatType.GENERATORS,
+	"Sensors"		: StatType.SENSORS,
+	"Helmesmanship": StatType.HELMESMANSHIP,
+	"Ship Weapons": StatType.SHIP_WEAPONS,
 }
 
 enum EnumType {
@@ -238,10 +243,11 @@ static func invert_dictionary(dictionary: Dictionary) -> Dictionary:
 		var value : Variant = dictionary[key]
 		inverted[value] = key
 	return inverted
+
 static func normalize_enum(value : Variant) -> Variant:
 	if value is String:
 		var string_value : String = value
-		string_value = string_value.to_snake_case()
+		string_value = string_value#.to_snake_case()
 		for string_to_enum_dict : Dictionary in STRING_TO_ENUM_ARRAY:
 			if string_to_enum_dict.get(string_value, null) != null:
 				value = string_to_enum_dict[string_value]
@@ -305,7 +311,13 @@ const PROFILE_TEMPLATE : Dictionary = {
 	"profile_id" : "",
 	"ship_name" : "",
 	"crew" : [],
-	"inventory" : {},
+	"inventory" : {
+		ItemType.PISTOL : 99,
+		ItemType.SMG : 3,
+		ItemType.CARBINE : 2,
+		ItemType.SHOTGUN : 1,
+		ItemType.BATTLE_RIFLE :1,
+	},
 	"money" : 1000.0,
 	"created_at" : 0.0,
 	"saved_at" : 0.0,
@@ -339,7 +351,7 @@ const CREW_LAST_NAMES : Array = [
 	"Aftward", "Vectorborne", "Gridwell", "Relayman", "Thruster", "Burnside", "Riftward", "Gimbal", "Inertial", "Bulkhead"
 ]
 
-const PORTRAIT_ARRAY : Array = [
+const PORTRAIT_ARRAY : Array[String] = [
 	"res://ui/portraits/male_0.png",
 	"res://ui/portraits/male_1.png",
 	"res://ui/portraits/male_2.png",
@@ -408,9 +420,10 @@ const SHIP_SUFFIX_SPACED : Array = [
 	" Reactor", " Vault", " Depot", " Dock", " Drydock", " Yard", " Foundry", " Refinery", " Furnace", " Sanctum"
 ]
 
-
-
+const BASE_ENCUMBERANCE_CAP : float = 100.0
+const BASE_XP_TO_LEVEL : float = 100.0
 const MAX_CREW : int = 9
+
 
 static func generate_crew_name() -> String: 
 	var first_name : String = CREW_FIRST_NAMES.pick_random()
@@ -440,3 +453,7 @@ static func generate_ship_name() -> String:
 
 		return SHIP_PREFIX.pick_random() + SHIP_SUFFIX_JOINED.pick_random()
 	return SHIP_PREFIX.pick_random() + SHIP_SUFFIX_SPACED.pick_random()
+
+
+static func xp_to_level_up(level : int) -> int:
+	return int(BASE_XP_TO_LEVEL * (pow(float(level), 2)))

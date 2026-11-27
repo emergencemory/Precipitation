@@ -4,6 +4,11 @@ class_name CrewData
 enum CrewState {
 	IDLE,
 	RESTRAINED,
+	SENSORS,
+	GENERATOR,
+	HELM,
+	SHIP_WEAPONS,
+	REPAIRING,
 	OVERWATCH,
 	HUNKERED_DOWN,
 	ACTING,
@@ -23,6 +28,7 @@ enum ActionType {
 	TAKE_DAMAGE,
 	DIE,
 }
+
 
 
 const BASE_HEALTH : float = 50.0
@@ -45,6 +51,7 @@ const ACTION_POINT_COST : Dictionary[ActionType, int] = {
 
 var current_state : CrewState =  CrewState.IDLE
 var current_action :  ActionType = ActionType.PASS
+var current_system : PhaseManager.SystemState = PhaseManager.SystemState.NONE
 var current_action_points : int = 2
 var current_cell : CellData = null
 var line_of_sight_targets : Array[CrewData] = []
@@ -53,6 +60,7 @@ var current_health : float = 0.0
 var current_item : GameData.ItemType = GameData.ItemType.NO_ITEM
 var current_ammo : int = 0
 var current_kills : Array[CrewData] = []
+var current_encumberance : float = 0.0
 
 var stats : Dictionary[GameData.StatType, float] = {
 	GameData.StatType.HEALTH: 0.0, # current/max modifies effectiveness
@@ -75,6 +83,7 @@ var inventory : Dictionary[GameData.ItemType, int] = {
 }
 
 
+
 static func generate(_level : int = 1) -> CrewData:
 	var crew_member : CrewData = CrewData.new()
 	crew_member.crew_name = GameData.generate_crew_name()
@@ -87,6 +96,7 @@ static func generate(_level : int = 1) -> CrewData:
 	crew_member.initialize_health()
 	crew_member.equip_item()
 	crew_member.reload_current_item()
+	crew_member.calc_encumberance()
 	return crew_member
 
 static func generate_stats(stat_dict : Dictionary[GameData.StatType, float], _level : int = 1) -> Dictionary[GameData.StatType, float]:
@@ -151,6 +161,7 @@ static func deserialize(data : Dictionary) -> CrewData:
 	crew_member.inventory = deserialized_inventory
 	crew_member.equip_item(weapon)
 	crew_member.reload_current_item()
+	crew_member.calc_encumberance()
 	return crew_member
 
 func serialize() -> Dictionary:
@@ -221,7 +232,20 @@ func resolve_action(action_type : ActionType, target_cell : CellData, context : 
 	else:
 		if OS.is_debug_build():
 			printerr("Unexpected action type: " + str(action_type) + " to resolve for crew member: " + id + " current state: " + str(current_state))
+	calc_encumberance()
+
+func calc_encumberance() -> void:
+	var current_encumberance_cap : float = GameData.BASE_ENCUMBERANCE_CAP
+	current_encumberance_cap *= stats[GameData.StatType.AGILITY] / 30.0
+	current_encumberance_cap *= current_health / max_health
+
+	var current_bulk : float = 0.0
+	for item : GameData.ItemType in inventory:
+		current_bulk += GameData.ITEM_DATA[item][GameData.ItemAttribute.BULK] * inventory[item] # count
 	
+	current_encumberance = (current_bulk / current_encumberance_cap) * 100.0
+	# Agility neg < 50 pos > 50
+	# Health neg #/max
 
 func take_damage(context : Dictionary = {}) -> bool:
 	var killed : bool = false
