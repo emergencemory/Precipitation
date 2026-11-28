@@ -22,6 +22,7 @@ signal request_overlay(overlay_type : UIManager.OverlayType, context : Dictionar
 signal request_sfx(sfx_type : GameManager.SFXType)
 signal inventory_changed(current_profile : Dictionary)
 signal request_equip(crew_data : CrewData, item_type : GameData.ItemType)
+signal select_crew(crew_data : CrewData)
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -45,3 +46,4 @@ func _init_signals() -> void:
 	request_sfx.emit(GameManager.SFXType.NONE)
 	inventory_changed.emit({})
 	request_equip.emit(null, GameData.ItemType.NO_ITEM)
+	select_crew.emit(null)

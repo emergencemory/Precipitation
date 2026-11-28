@@ -4,10 +4,12 @@
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_rhwny"]
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="2_gd385"]
 [ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="2_tf2vx"]
+[ext_resource type="Script" uid="uid://dciolgnwif08j" path="res://ui/prep_station.gd" id="2_toynj"]
 [ext_resource type="Texture2D" uid="uid://pmmcswtv8ges" path="res://ui/assets/generator.png" id="3_jtwqt"]
 [ext_resource type="Texture2D" uid="uid://dq6ej6ex5e0s6" path="res://ui/assets/pilot.png" id="3_tf2vx"]
 [ext_resource type="Texture2D" uid="uid://b406yyexu6tib" path="res://ui/assets/crosshair.png" id="4_y5d02"]
 [ext_resource type="Texture2D" uid="uid://bylt5bgptqk14" path="res://ui/assets/sensor.png" id="6_rhwny"]
+[ext_resource type="Texture2D" uid="uid://chiwfesqhuudf" path="res://ui/assets/buckled.png" id="10_toynj"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mu6il"]
 content_margin_left = 0.0
@@ -64,12 +66,29 @@ shader = ExtResource("1_hudn0")
 shader_parameter/outline_color = Color(1, 1, 1, 0.4)
 shader_parameter/outline_thickness = 1.0
 
+[sub_resource type="Theme" id="Theme_gd385"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_toynj"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.24313726)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.8, 0.8, 0.8, 0.105882354)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_gn6bm"]
+
 [node name="PrepStation" type="MarginContainer" unique_id=446333104]
 size_flags_horizontal = 8
 size_flags_vertical = 8
 theme = ExtResource("1_rhwny")
 theme_override_constants/margin_right = 96
 theme_override_constants/margin_bottom = 128
+script = ExtResource("2_toynj")
 
 [node name="Panel2" type="Panel" parent="." unique_id=1507737294]
 material = ExtResource("2_gd385")
@@ -83,14 +102,14 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -264.0
-offset_top = -264.0
-offset_right = 264.0
-offset_bottom = 264.0
+offset_left = -292.0
+offset_top = -294.5
+offset_right = 10.0
+offset_bottom = 7.5
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(2, 2)
 texture = ExtResource("2_tf2vx")
-expand_mode = 4
 stretch_mode = 5
 
 [node name="Panel" type="Panel" parent="." unique_id=737969201]
@@ -106,14 +125,14 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -265.0
-offset_top = -259.5
-offset_right = 263.0
-offset_bottom = 268.5
+offset_left = -293.0
+offset_top = -239.5
+offset_right = 9.0
+offset_bottom = 6.5
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(2, 2)
 texture = ExtResource("2_tf2vx")
-expand_mode = 4
 stretch_mode = 5
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=855637312]
@@ -121,6 +140,7 @@ z_index = 1
 layout_mode = 2
 
 [node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=340269501]
+visible = false
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="VBoxContainer/PanelContainer" unique_id=79349863]
@@ -134,11 +154,15 @@ horizontal_alignment = 1
 
 [node name="ShipPanel" type="PanelContainer" parent="VBoxContainer" unique_id=1952499140]
 layout_mode = 2
+mouse_filter = 1
 
 [node name="ShipGrid" type="GridContainer" parent="VBoxContainer/ShipPanel" unique_id=145249645]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
+mouse_filter = 2
+mouse_behavior_recursive = 1
 columns = 19
 
 [node name="InventoryContainer0" type="PanelContainer" parent="VBoxContainer/ShipPanel/ShipGrid" unique_id=321296351]
@@ -1741,7 +1765,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 [node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer44" unique_id=916187377]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
-texture = ExtResource("3_jtwqt")
 expand_mode = 2
 stretch_mode = 3
 
@@ -2789,6 +2812,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 [node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer73" unique_id=524825031]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
+texture = ExtResource("3_tf2vx")
+expand_mode = 2
 stretch_mode = 3
 
 [node name="CountLabel" type="Label" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer73/InventoryEmpty" unique_id=948440644]
@@ -2826,7 +2851,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 z_index = 1
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
-texture = ExtResource("3_tf2vx")
 expand_mode = 3
 stretch_mode = 3
 
@@ -3080,6 +3104,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 [node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer81" unique_id=2007086990]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
+texture = ExtResource("3_jtwqt")
 stretch_mode = 3
 
 [node name="CountLabel" type="Label" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer81/InventoryEmpty" unique_id=180975153]
@@ -3944,7 +3969,6 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 [node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer105" unique_id=1534293959]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
-texture = ExtResource("6_rhwny")
 expand_mode = 2
 stretch_mode = 3
 
@@ -4558,6 +4582,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 [node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer122" unique_id=1683133645]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
+texture = ExtResource("6_rhwny")
 stretch_mode = 3
 
 [node name="CountLabel" type="Label" parent="VBoxContainer/ShipPanel/ShipGrid/InventoryContainer122/InventoryEmpty" unique_id=892732071]
@@ -6305,3 +6330,1682 @@ offset_right = 46.0
 offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 horizontal_alignment = 1
+
+[node name="GridContainer" type="GridContainer" parent="VBoxContainer/ShipPanel" unique_id=1679264842]
+layout_mode = 2
+theme = SubResource("Theme_gd385")
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 23
+
+[node name="Button" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=468344120]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button2" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=168029307]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button3" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1108483774]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button4" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1080035642]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button5" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=882021237]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button6" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2108956365]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button7" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=4352429]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button8" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1687069882]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button9" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=266648764]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button10" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=343122131]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button11" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1095570436]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button12" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=277449106]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button13" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=951278368]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button14" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=193320422]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button15" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1520494313]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button16" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1898540123]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button17" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=154638898]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button18" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=789821119]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button19" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1095264581]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button20" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=281829728]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button21" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=864348751]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button22" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2053540399]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button23" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=758819994]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button24" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1423922647]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button25" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=47888942]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button26" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=766181451]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button27" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=283939011]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button28" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1782736384]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button29" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=585820708]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button30" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=33564348]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button31" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1391822521]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button32" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1538968635]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button33" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1530225723]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button34" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1859124874]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button35" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1070963104]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button36" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=517812177]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button37" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1782785893]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button38" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=761600747]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button39" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=976133950]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button40" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1935283965]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button41" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1317146385]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button42" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1882558138]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button43" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1120446335]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button44" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1215016732]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button45" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1388107768]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button46" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1698743337]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button47" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2020426975]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button48" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1910650395]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button49" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=76399490]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button50" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=766865528]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button51" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1781038377]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button52" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=346598870]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button53" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1853999783]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button54" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1439137737]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button55" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1335475728]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button56" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=698808327]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button57" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=118136462]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button58" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=922800104]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button59" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1329258895]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button60" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=559637800]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button61" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1742834725]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button62" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=803848910]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button63" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=100174224]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button64" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=415224535]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button65" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=66964551]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button66" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1347223240]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button67" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=394337929]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button68" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=48984504]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button69" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1435351615]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button70" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=622528606]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button71" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=886102785]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button72" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=171069039]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button73" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1728625860]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button74" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=145019474]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button75" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=471989524]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button76" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1564159654]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button77" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=764892441]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button78" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1983148867]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button79" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1881995868]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button80" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1592930710]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button81" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=789808318]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button82" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1721457684]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button83" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1190439666]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button84" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2122706921]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button85" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=342522778]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button86" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=13349383]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button87" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=642931971]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("4_y5d02")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button88" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=278911621]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button89" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1533551313]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button90" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2054697222]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button91" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=452498412]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button92" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=680833756]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button93" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1995845578]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button94" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=52055890]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button95" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2086418258]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button96" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=103997537]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button97" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=752016432]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button98" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1141745399]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button99" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=87433424]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button100" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2008323451]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button101" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1265342631]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button102" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1143747476]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button103" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=140071918]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button104" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1761919032]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button105" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1192638993]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button106" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1486075796]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button107" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=781792989]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button108" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1230653723]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button109" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=791961965]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button110" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1978293531]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button111" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1885289336]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button112" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=151938386]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button113" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1604997739]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button114" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=976827276]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("3_tf2vx")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button115" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2020328597]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button116" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=259147942]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button117" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1737276803]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button118" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1831536130]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button119" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=205069746]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button120" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1112830849]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button121" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1355138727]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button122" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1691520989]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button123" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2113592492]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button124" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1508300479]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button125" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1454805965]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button126" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1930513930]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button127" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1216918600]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button128" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=115975201]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button129" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=473183881]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button130" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2101618756]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button131" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=782235495]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button132" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1311050381]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button133" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1608600406]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button134" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1380194257]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button135" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1732700828]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button136" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2003512233]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button137" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=125342406]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button138" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=218449261]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button139" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1577063212]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button140" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1215213805]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button141" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1972194769]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button142" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=547700604]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button143" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=689893630]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button144" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1924800988]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("3_jtwqt")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button145" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1251165412]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button146" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1316339535]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button147" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=202046847]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button148" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1023627654]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button149" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1653113442]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button150" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=731895939]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button151" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1268658673]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button152" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1511108241]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button153" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=811095500]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button154" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=118962553]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button155" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=443533356]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button156" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=807675395]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button157" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=770147430]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button158" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1360303253]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button159" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1012349215]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button160" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2107972303]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button161" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1503157041]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button162" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=965292912]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button163" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=295996951]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button164" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1957945510]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button165" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=487261092]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button166" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=434526756]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button167" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1933820458]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button168" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1975640855]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button169" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=643498135]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button170" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=98142935]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("6_rhwny")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button171" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=248707302]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button172" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1000299405]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button173" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1195612237]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button174" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=411355861]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button175" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1336748651]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button176" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1787363673]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button177" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1707283907]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button178" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=926306144]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button179" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1412629125]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button180" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1643403030]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button181" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=85473945]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button182" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1895157402]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button183" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=255276375]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button184" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1718039352]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button185" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1550903602]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button186" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1957838725]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button187" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=930105668]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button188" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2009250408]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button189" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1730500678]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button190" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1384538621]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button191" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1277054649]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+icon = ExtResource("10_toynj")
+icon_alignment = 1
+expand_icon = true
+
+[node name="Button192" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2040540715]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button193" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1182763054]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button194" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1800151780]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button195" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=301883814]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button196" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1632624183]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button197" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2115537894]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button198" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1125297912]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button199" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2015664899]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button200" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=119464110]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button201" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=253072209]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button202" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2002519148]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button203" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=2024805466]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button204" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=966378356]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button205" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=178465483]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button206" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=178553120]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button207" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=700153546]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button208" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1887148450]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button209" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=267383669]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button210" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=23317415]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button211" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1511331278]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button212" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=712096979]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button213" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=867417233]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button214" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1841282662]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button215" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=124835388]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button216" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1201045093]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button217" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1436461421]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button218" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=712389727]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button219" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1977030035]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button220" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=276271999]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button221" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=393796254]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button222" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=481622177]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button223" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1859258114]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button224" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=928673330]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button225" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=64292811]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button226" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=44248247]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button227" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=1122065286]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button228" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=459373200]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button229" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=132462503]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")
+
+[node name="Button230" type="Button" parent="VBoxContainer/ShipPanel/GridContainer" unique_id=500416002]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_toynj")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_gn6bm")

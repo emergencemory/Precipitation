@@ -61,9 +61,25 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 @onready var add_ship_weapons: Label = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Value
 @onready var level_ship_weapons: Button = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Button
 
-var crew_data_ref : CrewData = null
+var crew_data_ref : CrewData = null#:
+	#set(value):
+	#	crew_data_ref = value
+	#	if select_button.pressed.is_connected(_on_selected):
+	#		select_button.pressed.disconnect(_on_selected)
+	#	var	err : Error = select_button.pressed.connect(_on_selected.bind(crew_data_ref)) as Error
+	#	if not err == Error.OK and OS.is_debug_build():
+	#		printerr("CrewCard failed to connect select button.")
+	#	if not is_instance_valid(crew_data_ref):
+	#		if OS.is_debug_build():
+	#			printerr("Invalid crew data assigned to crew card.")
 
-func _ready() -> void:
+#func _ready() -> void:
+
+
+
+func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
+	if OS.is_debug_build():
+		print("Loading crew member: " + crew_data.crew_name)
 	var err : Error = Error.OK
 	err = SignalBus.inventory_changed.connect(set_inventory) as Error
 	if not err == Error.OK and OS.is_debug_build():
@@ -71,15 +87,14 @@ func _ready() -> void:
 	err = equip_button.get_popup().id_pressed.connect(_request_equip) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect equip popup.")
-
-
-func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
-	if OS.is_debug_build():
-		print("Loading crew member: " + crew_data.crew_name)
-	crew_data_ref = crew_data
-	var	err : Error = select_button.pressed.connect(_on_selected.bind(crew_data.id)) as Error
+	err = SignalBus.select_crew.connect(_on_select_crew) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect select from SignalBus.")
+	err = select_button.pressed.connect(_on_selected) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect select button.")
+	crew_data_ref = crew_data
+
 	#_clear_inventory()
 	#for item_type : GameData.ItemType in crew_data.inventory:
 	#	if item_type == crew_data.current_item:
@@ -300,9 +315,26 @@ func _request_equip(id : int) -> void:
 			return
 	SignalBus.request_equip.emit(crew_data_ref, item_type)
 
-#TODO expand, populate actions or choose station(prep)
-func _on_selected(crew_id : String) -> void:
-	if crew_id != crew_data_ref.id:
+#TODO disable in boarding phase when not this member's turn
+func _on_selected() -> void:
+	if not is_instance_valid(crew_data_ref):
+		if OS.is_debug_build():
+			printerr("Crewcard on selected: Referenced CrewData is invalid")
+		return
+	SignalBus.select_crew.emit(crew_data_ref)
+	if OS.is_debug_build():
+		print("Emitting select crew from CrewCard through Signalbus")
+
+func _on_select_crew(crew_data : CrewData) -> void:
+	if not is_instance_valid(crew_data):
+		#if OS.is_debug_build():
+		#	printerr("Crewcard on select crew: Selected CrewData is invalid")
+		return
+	if not is_instance_valid(crew_data_ref):
+		#if OS.is_debug_build():
+		#	printerr("Crewcard on select crew: Referenced CrewData is invalid: ", self.get_parent().get_parent().get_parent().name)
+		return
+	if crew_data.id != crew_data_ref.id:
 		return
 	if OS.is_debug_build():
-		print("Crew member selected: " + crew_data_ref.crew_name)
+		print("Crewcard on select crew: Crew member selected: " + crew_data_ref.crew_name)

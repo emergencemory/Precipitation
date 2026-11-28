@@ -99,6 +99,22 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "binbun3d"
 
+[node name="HBoxContainer5" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1478653768]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer5" unique_id=1720448847]
+layout_mode = 2
+text = "Rimworld-style walls : "
+
+[node name="VSeparator" type="VSeparator" parent="PanelContainer/VBoxContainer/HBoxContainer5" unique_id=539579920]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer5" unique_id=405609269]
+layout_mode = 2
+text = "porokhun"
+
 [node name="CloseButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=613570115]
 layout_mode = 2
 text = "Close"

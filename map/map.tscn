@@ -1,16 +1,28 @@
 [gd_scene format=4 uid="uid://dd77q86r2y44"]
 
-[ext_resource type="Texture2D" uid="uid://d3mbvhh72l8i6" path="res://map/lined_wall_atlas.png" id="1_hgrid"]
-[ext_resource type="Shader" uid="uid://j08wxf46v044" path="res://actor/outline.gdshader" id="2_4hjbm"]
-[ext_resource type="Texture2D" uid="uid://bsrvdgn73h57s" path="res://actor/4_direction_spritesheet.png" id="3_lgq1i"]
-[ext_resource type="Texture2D" uid="uid://y8mi3k81qxbo" path="res://ui/equipment/carbine.png" id="4_kxmgb"]
-[ext_resource type="Texture2D" uid="uid://d3xxksfkgeyui" path="res://ui/equipment/smg.png" id="5_e8e5r"]
-[ext_resource type="Texture2D" uid="uid://bgwa5rne34l71" path="res://ui/equipment/pistol.png" id="6_112ik"]
-[ext_resource type="Texture2D" uid="uid://61lo8leobo3j" path="res://ui/equipment/battle_rifle.png" id="7_i5grx"]
-[ext_resource type="Texture2D" uid="uid://2qs6dvyvk5r5" path="res://ui/equipment/shotgun.png" id="8_lct0g"]
+[ext_resource type="Texture2D" uid="uid://b3qrlg8t4humb" path="res://map/Walls/lined_wall_atlas.png" id="1_sjjp3"]
+[ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="2_112ik"]
+[ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="3_sjjp3"]
+[ext_resource type="Texture2D" uid="uid://7kwe0lth67k8" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A1.png" id="4_g0u07"]
+[ext_resource type="Texture2D" uid="uid://bo28o2e36hlf2" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A2.png" id="5_8lto5"]
+[ext_resource type="Texture2D" uid="uid://d0olsw0lapanb" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_walls.png" id="6_21p51"]
+[ext_resource type="Texture2D" uid="uid://ubmj1gttto2x" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_BorderA4.png" id="7_xar17"]
+[ext_resource type="Texture2D" uid="uid://vfx8loo4kxu0" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Light_Sidewall.png" id="8_8lto5"]
+[ext_resource type="Texture2D" uid="uid://blunr3u22fn1w" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/tilesets/Spacestation_Inside_C.png" id="8_iqbtl"]
+[ext_resource type="Texture2D" uid="uid://dc77boe3wx5vt" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Light_1.png" id="9_21p51"]
+[ext_resource type="Texture2D" uid="uid://dpmr5yagwywd8" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/tilesets/Spacestation_Inside_E.png" id="10_81obp"]
+[ext_resource type="Texture2D" uid="uid://bp6lixhwer2lo" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Spaceship_gate1.png" id="10_i5grx"]
+[ext_resource type="Texture2D" uid="uid://c61ts3pmk27tu" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main.png" id="11_gw5x3"]
+[ext_resource type="Texture2D" uid="uid://egsh8uitlihy" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main2.png" id="12_wwcqt"]
+[ext_resource type="Texture2D" uid="uid://l6wig4addnjx" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main3.png" id="13_ofiht"]
+[ext_resource type="Texture2D" uid="uid://daaseiawwy3tu" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_diagonal.png" id="14_05mli"]
+[ext_resource type="Texture2D" uid="uid://ceag50v53g1dx" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Spaceship_Navigator.png" id="15_de6fw"]
+[ext_resource type="Texture2D" uid="uid://dm8ptc6est1xa" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Consoles.png" id="16_kb5w5"]
+[ext_resource type="Texture2D" uid="uid://bnundbpk7f6i5" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_chest2.png" id="17_rqrn2"]
+[ext_resource type="Texture2D" uid="uid://dgbbd78ld8gdn" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_computer.png" id="18_7ho10"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
-texture = ExtResource("1_hgrid")
+texture = ExtResource("1_sjjp3")
 margins = Vector2i(10, 10)
 separation = Vector2i(20, 20)
 texture_region_size = Vector2i(60, 60)
@@ -102,81 +114,1788 @@ terrain_set_0/terrain_0/name = "Terrain 0"
 terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
 sources/0 = SubResource("TileSetAtlasSource_a0dt8")
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_4hjbm"]
-shader = ExtResource("2_4hjbm")
-shader_parameter/outline_color = Color(0, 0, 0, 0.94509804)
-shader_parameter/outline_thickness = 1.0
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xq7gd"]
+texture = ExtResource("4_g0u07")
+texture_region_size = Vector2i(64, 64)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3akue"]
+texture = ExtResource("5_8lto5")
+texture_region_size = Vector2i(48, 48)
+31:22/0 = 0
+31:21/0 = 0
+32:21/0 = 0
+32:22/0 = 0
+22:35/0 = 0
+22:36/0 = 0
+23:36/0 = 0
+23:37/0 = 0
+22:37/0 = 0
+24:37/0 = 0
+24:36/0 = 0
+24:35/0 = 0
+23:35/0 = 0
+19:31/0 = 0
+18:31/0 = 0
+18:32/0 = 0
+19:32/0 = 0
+31:31/0 = 0
+32:31/0 = 0
+32:32/0 = 0
+31:32/0 = 0
+18:11/0 = 0
+18:12/0 = 0
+19:12/0 = 0
+19:11/0 = 0
+5:11/0 = 0
+6:11/0 = 0
+6:12/0 = 0
+5:12/0 = 0
+9:32/0 = 0
+0:18/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ta71l"]
+texture = ExtResource("6_21p51")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pi7e5"]
+texture = ExtResource("7_xar17")
+
+[sub_resource type="TileSet" id="TileSet_lct0g"]
+tile_size = Vector2i(48, 48)
+sources/0 = SubResource("TileSetAtlasSource_xq7gd")
+sources/1 = SubResource("TileSetAtlasSource_3akue")
+sources/2 = SubResource("TileSetAtlasSource_ta71l")
+sources/3 = SubResource("TileSetAtlasSource_pi7e5")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4gv14"]
 
 [node name="TileMapLayer" type="TileMapLayer" unique_id=1453585121]
-tile_map_data = PackedByteArray("AAACAAEAAAAAAAEAAAABAAEAAAACAAEAAAAAAAEAAAACAAIAAAAAAAIAAAABAAMAAAACAAMAAAAAAAIAAAAEAAEAAAACAAMAAAACAAQAAAADAAMAAAADAAQAAAACAAEAAAAEAAQAAAACAAEAAAAFAAQAAAABAAEAAAAFAAMAAAAAAAIAAAD9/wIAAAAAAAIAAAD9/wMAAAABAAIAAAD9/wQAAAABAAIAAAD9/wUAAAABAAIAAAD9/wYAAAABAAAAAAD9/wcAAAADAAMAAAD+/wcAAAACAAEAAAD//wcAAAACAAEAAAAAAAcAAAABAAEAAAAAAAYAAAACAAIAAAABAAYAAAACAAEAAAACAAYAAAACAAEAAAADAAYAAAACAAEAAAAEAAYAAAACAAEAAAAFAAYAAAACAAEAAAAGAAYAAAACAAEAAAAHAAYAAAACAAEAAAAIAP7/AAAAAAIAAAAIAP//AAABAAIAAAAIAAAAAAABAAIAAAAIAAEAAAABAAAAAAAIAAIAAAABAAIAAAAIAAMAAAABAAIAAAAIAAQAAAABAAIAAAAIAAUAAAABAAIAAAAIAAYAAAADAAEAAAAHAAEAAAACAAEAAAAGAAEAAAACAAEAAAAFAAEAAAACAAEAAAD//wQAAAAAAAMAAAACAP//AAACAAMAAAADAP//AAACAAEAAAAEAP//AAAAAAEAAAAGAP3/AAABAAMAAAAGAPz/AAACAAIAAAAHAPz/AAADAAEAAAAIAPz/AAACAAEAAAAJAPz/AAACAAEAAAAKAPz/AAACAAAAAAAKAP3/AAABAAMAAAALAAAAAAAAAAIAAAALAAEAAAABAAIAAAALAAIAAAADAAIAAAALAAMAAAADAAIAAAALAAQAAAABAAIAAAALAAUAAAABAAIAAAALAAYAAAADAAEAAAD9////AAABAAMAAAD9//7/AAABAAIAAAD9//3/AAACAAIAAAD+//3/AAACAAEAAAD///3/AAACAAEAAAAAAP3/AAABAAEAAAAAAPz/AAADAAIAAAABAPz/AAADAAEAAAACAPz/AAADAAEAAAADAPz/AAAAAAEAAAACAPv/AAABAAAAAAACAPr/AAABAAIAAAACAPn/AAACAAIAAAADAPn/AAACAAEAAAAEAPn/AAACAAEAAAAFAPn/AAACAAEAAAAGAPn/AAACAAEAAAAHAPn/AAAAAAAAAAAHAPr/AAADAAIAAAAHAPv/AAABAAIAAAAPAAMAAAABAAAAAAAOAAMAAAADAAMAAAAMAAMAAAABAAEAAAAMAAIAAAAAAAAAAAAOAAIAAAACAAIAAAAPAAIAAAABAAAAAAAPAAEAAAAAAAIAAAAPAP3/AAABAAMAAAAPAPz/AAAAAAAAAAABAPv/AAACAAAAAAAAAPv/AAACAAAAAAD///v/AAACAAEAAAD+//v/AAACAAEAAAD9//v/AAACAAEAAAD8//v/AAACAAEAAAD7//v/AAACAAEAAAD6//v/AAACAAEAAAD5//v/AAACAAIAAAD5//z/AAABAAAAAAD5//3/AAABAAIAAAD5//7/AAABAAIAAAD5////AAABAAAAAAD5/wAAAAABAAIAAAD5/wEAAAABAAAAAAD5/wIAAAABAAIAAAD5/wMAAAABAAIAAAD5/wQAAAABAAAAAAD5/wUAAAABAAIAAAD6/wYAAAACAAEAAAD7/wYAAAACAAEAAAD8/wYAAAACAAEAAAD5/wYAAAADAAMAAAAJAAYAAAACAAEAAAAKAAYAAAACAAEAAAAMAAYAAAACAAEAAAANAAYAAAACAAEAAAAOAAYAAAACAAEAAAAPAAUAAAABAAIAAAAPAAQAAAADAAIAAAAPAAYAAAABAAEAAAASAP7/AAADAAMAAAATAP7/AAABAAEAAAASAP3/AAACAAIAAAATAP3/AAAAAAAAAAALAPz/AAACAAEAAAAMAPz/AAACAAEAAAANAPz/AAACAAEAAAAOAPz/AAACAAEAAAAIAPr/AAACAAEAAAAJAPr/AAACAAEAAAAKAPr/AAACAAEAAAALAPr/AAACAAEAAAAMAPr/AAACAAEAAAANAPr/AAACAAEAAAAOAPr/AAACAAEAAAAPAPr/AAACAAEAAAAQAAQAAAACAAEAAAARAAQAAAABAAEAAAARAAMAAAACAAIAAAASAAMAAAABAAEAAAASAAIAAAACAAIAAAATAAIAAAACAAEAAAAUAAIAAAACAAEAAAAVAAIAAAABAAEAAAAVAAEAAAACAAIAAAAWAAEAAAABAAEAAAAWAAAAAAACAAIAAAAXAP//AAACAAIAAAAYAP7/AAABAAIAAAAYAP3/AAABAAIAAAAYAPz/AAAAAAAAAAAXAPz/AAACAAEAAAAWAPz/AAACAAEAAAAVAPz/AAADAAMAAAAVAPv/AAAAAAAAAAAUAPv/AAACAAEAAAATAPv/AAACAAEAAAASAPv/AAACAAEAAAARAPv/AAADAAMAAAARAPr/AAAAAAAAAAAQAPr/AAACAAEAAAAYAP//AAABAAAAAAAYAAAAAAABAAEAAAAXAAAAAAADAAEAAAD4//z/AAACAAEAAAD3//z/AAACAAEAAAD2//z/AAACAAIAAAD2//3/AAABAAIAAAD2//7/AAABAAIAAAD2////AAADAAMAAAD3////AAACAAEAAAD4////AAACAAEAAAD4/wEAAAACAAEAAAD3/wEAAAACAAEAAAD2/wEAAAACAAIAAAD2/wIAAAABAAIAAAD2/wMAAAABAAIAAAD3/wQAAAACAAEAAAD4/wQAAAACAAEAAAD2/wQAAAADAAMAAAA=")
+tile_map_data = PackedByteArray("AAD6/wMAAAADAAMAAAD6/wIAAAABAAIAAAD6/wEAAAABAAIAAAD6/wAAAAABAAIAAAD6////AAABAAIAAAD6//7/AAABAAIAAAD6//3/AAABAAIAAAD6//z/AAACAAIAAAD7/wQAAAADAAMAAAD7/wMAAAAAAAAAAAD8/wQAAAACAAEAAAD9/wQAAAACAAEAAAD+/wQAAAACAAEAAAD//wQAAAACAAEAAAAAAAQAAAACAAEAAAABAAQAAAABAAEAAAABAAMAAAACAAIAAAACAAMAAAACAAEAAAADAAMAAAACAAEAAAD7//z/AAABAAEAAAD7//v/AAACAAIAAAD8//v/AAACAAEAAAD9//v/AAACAAEAAAD+//v/AAACAAEAAAD///v/AAACAAEAAAAAAPv/AAACAAEAAAABAPv/AAAAAAAAAAABAPz/AAADAAMAAAACAPz/AAACAAEAAAADAPz/AAACAAEAAAAHAAIAAAACAAIAAAAIAAIAAAADAAEAAAAJAAIAAAACAAEAAAAKAAIAAAACAAEAAAALAAIAAAACAAEAAAAHAP3/AAADAAMAAAAIAP3/AAACAAAAAAAJAP3/AAACAAEAAAAKAP3/AAACAAEAAAALAP3/AAACAAEAAAAMAP3/AAACAAEAAAANAP3/AAACAAEAAAAOAP3/AAAAAAAAAAAMAAIAAAACAAEAAAANAAIAAAACAAEAAAAOAAIAAAABAAEAAAAOAAEAAAACAAIAAAAPAAEAAAACAAEAAAAQAAEAAAABAAEAAAAQAAAAAAABAAIAAAAQAP//AAABAAIAAAAQAP7/AAAAAAAAAAAPAP7/AAACAAEAAAAOAP7/AAADAAMAAAAHAPz/AAABAAIAAAAHAPv/AAAAAAAAAAAEAPz/AAABAAAAAAAEAPv/AAACAAIAAAAHAAMAAAABAAIAAAAHAAQAAAABAAEAAAAEAAMAAAABAAAAAAAEAAQAAAADAAMAAAAFAPv/AAACAAEAAAAGAPv/AAACAAEAAAAFAAQAAAACAAEAAAAGAAQAAAACAAEAAAAIAAEAAAAAAAIAAAAIAP7/AAABAAMAAAAEAAIAAAABAAIAAAAEAAEAAAAAAAIAAAAEAP7/AAABAAMAAAAEAP3/AAABAAIAAAA=")
 tile_set = SubResource("TileSet_v0d41")
 
-[node name="4DirectionSpritesheet" type="Sprite2D" parent="." unique_id=387677810]
-self_modulate = Color(0.9019608, 0.9019608, 0.42352942, 1)
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(432, 139)
-texture = ExtResource("3_lgq1i")
+[node name="BlueShipRight" type="Sprite2D" parent="." unique_id=1859183887]
+show_behind_parent = true
+position = Vector2(317, 9)
+scale = Vector2(5, 5)
+texture = ExtResource("2_112ik")
+
+[node name="GreenShipRight" type="Sprite2D" parent="." unique_id=656407606]
+visible = false
+show_behind_parent = true
+position = Vector2(317, 9)
+rotation = 1.5707964
+scale = Vector2(5, 5)
+texture = ExtResource("3_sjjp3")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=481475067]
+show_behind_parent = true
+tile_map_data = PackedByteArray("AAD5//z/AQAfABUAAAD5//3/AQAfABUAAAD6//z/AQAfABYAAAD6//3/AQAgABUAAAD6//v/AQAfABUAAAD7//v/AQAgABUAAAD7//z/AQAgABYAAAD8//v/AQAfABUAAAD8//z/AQAfABYAAAD9//v/AQAgABUAAAD9//z/AQAgABYAAAD+//v/AQAfABUAAAD+//z/AQAfABYAAAD///v/AQAgABUAAAD///z/AQAgABYAAAAAAPv/AQAfABUAAAAAAPz/AQAfABYAAAABAPv/AQAfABUAAAABAPz/AQAfABYAAAAAAP3/AQAfABUAAAAAAP7/AQAfABYAAAABAP3/AQAfABUAAAABAP7/AQAfABYAAAD+//3/AQAWACMAAAD+//7/AQAWACMAAAD///3/AQAgABUAAAD///7/AQAWACMAAAD8//3/AQAWACMAAAD8//7/AQAWACMAAAD9//3/AQAWACMAAAD9//7/AQAWACMAAAD8////AQAXACMAAAD8/wAAAQAWACMAAAD9////AQAWACMAAAD9/wAAAQAWACMAAAD6////AQAWACMAAAD6/wAAAQAWACMAAAD7////AQAWACMAAAD7/wAAAQAWACMAAAD6//7/AQAgABYAAAD7//3/AQAgABUAAAD7//7/AQAWACMAAAD6/wEAAQAgABUAAAD6/wIAAQAgABYAAAD7/wEAAQAWACMAAAD7/wIAAQAfABYAAAD5//7/AQAfABYAAAD5////AQAfABUAAAD5/wAAAQAfABYAAAD5/wEAAQAfABUAAAD5/wIAAQAfABYAAAD5/wMAAQAfABUAAAD5/wQAAQAfABYAAAD6/wMAAQAgABUAAAD6/wQAAQAgABYAAAD7/wMAAQAfABUAAAD7/wQAAQAfABYAAAD8/wMAAQAgABUAAAD8/wQAAQAgABYAAAD9/wMAAQAfABUAAAD9/wQAAQAfABYAAAD+/wMAAQAgABUAAAD+/wQAAQAgABYAAAD//wMAAQAfABUAAAD//wQAAQAfABYAAAAAAAMAAQAgABUAAAAAAAQAAQAgABYAAAABAAMAAQASACAAAAABAAQAAQAfABYAAAACAAMAAQATACAAAAACAAQAAQAgABYAAAABAAEAAQASAB8AAAABAAIAAQASACAAAAACAAEAAQASAB8AAAACAAIAAQASACAAAAD//wEAAQAWACMAAAD//wIAAQAfABYAAAAAAAEAAQAgABUAAAAAAAIAAQAgABYAAAD9/wEAAQAWACMAAAD9/wIAAQAWACMAAAD+/wEAAQAWACMAAAD+/wIAAQAWACMAAAD8/wEAAQAWACMAAAD8/wIAAQAWACMAAAD+////AQAWACMAAAD+/wAAAQAWACMAAAD/////AQAWACMAAAD//wAAAQAWACMAAAAAAP//AQAWACMAAAAAAAAAAQAWACMAAAABAP//AQAfABUAAAABAAAAAQAfABYAAAACAP//AQAgABUAAAACAAAAAQAgABYAAAADAP//AQAfABUAAAADAAAAAQAfABYAAAAEAP//AQAgABUAAAAEAAAAAQAgABYAAAADAP3/AQAfABUAAAADAP7/AQAfABYAAAAEAP3/AQAgABUAAAAEAP7/AQAgABYAAAACAP3/AQAgABUAAAACAP7/AQAgABYAAAACAPv/AQAgABUAAAACAPz/AQAgABYAAAADAPv/AQAfABUAAAADAPz/AQAfABYAAAAEAPv/AQAgABUAAAAEAPz/AQAgABYAAAAFAPv/AQAfABUAAAAFAPz/AQAfABYAAAAGAPv/AQAFAAsAAAAGAPz/AQAfABUAAAAHAPv/AQAFAAsAAAAHAPz/AQAfABUAAAAIAPv/AQAGAAsAAAAIAPz/AQAgABUAAAAHAP3/AQAfABYAAAAHAP7/AQAfABYAAAAIAP3/AQAgABYAAAAIAP7/AQAgABYAAAAFAP3/AQAfABUAAAAFAP7/AQAfABYAAAAGAP3/AQAfABYAAAAGAP7/AQAgABYAAAADAAEAAQASAB8AAAADAAIAAQASACAAAAAEAAEAAQATAB8AAAAEAAIAAQATACAAAAADAAMAAQASACAAAAADAAQAAQAfABYAAAAEAAMAAQATACAAAAAEAAQAAQAgABYAAAAFAAMAAQAfABUAAAAFAAQAAQAfABYAAAAGAAMAAQAfABYAAAAGAAQAAQAFAAwAAAAFAAEAAQAfABUAAAAFAAIAAQAfABYAAAAGAAIAAQAfABUAAAAHAAEAAQAfABUAAAAHAAIAAQAgABUAAAAIAAEAAQAfABYAAAAIAAIAAQAgABUAAAAHAAMAAQAgABYAAAAHAAQAAQAGAAwAAAAIAAMAAQAgABYAAAAIAAQAAQAGAAwAAAAHAP//AQAfABUAAAAHAAAAAQAfABYAAAAIAP//AQAgABUAAAAIAAAAAQAfABUAAAAFAP//AQAfABUAAAAFAAAAAQAfABYAAAAGAP//AQAgABUAAAAGAAAAAQAgABYAAAAJAP//AQAfABUAAAAJAAAAAQAgABUAAAAKAP//AQAgABUAAAAKAAAAAQAfABUAAAALAP//AQAfABUAAAALAAAAAQAgABUAAAAMAP//AQAgABUAAAAMAAAAAQAfABUAAAANAP//AQAfABUAAAANAAAAAQAgABUAAAAOAP//AQAgABUAAAAOAAAAAQAfABUAAAAPAP//AQAfABUAAAAPAAAAAQAgABUAAAAQAP//AQAgABUAAAAQAAAAAQAfABUAAAARAP//AQAfABUAAAARAAAAAQAgABUAAAASAP//AQASAAwAAAASAAAAAQASAAsAAAATAP//AQATAAwAAAATAAAAAQATAAsAAAAUAP//AQAgABUAAAAUAAAAAQAgABYAAAARAP3/AQAgAB8AAAARAP7/AQAgACAAAAASAP7/AQASAAsAAAAPAP3/AQAfAB8AAAAPAP7/AQAfACAAAAAQAP3/AQAfAB8AAAAQAP7/AQAfACAAAAANAP3/AQAfAB8AAAANAP7/AQAfACAAAAAOAP3/AQAgAB8AAAAOAP7/AQAgACAAAAALAP3/AQAfAB8AAAALAP7/AQAfACAAAAAMAP3/AQAgAB8AAAAMAP7/AQAgACAAAAAJAP3/AQAfABUAAAAJAP7/AQAfABYAAAAKAP3/AQAgABUAAAAKAP7/AQAgABYAAAASAAEAAQASAAwAAAATAAEAAQATAAwAAAAQAAEAAQAgABUAAAARAAEAAQAfABUAAAAOAAEAAQAgABUAAAAPAAEAAQAfABUAAAAMAAEAAQAgABUAAAANAAEAAQAfABUAAAAKAAEAAQAgABUAAAAJAAEAAQAfABUAAAAJAAIAAQAfABYAAAAKAAIAAQAgABYAAAALAAIAAQAfABYAAAAMAAIAAQAgABYAAAANAAIAAQAfABYAAAAOAAIAAQAgABYAAAAPAAIAAQAfABYAAAAQAAIAAQAgABYAAAARAAIAAQAfABYAAAATAP7/AQATAAsAAAAHAPr/AQAGAAsAAAAIAPr/AQAGAAsAAAAGAPr/AQAFAAsAAAAGAAUAAQAFAAwAAAAHAAUAAQAFAAwAAAAIAAUAAQAGAAwAAAAGAAEAAQAgABUAAAALAAEAAQAfABUAAAA=")
+tile_set = SubResource("TileSet_lct0g")
+
+[node name="!$lightSidewall" type="Sprite2D" parent="." unique_id=1671267358]
+position = Vector2(312, -98)
+texture = ExtResource("8_8lto5")
 hframes = 3
 vframes = 4
-frame = 5
 
-[node name="4DirectionSpritesheet2" type="Sprite2D" parent="." unique_id=1540026377]
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(331, -45)
-texture = ExtResource("3_lgq1i")
-hframes = 3
-vframes = 4
-frame = 6
-
-[node name="4DirectionSpritesheet3" type="Sprite2D" parent="." unique_id=59440116]
-self_modulate = Color(0, 1, 1, 1)
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(212, 82)
-texture = ExtResource("3_lgq1i")
+[node name="!$lightSidewall5" type="Sprite2D" parent="." unique_id=1147549769]
+position = Vector2(-229, -216)
+texture = ExtResource("8_8lto5")
 hframes = 3
 vframes = 4
 
-[node name="4DirectionSpritesheet4" type="Sprite2D" parent="." unique_id=1057941861]
-self_modulate = Color(1, 0.43529412, 1, 1)
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(-87, 260)
-texture = ExtResource("3_lgq1i")
+[node name="!$lightSidewall6" type="Sprite2D" parent="." unique_id=1012063450]
+position = Vector2(-227, 231)
+texture = ExtResource("8_8lto5")
 hframes = 3
 vframes = 4
-frame = 2
 
-[node name="G3ka4" type="Sprite2D" parent="." unique_id=681745958]
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(44, -87)
-texture = ExtResource("7_i5grx")
-
-[node name="4DirectionSpritesheet5" type="Sprite2D" parent="." unique_id=2058377005]
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(25, -96)
-texture = ExtResource("3_lgq1i")
+[node name="!$lightSidewall7" type="Sprite2D" parent="." unique_id=1512221540]
+position = Vector2(312, 108)
+texture = ExtResource("8_8lto5")
 hframes = 3
 vframes = 4
-frame = 11
 
-[node name="SmallRifle2b0000R" type="Sprite2D" parent="." unique_id=1914748579]
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(218, 94)
-texture = ExtResource("4_kxmgb")
+[node name="!$lightSidewall2" type="Sprite2D" parent="." unique_id=1812779386]
+position = Vector2(230, -98)
+texture = ExtResource("8_8lto5")
+hframes = 3
+vframes = 4
+frame = 4
 
-[node name="MediumSmg30000R" type="Sprite2D" parent="." unique_id=965456352]
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(340, -36)
-texture = ExtResource("5_e8e5r")
+[node name="!$lightSidewall3" type="Sprite2D" parent="." unique_id=1676308985]
+position = Vector2(51, -213)
+texture = ExtResource("8_8lto5")
+hframes = 3
+vframes = 4
+frame = 4
 
-[node name="LargePistol30000R" type="Sprite2D" parent="." unique_id=1400455879]
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(433, 158.00002)
-rotation = -0.46425757
-scale = Vector2(-1, 1)
-texture = ExtResource("6_112ik")
+[node name="!$lightSidewall4" type="Sprite2D" parent="." unique_id=1409844966]
+position = Vector2(49, 228)
+texture = ExtResource("8_8lto5")
+hframes = 3
+vframes = 4
+frame = 4
 
-[node name="Shotgun30000R" type="Sprite2D" parent="." unique_id=623768878]
-material = SubResource("ShaderMaterial_4hjbm")
-position = Vector2(-81, 278)
-rotation = 0.4660029
-texture = ExtResource("8_lct0g")
+[node name="!$light1" type="Sprite2D" parent="." unique_id=176882145]
+position = Vector2(458, -123)
+texture = ExtResource("9_21p51")
+hframes = 3
+vframes = 4
+
+[node name="!$light2" type="Sprite2D" parent="." unique_id=889669466]
+position = Vector2(99, -181)
+texture = ExtResource("9_21p51")
+hframes = 3
+vframes = 4
+
+[node name="!$light3" type="Sprite2D" parent="." unique_id=418193398]
+position = Vector2(213, -181)
+texture = ExtResource("9_21p51")
+hframes = 3
+vframes = 4
+
+[node name="!$light4" type="Sprite2D" parent="." unique_id=1782492885]
+position = Vector2(-272, -181)
+texture = ExtResource("9_21p51")
+hframes = 3
+vframes = 4
+
+[node name="!$light5" type="Sprite2D" parent="." unique_id=1048109141]
+position = Vector2(-275, 160)
+texture = ExtResource("9_21p51")
+flip_v = true
+hframes = 3
+vframes = 4
+
+[node name="!$light6" type="Sprite2D" parent="." unique_id=377534560]
+position = Vector2(462, 99)
+texture = ExtResource("9_21p51")
+flip_v = true
+hframes = 3
+vframes = 4
+
+[node name="!$light7" type="Sprite2D" parent="." unique_id=716564210]
+position = Vector2(565, 97)
+texture = ExtResource("9_21p51")
+flip_v = true
+hframes = 3
+vframes = 4
+
+[node name="!$light8" type="Sprite2D" parent="." unique_id=1151297327]
+position = Vector2(695, 98)
+texture = ExtResource("9_21p51")
+flip_v = true
+hframes = 3
+vframes = 4
+
+[node name="!$light9" type="Sprite2D" parent="." unique_id=1607998752]
+position = Vector2(810, 97)
+texture = ExtResource("9_21p51")
+flip_v = true
+hframes = 3
+vframes = 4
+
+[node name="SpacestationInsideC2" type="Sprite2D" parent="." unique_id=2084709510]
+position = Vector2(151.5, 130)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(191.90663, 304.7005, 49.47441, 78.63672)
+
+[node name="!$spaceshipGate1" type="Sprite2D" parent="." unique_id=1899627412]
+position = Vector2(361.99997, -279.99997)
+scale = Vector2(0.8229167, 0.8229167)
+texture = ExtResource("10_i5grx")
+hframes = 3
+vframes = 4
+
+[node name="!$spaceshipGate2" type="Sprite2D" parent="." unique_id=1137953468]
+position = Vector2(363, 260)
+scale = Vector2(0.84375, 0.84375)
+texture = ExtResource("10_i5grx")
+hframes = 3
+vframes = 4
+
+[node name="SpacestationInsideC" type="Sprite2D" parent="." unique_id=2044256368]
+position = Vector2(179.5, 176)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(47.8497, 220.03831, 96.51459, 67.41518)
+
+[node name="SpacestationInsideE" type="Sprite2D" parent="." unique_id=1115421240]
+position = Vector2(-118, -23)
+texture = ExtResource("10_81obp")
+region_enabled = true
+region_rect = Rect2(404.07776, 0, 199.70325, 278.44946)
+
+[node name="!$consolesMain" type="Sprite2D" parent="." unique_id=1955612584]
+position = Vector2(759, -140)
+texture = ExtResource("11_gw5x3")
+region_enabled = true
+region_rect = Rect2(119.00018, 130.66672, 137.33337, 73.333374)
+
+[node name="!$consolesMain2" type="Sprite2D" parent="." unique_id=31893591]
+position = Vector2(620, -137)
+texture = ExtResource("12_wwcqt")
+region_enabled = true
+region_rect = Rect2(133.80103, 42.423416, 118.84436, 64.20328)
+
+[node name="!$consolesMain3" type="Sprite2D" parent="." unique_id=987903982]
+position = Vector2(689, -162)
+texture = ExtResource("13_ofiht")
+hframes = 3
+vframes = 4
+frame = 7
+
+[node name="!$consolesDiagonal" type="Sprite2D" parent="." unique_id=1032769666]
+position = Vector2(-44, 30)
+texture = ExtResource("14_05mli")
+region_enabled = true
+region_rect = Rect2(177.06152, 103.96994, 104.24255, 100.00012)
+
+[node name="!$consolesDiagonal2" type="Sprite2D" parent="." unique_id=133412257]
+position = Vector2(-69, 55)
+texture = ExtResource("14_05mli")
+region_enabled = true
+region_rect = Rect2(177.06152, 103.96994, 104.24255, 100.00012)
+
+[node name="SpacestationInsideC3" type="Sprite2D" parent="." unique_id=588107533]
+position = Vector2(689, -115)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(239.06404, 257.7555, 49.47441, 78.63672)
+
+[node name="SpacestationInsideC4" type="Sprite2D" parent="." unique_id=1149494202]
+position = Vector2(925, -44)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(287.839, 354.39188, 49.47441, 78.63672)
+
+[node name="SpacestationInsideC5" type="Sprite2D" parent="." unique_id=183490122]
+position = Vector2(-29, 76)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(336.87494, 138.41353, 49.47441, 78.63672)
+
+[node name="SpacestationInsideC6" type="Sprite2D" parent="." unique_id=2062703299]
+position = Vector2(688, -3)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(46.853775, 328.27313, 145.9747, 63.173584)
+
+[node name="SpacestationInsideC7" type="Sprite2D" parent="." unique_id=1475055197]
+position = Vector2(807, 95)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC8" type="Sprite2D" parent="." unique_id=2065590140]
+position = Vector2(565, 94)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC9" type="Sprite2D" parent="." unique_id=969043159]
+position = Vector2(694, 97)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC20" type="Sprite2D" parent="." unique_id=1254099561]
+position = Vector2(455, 96)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC10" type="Sprite2D" parent="." unique_id=1024308709]
+position = Vector2(-275, 157)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC11" type="Sprite2D" parent="." unique_id=1535497342]
+position = Vector2(456.5, -125)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(675.7679, 30.225845, 41.35736, 72.95879)
+
+[node name="SpacestationInsideC12" type="Sprite2D" parent="." unique_id=1815958360]
+position = Vector2(53, -226)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(679.4106, 127.66928, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC13" type="Sprite2D" parent="." unique_id=862485483]
+position = Vector2(51, 202)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(679.4106, 127.66928, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC22" type="Sprite2D" parent="." unique_id=1144859453]
+position = Vector2(233, -100)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(679.4106, 127.66928, 41.35736, 63.173584)
+
+[node name="SpacestationInsideC14" type="Sprite2D" parent="." unique_id=1198296770]
+position = Vector2(214, -192)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(676.3811, 23.40588, 41.35736, 72.60939)
+
+[node name="SpacestationInsideC19" type="Sprite2D" parent="." unique_id=1443122860]
+position = Vector2(-273, -190)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(676.3811, 23.40588, 41.35736, 72.60939)
+
+[node name="SpacestationInsideC16" type="Sprite2D" parent="." unique_id=1987835688]
+position = Vector2(97, -193)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(676.3811, 23.40588, 41.35736, 72.60939)
+
+[node name="SpacestationInsideC17" type="Sprite2D" parent="." unique_id=605083930]
+position = Vector2(-226, 204)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
+
+[node name="SpacestationInsideC21" type="Sprite2D" parent="." unique_id=482729278]
+position = Vector2(310, -99)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
+
+[node name="SpacestationInsideC23" type="Sprite2D" parent="." unique_id=1980601773]
+position = Vector2(307, 87)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
+
+[node name="SpacestationInsideC18" type="Sprite2D" parent="." unique_id=1240513362]
+position = Vector2(-230, -223)
+texture = ExtResource("8_iqbtl")
+region_enabled = true
+region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
+
+[node name="!$spaceshipNavigator" type="Sprite2D" parent="." unique_id=817735587]
+position = Vector2(927, -90)
+texture = ExtResource("15_de6fw")
+region_enabled = true
+region_rect = Rect2(150.68893, 178.7674, 88.94751, 79.06152)
+
+[node name="!consoles" type="Sprite2D" parent="." unique_id=1241145434]
+position = Vector2(960.5, -35)
+texture = ExtResource("16_kb5w5")
+flip_h = true
+region_enabled = true
+region_rect = Rect2(386.90027, 389.11337, 59.7406, 90.068726)
+
+[node name="!consoles2" type="Sprite2D" parent="." unique_id=1779137572]
+position = Vector2(960.5, 3)
+texture = ExtResource("16_kb5w5")
+flip_h = true
+region_enabled = true
+region_rect = Rect2(386.90027, 389.11337, 59.7406, 90.068726)
+
+[node name="!spaceshipChest2" type="Sprite2D" parent="." unique_id=1947750696]
+position = Vector2(-103, -244)
+texture = ExtResource("17_rqrn2")
+region_enabled = true
+region_rect = Rect2(0, 30.500378, 47.27324, 46.095303)
+
+[node name="!spaceshipComputer" type="Sprite2D" parent="." unique_id=1157290274]
+position = Vector2(111.5, 174)
+texture = ExtResource("18_7ho10")
+region_enabled = true
+region_rect = Rect2(288.36, 26.262066, 47.59665, 42.577663)
+
+[node name="GridContainer" type="GridContainer" parent="." unique_id=1454128879]
+visible = false
+offset_left = -360.0
+offset_top = -300.0
+offset_right = 1020.0
+offset_bottom = 300.0
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+columns = 23
+
+[node name="Button" type="Button" parent="GridContainer" unique_id=1146346983]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button2" type="Button" parent="GridContainer" unique_id=891875823]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button3" type="Button" parent="GridContainer" unique_id=1729540816]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button4" type="Button" parent="GridContainer" unique_id=1637681668]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button5" type="Button" parent="GridContainer" unique_id=1776670458]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button6" type="Button" parent="GridContainer" unique_id=84948143]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button7" type="Button" parent="GridContainer" unique_id=1959518247]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button8" type="Button" parent="GridContainer" unique_id=126793146]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button9" type="Button" parent="GridContainer" unique_id=229375937]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button10" type="Button" parent="GridContainer" unique_id=1971908990]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button11" type="Button" parent="GridContainer" unique_id=1279718156]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button12" type="Button" parent="GridContainer" unique_id=1102857916]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button13" type="Button" parent="GridContainer" unique_id=1927193165]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button14" type="Button" parent="GridContainer" unique_id=1468485801]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button15" type="Button" parent="GridContainer" unique_id=1846423781]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button16" type="Button" parent="GridContainer" unique_id=144404220]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button17" type="Button" parent="GridContainer" unique_id=2010311671]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button18" type="Button" parent="GridContainer" unique_id=596064953]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button19" type="Button" parent="GridContainer" unique_id=7826253]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button20" type="Button" parent="GridContainer" unique_id=1909539305]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button21" type="Button" parent="GridContainer" unique_id=1683047367]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button22" type="Button" parent="GridContainer" unique_id=1671740922]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button23" type="Button" parent="GridContainer" unique_id=339084788]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button24" type="Button" parent="GridContainer" unique_id=1259579870]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button25" type="Button" parent="GridContainer" unique_id=114249362]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button26" type="Button" parent="GridContainer" unique_id=2122842148]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button27" type="Button" parent="GridContainer" unique_id=456489282]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button28" type="Button" parent="GridContainer" unique_id=475613691]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button29" type="Button" parent="GridContainer" unique_id=663095243]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button30" type="Button" parent="GridContainer" unique_id=1339328005]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button31" type="Button" parent="GridContainer" unique_id=193366579]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button32" type="Button" parent="GridContainer" unique_id=1051903132]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button33" type="Button" parent="GridContainer" unique_id=1849727122]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button34" type="Button" parent="GridContainer" unique_id=194687789]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button35" type="Button" parent="GridContainer" unique_id=2140195518]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button36" type="Button" parent="GridContainer" unique_id=328097459]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button37" type="Button" parent="GridContainer" unique_id=122742890]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button38" type="Button" parent="GridContainer" unique_id=1407154719]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button39" type="Button" parent="GridContainer" unique_id=343102400]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button40" type="Button" parent="GridContainer" unique_id=626110809]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button41" type="Button" parent="GridContainer" unique_id=381287410]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button42" type="Button" parent="GridContainer" unique_id=335647760]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button43" type="Button" parent="GridContainer" unique_id=1176570799]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button44" type="Button" parent="GridContainer" unique_id=1963388699]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button45" type="Button" parent="GridContainer" unique_id=553869682]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button46" type="Button" parent="GridContainer" unique_id=784719747]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button47" type="Button" parent="GridContainer" unique_id=1013279939]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button48" type="Button" parent="GridContainer" unique_id=477231463]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button49" type="Button" parent="GridContainer" unique_id=859402349]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button50" type="Button" parent="GridContainer" unique_id=1758671340]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button51" type="Button" parent="GridContainer" unique_id=1910882404]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button52" type="Button" parent="GridContainer" unique_id=1784518545]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button53" type="Button" parent="GridContainer" unique_id=196162109]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button54" type="Button" parent="GridContainer" unique_id=1130841012]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button55" type="Button" parent="GridContainer" unique_id=470117605]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button56" type="Button" parent="GridContainer" unique_id=169020139]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button57" type="Button" parent="GridContainer" unique_id=1732905185]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button58" type="Button" parent="GridContainer" unique_id=454876295]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button59" type="Button" parent="GridContainer" unique_id=224122386]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button60" type="Button" parent="GridContainer" unique_id=729533296]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button61" type="Button" parent="GridContainer" unique_id=1294117804]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button62" type="Button" parent="GridContainer" unique_id=229738294]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button63" type="Button" parent="GridContainer" unique_id=1701044659]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button64" type="Button" parent="GridContainer" unique_id=25461376]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button65" type="Button" parent="GridContainer" unique_id=457754546]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button66" type="Button" parent="GridContainer" unique_id=1526797253]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button67" type="Button" parent="GridContainer" unique_id=455231055]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button68" type="Button" parent="GridContainer" unique_id=1322194715]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button69" type="Button" parent="GridContainer" unique_id=2004408580]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button70" type="Button" parent="GridContainer" unique_id=1992495820]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button71" type="Button" parent="GridContainer" unique_id=1365714033]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button72" type="Button" parent="GridContainer" unique_id=349330877]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button73" type="Button" parent="GridContainer" unique_id=1812759743]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button74" type="Button" parent="GridContainer" unique_id=1023987536]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button75" type="Button" parent="GridContainer" unique_id=1141985467]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button76" type="Button" parent="GridContainer" unique_id=219634571]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button77" type="Button" parent="GridContainer" unique_id=1785917160]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button78" type="Button" parent="GridContainer" unique_id=309755079]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button79" type="Button" parent="GridContainer" unique_id=1226306339]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button80" type="Button" parent="GridContainer" unique_id=183157139]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button81" type="Button" parent="GridContainer" unique_id=1659092285]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button82" type="Button" parent="GridContainer" unique_id=383749727]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button83" type="Button" parent="GridContainer" unique_id=45222888]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button84" type="Button" parent="GridContainer" unique_id=210440216]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button85" type="Button" parent="GridContainer" unique_id=171323990]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button86" type="Button" parent="GridContainer" unique_id=112958823]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button87" type="Button" parent="GridContainer" unique_id=582164240]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button88" type="Button" parent="GridContainer" unique_id=1352573822]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button89" type="Button" parent="GridContainer" unique_id=798778069]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button90" type="Button" parent="GridContainer" unique_id=1148722960]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button91" type="Button" parent="GridContainer" unique_id=1254338038]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button92" type="Button" parent="GridContainer" unique_id=948300945]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button93" type="Button" parent="GridContainer" unique_id=1356235671]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button94" type="Button" parent="GridContainer" unique_id=321131490]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button95" type="Button" parent="GridContainer" unique_id=1797178633]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button96" type="Button" parent="GridContainer" unique_id=1484490917]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button97" type="Button" parent="GridContainer" unique_id=2082014498]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button98" type="Button" parent="GridContainer" unique_id=1728118400]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button99" type="Button" parent="GridContainer" unique_id=2126833778]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button100" type="Button" parent="GridContainer" unique_id=473455883]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button101" type="Button" parent="GridContainer" unique_id=1635711079]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button102" type="Button" parent="GridContainer" unique_id=358166916]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button103" type="Button" parent="GridContainer" unique_id=140112332]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button104" type="Button" parent="GridContainer" unique_id=1312230946]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button105" type="Button" parent="GridContainer" unique_id=1763572049]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button106" type="Button" parent="GridContainer" unique_id=2011143162]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button107" type="Button" parent="GridContainer" unique_id=1342345426]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button108" type="Button" parent="GridContainer" unique_id=1585513779]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button109" type="Button" parent="GridContainer" unique_id=1221318174]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button110" type="Button" parent="GridContainer" unique_id=1316857897]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button111" type="Button" parent="GridContainer" unique_id=396910186]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button112" type="Button" parent="GridContainer" unique_id=1678275661]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button113" type="Button" parent="GridContainer" unique_id=674223168]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button114" type="Button" parent="GridContainer" unique_id=1259383800]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button115" type="Button" parent="GridContainer" unique_id=1251634964]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button116" type="Button" parent="GridContainer" unique_id=1495374455]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button117" type="Button" parent="GridContainer" unique_id=1127453499]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button118" type="Button" parent="GridContainer" unique_id=309615444]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button119" type="Button" parent="GridContainer" unique_id=1556423311]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button120" type="Button" parent="GridContainer" unique_id=539495316]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button121" type="Button" parent="GridContainer" unique_id=1845249452]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button122" type="Button" parent="GridContainer" unique_id=1493743627]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button123" type="Button" parent="GridContainer" unique_id=875185571]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button124" type="Button" parent="GridContainer" unique_id=231604883]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button125" type="Button" parent="GridContainer" unique_id=757577572]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button126" type="Button" parent="GridContainer" unique_id=1784576940]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button127" type="Button" parent="GridContainer" unique_id=27212355]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button128" type="Button" parent="GridContainer" unique_id=954031864]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button129" type="Button" parent="GridContainer" unique_id=1415363039]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button130" type="Button" parent="GridContainer" unique_id=1138231482]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button131" type="Button" parent="GridContainer" unique_id=1418199563]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button132" type="Button" parent="GridContainer" unique_id=1043225984]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button133" type="Button" parent="GridContainer" unique_id=2103136165]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button134" type="Button" parent="GridContainer" unique_id=1576731538]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button135" type="Button" parent="GridContainer" unique_id=741261202]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button136" type="Button" parent="GridContainer" unique_id=320971632]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button137" type="Button" parent="GridContainer" unique_id=865144779]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button138" type="Button" parent="GridContainer" unique_id=1072822294]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button139" type="Button" parent="GridContainer" unique_id=383240149]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button140" type="Button" parent="GridContainer" unique_id=1952642840]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button141" type="Button" parent="GridContainer" unique_id=363304958]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button142" type="Button" parent="GridContainer" unique_id=2010649434]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button143" type="Button" parent="GridContainer" unique_id=1544302874]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button144" type="Button" parent="GridContainer" unique_id=1193247893]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button145" type="Button" parent="GridContainer" unique_id=1035481631]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button146" type="Button" parent="GridContainer" unique_id=2030714956]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button147" type="Button" parent="GridContainer" unique_id=787447126]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button148" type="Button" parent="GridContainer" unique_id=2050660742]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button149" type="Button" parent="GridContainer" unique_id=1718334301]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button150" type="Button" parent="GridContainer" unique_id=1280030264]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button151" type="Button" parent="GridContainer" unique_id=2033170452]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button152" type="Button" parent="GridContainer" unique_id=2116573054]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button153" type="Button" parent="GridContainer" unique_id=922464573]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button154" type="Button" parent="GridContainer" unique_id=1711511656]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button155" type="Button" parent="GridContainer" unique_id=1115176020]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button156" type="Button" parent="GridContainer" unique_id=940259222]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button157" type="Button" parent="GridContainer" unique_id=1206818990]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button158" type="Button" parent="GridContainer" unique_id=224649115]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button159" type="Button" parent="GridContainer" unique_id=2093644018]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button160" type="Button" parent="GridContainer" unique_id=1396263526]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button161" type="Button" parent="GridContainer" unique_id=1919295734]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button162" type="Button" parent="GridContainer" unique_id=1873243636]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button163" type="Button" parent="GridContainer" unique_id=1903760881]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button164" type="Button" parent="GridContainer" unique_id=263336808]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button165" type="Button" parent="GridContainer" unique_id=654912002]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button166" type="Button" parent="GridContainer" unique_id=360925475]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button167" type="Button" parent="GridContainer" unique_id=697007927]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button168" type="Button" parent="GridContainer" unique_id=356088326]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button169" type="Button" parent="GridContainer" unique_id=1676722077]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button170" type="Button" parent="GridContainer" unique_id=34353783]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button171" type="Button" parent="GridContainer" unique_id=1389416157]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button172" type="Button" parent="GridContainer" unique_id=2058368871]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button173" type="Button" parent="GridContainer" unique_id=269815399]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button174" type="Button" parent="GridContainer" unique_id=1951825032]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button175" type="Button" parent="GridContainer" unique_id=1421543307]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button176" type="Button" parent="GridContainer" unique_id=1015647375]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button177" type="Button" parent="GridContainer" unique_id=465919174]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button178" type="Button" parent="GridContainer" unique_id=1715608099]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button179" type="Button" parent="GridContainer" unique_id=232019689]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button180" type="Button" parent="GridContainer" unique_id=682258072]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button181" type="Button" parent="GridContainer" unique_id=610028535]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button182" type="Button" parent="GridContainer" unique_id=899031450]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button183" type="Button" parent="GridContainer" unique_id=1176436993]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button184" type="Button" parent="GridContainer" unique_id=102628557]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button185" type="Button" parent="GridContainer" unique_id=1143643120]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button186" type="Button" parent="GridContainer" unique_id=1165801973]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button187" type="Button" parent="GridContainer" unique_id=883311307]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button188" type="Button" parent="GridContainer" unique_id=1111213913]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button189" type="Button" parent="GridContainer" unique_id=235034527]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button190" type="Button" parent="GridContainer" unique_id=590701274]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button191" type="Button" parent="GridContainer" unique_id=1440236978]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button192" type="Button" parent="GridContainer" unique_id=1594706191]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button193" type="Button" parent="GridContainer" unique_id=256383569]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button194" type="Button" parent="GridContainer" unique_id=1034168141]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button195" type="Button" parent="GridContainer" unique_id=1171899355]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button196" type="Button" parent="GridContainer" unique_id=2022382467]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button197" type="Button" parent="GridContainer" unique_id=1692713538]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button198" type="Button" parent="GridContainer" unique_id=1774195622]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button199" type="Button" parent="GridContainer" unique_id=1059189869]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button200" type="Button" parent="GridContainer" unique_id=1496616187]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button201" type="Button" parent="GridContainer" unique_id=2135320334]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button202" type="Button" parent="GridContainer" unique_id=309557215]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button203" type="Button" parent="GridContainer" unique_id=572984580]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button204" type="Button" parent="GridContainer" unique_id=1699135785]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button205" type="Button" parent="GridContainer" unique_id=1866068213]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button206" type="Button" parent="GridContainer" unique_id=1873936399]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button207" type="Button" parent="GridContainer" unique_id=692390685]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button208" type="Button" parent="GridContainer" unique_id=2050522189]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button209" type="Button" parent="GridContainer" unique_id=1683486343]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button210" type="Button" parent="GridContainer" unique_id=277936585]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button211" type="Button" parent="GridContainer" unique_id=682611629]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button212" type="Button" parent="GridContainer" unique_id=1516711851]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button213" type="Button" parent="GridContainer" unique_id=64007083]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button214" type="Button" parent="GridContainer" unique_id=380009745]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button215" type="Button" parent="GridContainer" unique_id=1812733680]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button216" type="Button" parent="GridContainer" unique_id=7072272]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button217" type="Button" parent="GridContainer" unique_id=828261183]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button218" type="Button" parent="GridContainer" unique_id=1496597380]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button219" type="Button" parent="GridContainer" unique_id=173325803]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button220" type="Button" parent="GridContainer" unique_id=1470441533]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button221" type="Button" parent="GridContainer" unique_id=43488083]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button222" type="Button" parent="GridContainer" unique_id=646947331]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button223" type="Button" parent="GridContainer" unique_id=836521572]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button224" type="Button" parent="GridContainer" unique_id=1865031806]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button225" type="Button" parent="GridContainer" unique_id=1366361199]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button226" type="Button" parent="GridContainer" unique_id=2020901060]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button227" type="Button" parent="GridContainer" unique_id=1626025853]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button228" type="Button" parent="GridContainer" unique_id=2096802017]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button229" type="Button" parent="GridContainer" unique_id=463829482]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Button230" type="Button" parent="GridContainer" unique_id=1742084697]
+custom_minimum_size = Vector2(60, 60)
+custom_maximum_size = Vector2(60, 60)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")

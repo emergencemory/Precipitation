@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://dxgknhem6iojb" path="res://ui/crew_card.tscn" id="2_ykm4x"]
 
 [node name="PrepCrew" type="MarginContainer" unique_id=1959601366]
+mouse_filter = 2
 theme = ExtResource("1_ykm4x")
 theme_override_constants/margin_top = 3
 script = ExtResource("2_e8b8y")

@@ -23,3 +23,8 @@ var adjacent_system : CellType = CellType.EMPTY
 var cell_type : CellType = CellType.EMPTY
 var cover : CoverType = CoverType.NONE
 var crew_member : CrewData = null
+
+func has_restraint() -> bool:
+	if cell_type in [CellType.AUX_SEAT, CellType.GENERATOR_STATION, CellType.SENSORS_STATION, CellType.HELM_STATION, CellType.WEAPONS_STATION]:
+		return true
+	return false

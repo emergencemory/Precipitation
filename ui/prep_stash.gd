@@ -1,7 +1,7 @@
 extends MarginContainer
 class_name PrepStash
 
-@onready var pistol_count: Label = $VBoxContainer/Inventory/InventoryGrid/InventoryContainer9/InventoryEmpty/ItemLabel
+@onready var pistol_count: Label = $VBoxContainer/Inventory/InventoryGrid/InventoryContainer8/InventoryEmpty/ItemLabel
 @onready var smg_count: Label = $VBoxContainer/Inventory/InventoryGrid/InventoryContainer14/InventoryEmpty/ItemLabel
 @onready var shotgun_count: Label = $VBoxContainer/Inventory/InventoryGrid/InventoryContainer20/InventoryEmpty/ItemLabel
 @onready var carbine_count: Label = $VBoxContainer/Inventory/InventoryGrid/InventoryContainer26/InventoryEmpty/ItemLabel
