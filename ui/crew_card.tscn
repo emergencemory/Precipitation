@@ -44,6 +44,8 @@ shader = ExtResource("1_814fo")
 shader_parameter/outline_color = Color(1, 1, 1, 0.4)
 shader_parameter/outline_thickness = 1.0
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cspq1"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wnx2k"]
 content_margin_left = 1.0
 content_margin_top = 1.0
@@ -285,6 +287,15 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("8_wnx2k")
+
+[node name="SelectButton" type="Button" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=524888150]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_cspq1")
 
 [node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/OverviewContainer/VBoxContainer" unique_id=153272567]
 layout_mode = 2

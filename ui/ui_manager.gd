@@ -201,9 +201,7 @@ func _on_request_ui_state(state: UIState = UIState.MENU, context : Dictionary = 
 func game_state_changed(game_state : GameManager.GameState, _context : Dictionary = {}) -> void:
 	if is_instance_valid(main_menu_instance):
 		main_menu_instance.game_state_changed(game_state)
-		#TODO init prep or summary
 
-	#TODO pass match state
 #func match_state_changed(match_state : MatchManager.MatchState, context : Dictionary = {}) -> void:
 #	if is_instance_valid(system_hud_instance) and is_instance_valid(boarding_hud_instance):
 #		if context.get("profile_data", null) is Dictionary:
@@ -217,7 +215,6 @@ func game_state_changed(game_state : GameManager.GameState, _context : Dictionar
 #					boarding_hud_instance.initialize(current_profile)
 #				MatchManager.MatchState.SUMMARY:
 #					pass
-				
 
 
 func _on_add_to_log(message: String) -> void:

@@ -3,9 +3,9 @@ class_name CrewContainer
 
 const CREW_CARD_SCENE : PackedScene = preload("res://ui/crew_card.tscn")
 
-@onready var card_row: HBoxContainer = $CardRow
+@onready var card_row: Control = $CardRow
 
-func initialize(current_profile : Dictionary) -> void:
+func initialize(current_profile : Dictionary, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
 	#var current_profile : Dictionary = context.get("profile_data", {})
 	var crew : Array = current_profile.get("crew", [])
 	if not crew and OS.is_debug_build():
@@ -24,5 +24,6 @@ func initialize(current_profile : Dictionary) -> void:
 		var crew_data : CrewData = _crew_data
 		var crew_card : CrewCard = CREW_CARD_SCENE.instantiate()
 		card_row.add_child(crew_card)
-		crew_card.initialize(crew_data)
-		crew_card.collapse()
+		crew_card.initialize(crew_data, match_state)
+		if match_state == MatchManager.MatchState.PREP:
+			crew_card.set_inventory(current_profile)

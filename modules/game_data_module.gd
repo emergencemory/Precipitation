@@ -422,7 +422,7 @@ const SHIP_SUFFIX_SPACED : Array = [
 
 const BASE_ENCUMBERANCE_CAP : float = 100.0
 const BASE_XP_TO_LEVEL : float = 100.0
-const MAX_CREW : int = 9
+const MAX_CREW : int = 8
 
 
 static func generate_crew_name() -> String: 
@@ -455,5 +455,5 @@ static func generate_ship_name() -> String:
 	return SHIP_PREFIX.pick_random() + SHIP_SUFFIX_SPACED.pick_random()
 
 
-static func xp_to_level_up(level : int) -> int:
-	return int(BASE_XP_TO_LEVEL * (pow(float(level), 2)))
+static func xp_to_level_up(level : int) -> float:
+	return (BASE_XP_TO_LEVEL * (pow(float(level), 2)))

@@ -83,6 +83,9 @@ func _ready() -> void:
 	err = SignalBus.match_over.connect(_on_match_over) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("GameManager failed to connect request match over from signal bus.")
+	err = SignalBus.request_equip.connect(equip_crew_member_item) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request equip from signal bus.")
 	
 
 	current_profile = ProfileModule.initialize()
@@ -108,7 +111,7 @@ func reset_game_state() -> void:
 	match_manager = MatchManager.new()
 	add_child(match_manager)
 	match_manager.name = "MatchManager"
-	
+	_init_crew_positions()
 	#ui_manager.initialize(input_manager)
 
 func _on_request_game_state(state: GameState) -> void:
@@ -184,3 +187,79 @@ func _on_match_over() -> void:
 	await get_tree().create_timer(0.1).timeout
 	match_manager._on_request_match_state(MatchManager.MatchState.SUMMARY, context)
 	ui_manager._on_request_overlay(UIManager.OverlayType.SUMMARY, context)
+
+func _init_crew_positions() -> void:
+	var helm_ranking : Array[CrewData] = []
+	var ship_weapons_ranking : Array[CrewData] = []
+	var sensors_ranking : Array[CrewData] = []
+	var generator_ranking : Array[CrewData] = []
+	var all_holding_pistol : bool = true
+	for _crew_data : Variant in current_profile.get("crew", []):
+		if not _crew_data is CrewData:
+			if OS.is_debug_build():
+				printerr("Invalid crew data: ", _crew_data)
+			continue
+		var crew_data : CrewData = _crew_data
+		if crew_data.current_item != GameData.ItemType.PISTOL:
+			all_holding_pistol = false
+		helm_ranking.append(crew_data)
+		sensors_ranking.append(crew_data)
+		ship_weapons_ranking.append(crew_data)
+		generator_ranking.append(crew_data)
+	helm_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
+		return a.stats[GameData.StatType.HELMESMANSHIP] > b.stats[GameData.StatType.HELMESMANSHIP])
+	helm_ranking[0].current_state = CrewData.CrewState.HELM
+	ship_weapons_ranking.erase(helm_ranking[0])
+	sensors_ranking.erase(helm_ranking[0])
+	generator_ranking.erase(helm_ranking[0])
+	ship_weapons_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
+		return a.stats[GameData.StatType.SHIP_WEAPONS] > b.stats[GameData.StatType.SHIP_WEAPONS])
+	ship_weapons_ranking[0].current_state = CrewData.CrewState.SHIP_WEAPONS
+	sensors_ranking.erase(ship_weapons_ranking[0])
+	generator_ranking.erase(ship_weapons_ranking[0])
+	sensors_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
+		return a.stats[GameData.StatType.SENSORS] > b.stats[GameData.StatType.SENSORS])
+	sensors_ranking[0].current_state = CrewData.CrewState.SENSORS
+	generator_ranking.erase(sensors_ranking[0])
+	generator_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
+		return a.stats[GameData.StatType.GENERATORS] > b.stats[GameData.StatType.GENERATORS])
+	generator_ranking[0].current_state = CrewData.CrewState.GENERATOR
+	generator_ranking.remove_at(0)
+	for remaining_crew : CrewData in generator_ranking:
+		remaining_crew.current_state = CrewData.CrewState.RESTRAINED
+	if all_holding_pistol:
+		helm_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
+			return a.stats[GameData.StatType.MARKSMANSHIP] > b.stats[GameData.StatType.MARKSMANSHIP])
+		for battle_rifle : int in current_profile.get("inventory", {}).get(GameData.ItemType.BATTLE_RIFLE, 0):
+			var crew_data : CrewData = helm_ranking.pop_front()
+			if is_instance_valid(crew_data):
+				equip_crew_member_item(crew_data, GameData.ItemType.BATTLE_RIFLE)
+		for carbine : int in current_profile.get("inventory", {}).get(GameData.ItemType.CARBINE, 0):
+			var crew_data : CrewData = helm_ranking.pop_front()
+			if is_instance_valid(crew_data):
+				equip_crew_member_item(crew_data, GameData.ItemType.CARBINE)
+		for shotgun : int in current_profile.get("inventory", {}).get(GameData.ItemType.SHOTGUN, 0):
+			var crew_data : CrewData = helm_ranking.pop_front()
+			if is_instance_valid(crew_data):
+				equip_crew_member_item(crew_data, GameData.ItemType.SHOTGUN)
+		for smg : int in current_profile.get("inventory", {}).get(GameData.ItemType.SMG, 0):
+			var crew_data : CrewData = helm_ranking.pop_front()
+			if is_instance_valid(crew_data):
+				equip_crew_member_item(crew_data, GameData.ItemType.SMG)
+
+func equip_crew_member_item(crew_data : CrewData, item : GameData.ItemType) -> void:
+	var old_item : GameData.ItemType  = crew_data.current_item
+	if item == old_item:
+		if OS.is_debug_build():
+			print("Same item already equipped.")
+		return
+	if current_profile.get("inventory", {}).get(item, 0) < 1:
+		printerr("Item not present in inventory.")
+		return
+	current_profile["inventory"][item] -= 1
+	crew_data.equip_item(item)
+	crew_data.reload_current_item()
+	if current_profile["inventory"].get(old_item, -1) == -1:
+		current_profile["inventory"][old_item] = 0
+	current_profile["inventory"][old_item] += 1
+	SignalBus.inventory_changed.emit(current_profile)

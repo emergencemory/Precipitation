@@ -11,7 +11,7 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 @onready var level_up: PanelContainer = $HBoxContainer/LevelUp
 @onready var ap_container: HBoxContainer = $HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer
 @onready var equip_button: MenuButton = $HBoxContainer/OverviewContainer/VBoxContainer/InventoryContainer/EquipButton
-
+@onready var select_button: Button = $HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/SelectButton
 # Persistent
 @onready var name_label: Label = $HBoxContainer/OverviewContainer/VBoxContainer/PanelContainer/NameLabel
 @onready var equipped_item: InventoryIcon = $HBoxContainer/OverviewContainer/VBoxContainer/InventoryContainer/InventoryIcon
@@ -61,10 +61,25 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 @onready var add_ship_weapons: Label = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Value
 @onready var level_ship_weapons: Button = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Button
 
+var crew_data_ref : CrewData = null
+
+func _ready() -> void:
+	var err : Error = Error.OK
+	err = SignalBus.inventory_changed.connect(set_inventory) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect inventory changed from signal bus.")
+	err = equip_button.get_popup().id_pressed.connect(_request_equip) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect equip popup.")
+
 
 func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
 	if OS.is_debug_build():
 		print("Loading crew member: " + crew_data.crew_name)
+	crew_data_ref = crew_data
+	var	err : Error = select_button.pressed.connect(_on_selected.bind(crew_data.id)) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect select button.")
 	#_clear_inventory()
 	#for item_type : GameData.ItemType in crew_data.inventory:
 	#	if item_type == crew_data.current_item:
@@ -95,37 +110,41 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 				level_up.visible = false
 			if match_state == MatchManager.MatchState.PREP:
 				equip_button.visible = true
+				overlay.visible = true
+			_expand()
 		MatchManager.MatchState.SYSTEM_PHASE, MatchManager.MatchState.BOARDING_PHASE: 
 			ap_container.visible = true
 			init_label.visible = true
 			overlay.visible = true
 			level_up.visible = false
-	encumberance.value = crew_data.current_encumberance
-	color_encumberance()
-	update_ap(crew_data.current_action_points)
-	update_overlay(crew_data)
+			_collapse()
+	#encumberance.value = crew_data.current_encumberance
+	#_color_encumberance()
+	_update_ap(crew_data.current_action_points)
+	_update_overlay(crew_data)
+	_update_stats(crew_data)
 
 	name_label.text = crew_data.crew_name
 	portrait.texture = load(GameData.PORTRAIT_ARRAY[crew_data.portrait_index])
 
-func color_encumberance() -> void:
-	var fill_stylebox : StyleBoxFlat = encumberance.get_theme_stylebox("fill").duplicate()
-	if encumberance.value < 25.0:
-		fill_stylebox.bg_color = Color.html("a2d269d8")
-	elif encumberance.value > 75.0:
-		fill_stylebox.bg_color = Color.html("c2592cd8")
-	else:
-		fill_stylebox.bg_color = Color.html("a28a00d8")
-	encumberance.add_theme_stylebox_override("fill", fill_stylebox)
+#func _color_encumberance() -> void:
+#	var fill_stylebox : StyleBoxFlat = encumberance.get_theme_stylebox("fill").duplicate()
+#	if encumberance.value < 25.0:
+#		fill_stylebox.bg_color = Color.html("a2d269d8")
+#	elif encumberance.value > 75.0:
+#		fill_stylebox.bg_color = Color.html("c2592cd8")
+#	else:
+#		fill_stylebox.bg_color = Color.html("a28a00d8")
+#	encumberance.add_theme_stylebox_override("fill", fill_stylebox)
 
 
-func collapse() -> void:
+func _collapse() -> void:
 	inventory.visible = false
 	encumberance.visible = false
 	stat_card.visible = false
 	level_up.visible = false
 
-func expand() -> void:
+func _expand() -> void:
 	#inventory.visible = true
 	#encumberance.visible = true
 	stat_card.visible = true
@@ -137,7 +156,7 @@ func _clear_inventory() -> void:
 	#inventory_item_3.set_item()
 	#inventory_item_4.set_item()
 
-func update_ap(ap_remaining : int = 2) -> void:
+func _update_ap(ap_remaining : int = 2) -> void:
 	if ap_remaining <= 0:
 		ap_1.texture = AP_SPENT_TEXTURE
 		ap_2.texture = AP_SPENT_TEXTURE
@@ -148,7 +167,7 @@ func update_ap(ap_remaining : int = 2) -> void:
 		ap_1.texture = AP_AVAIL_TEXTURE
 		ap_2.texture = AP_AVAIL_TEXTURE
 
-func update_overlay(crew_data : CrewData = null) -> void:
+func _update_overlay(crew_data : CrewData = null) -> void:
 	if not is_instance_valid(crew_data):
 		if OS.is_debug_build():
 			printerr("CrewData is invalid")
@@ -223,3 +242,67 @@ func update_overlay(crew_data : CrewData = null) -> void:
 		CrewData.CrewState.DEAD:
 			overlay.texture = UIManager.SKULL_ICON
 		
+func _update_stats(crew_data : CrewData = null) -> void:
+	if not is_instance_valid(crew_data):
+		if OS.is_debug_build():
+			printerr("CrewData is invalid")
+		return
+	level.text = str(crew_data.level)
+	xp.text = str(crew_data.xp).pad_decimals(1) + " / " + str(GameData.xp_to_level_up(crew_data.level)).pad_decimals(1)
+	max_health.text = str(crew_data.stats[GameData.StatType.HEALTH]).pad_decimals(1)
+	agility.text = str(crew_data.stats[GameData.StatType.AGILITY]).pad_decimals(1)
+	marksmanship.text = str(crew_data.stats[GameData.StatType.MARKSMANSHIP]).pad_decimals(1)
+	mechanical.text = str(crew_data.stats[GameData.StatType.MECHANICAL]).pad_decimals(1)
+	generators.text = str(crew_data.stats[GameData.StatType.GENERATORS]).pad_decimals(1)
+	sensors.text = str(crew_data.stats[GameData.StatType.SENSORS]).pad_decimals(1)
+	helmsmanship.text = str(crew_data.stats[GameData.StatType.HELMESMANSHIP]).pad_decimals(1)
+	ship_weapons.text = str(crew_data.stats[GameData.StatType.SHIP_WEAPONS]).pad_decimals(1)
+
+func set_inventory(current_profile : Dictionary) -> void:
+	for _crew_data : Variant in current_profile.get("crew", []):
+		if not _crew_data is CrewData:
+			if OS.is_debug_build():
+				printerr("Unserialized crew in profile: ", _crew_data)
+			continue
+		var crew_data : CrewData = _crew_data
+		if is_instance_valid(crew_data_ref) and crew_data_ref.id == crew_data.id:
+			crew_data_ref = _crew_data
+			equipped_item.set_item(crew_data.current_item)
+			equipped_item.set_ammo(crew_data.current_ammo)
+	var profile_inventory : Dictionary = current_profile.get("inventory", {})
+	equip_button.get_popup().set_item_text(0, "(" + str(profile_inventory.get(GameData.ItemType.PISTOL, 0)) + " avail)")
+	equip_button.get_popup().set_item_disabled(0, equipped_item.item_type == GameData.ItemType.PISTOL or profile_inventory.get(GameData.ItemType.PISTOL, 0) <= 0)
+	equip_button.get_popup().set_item_text(1, "(" + str(profile_inventory.get(GameData.ItemType.SMG, 0)) + " avail)")
+	equip_button.get_popup().set_item_disabled(1, equipped_item.item_type == GameData.ItemType.SMG or profile_inventory.get(GameData.ItemType.SMG, 0) <= 0)
+	equip_button.get_popup().set_item_text(2, "(" + str(profile_inventory.get(GameData.ItemType.SHOTGUN, 0)) + " avail)")
+	equip_button.get_popup().set_item_disabled(2, equipped_item.item_type == GameData.ItemType.SHOTGUN or profile_inventory.get(GameData.ItemType.SHOTGUN, 0) <= 0)
+	equip_button.get_popup().set_item_text(3, "(" + str(profile_inventory.get(GameData.ItemType.CARBINE, 0)) + " avail)")
+	equip_button.get_popup().set_item_disabled(3, equipped_item.item_type == GameData.ItemType.CARBINE or profile_inventory.get(GameData.ItemType.CARBINE, 0) <= 0)
+	equip_button.get_popup().set_item_text(4, "(" + str(profile_inventory.get(GameData.ItemType.BATTLE_RIFLE, 0)) + " avail)")
+	equip_button.get_popup().set_item_disabled(4, equipped_item.item_type == GameData.ItemType.BATTLE_RIFLE or profile_inventory.get(GameData.ItemType.BATTLE_RIFLE, 0) <= 0)
+
+func _request_equip(id : int) -> void:
+	var item_type : GameData.ItemType = GameData.ItemType.NO_ITEM
+	match id:
+		0:
+			item_type = GameData.ItemType.PISTOL
+		1:
+			item_type = GameData.ItemType.SMG
+		2:
+			item_type = GameData.ItemType.SHOTGUN
+		3:
+			item_type = GameData.ItemType.CARBINE
+		4:
+			item_type = GameData.ItemType.BATTLE_RIFLE
+		_:
+			if OS.is_debug_build():
+				printerr("Invalid equip item id: ", id)
+			return
+	SignalBus.request_equip.emit(crew_data_ref, item_type)
+
+#TODO expand, populate actions or choose station(prep)
+func _on_selected(crew_id : String) -> void:
+	if crew_id != crew_data_ref.id:
+		return
+	if OS.is_debug_build():
+		print("Crew member selected: " + crew_data_ref.crew_name)

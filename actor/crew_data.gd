@@ -14,6 +14,22 @@ enum CrewState {
 	ACTING,
 	DEAD,
 }
+const CREW_STATE_TO_STRING : Dictionary[CrewState, String] = {
+	CrewState.IDLE: "Idle",
+	CrewState.RESTRAINED: "Restrained",
+	CrewState.SENSORS: "Sensors",
+	CrewState.GENERATOR: "Generator",
+	CrewState.HELM: "Helm",
+	CrewState.SHIP_WEAPONS: "Ship Weapons",
+	CrewState.REPAIRING: "Repairing",
+	CrewState.OVERWATCH: "Overwatch",
+	CrewState.HUNKERED_DOWN: "Hunkered Down",
+	CrewState.ACTING: "Acting",
+	CrewState.DEAD: "Dead",
+}
+static func _state_string(state : CrewState) -> String:
+	return CREW_STATE_TO_STRING[state]
+
 enum ActionType {
 	PASS,
 	UNSTRAP,
@@ -28,8 +44,22 @@ enum ActionType {
 	TAKE_DAMAGE,
 	DIE,
 }
-
-
+const ACTION_TYPE_TO_STRING : Dictionary[ActionType, String] = {
+	ActionType.PASS: "Pass",
+	ActionType.UNSTRAP: "Unstrap",
+	ActionType.MAN_SYSTEM: "Man System",
+	ActionType.REPAIR: "Repair",
+	ActionType.STRAP_IN: "Strap In",
+	ActionType.MOVE: "Move",
+	ActionType.HUNKER: "Hunker",
+	ActionType.SET_OVERWATCH : "Set Overwatch",
+	ActionType.SHOOT: "Shoot",
+	ActionType.RELOAD : "Reload",
+	ActionType.TAKE_DAMAGE: "Take Damage",
+	ActionType.DIE: "Die",
+}
+static func _action_string(action_type : ActionType) -> String:
+	return ACTION_TYPE_TO_STRING[action_type]
 
 const BASE_HEALTH : float = 50.0
 const BASE_SKILL_POINTS : float = 160.0
@@ -49,9 +79,22 @@ const ACTION_POINT_COST : Dictionary[ActionType, int] = {
 	ActionType.DIE: 2,
 }
 
-var current_state : CrewState =  CrewState.IDLE
-var current_action :  ActionType = ActionType.PASS
-var current_system : PhaseManager.SystemState = PhaseManager.SystemState.NONE
+
+var current_state : CrewState =  CrewState.IDLE:
+	set(value):
+		if OS.is_debug_build():
+			print(crew_name + " state from " + _state_string(current_state) + " to " + _state_string(value))
+		current_state = value
+var current_action :  ActionType = ActionType.PASS:
+	set(value):
+		if OS.is_debug_build():
+			print(crew_name + " action from " + _action_string(current_action) + " to " + _action_string(value))
+		current_action = value
+var current_system : PhaseManager.SystemState = PhaseManager.SystemState.NONE:
+	set(value):
+		if OS.is_debug_build():
+			print(crew_name + " system from " + PhaseManager._system_string(current_system) + " to " + PhaseManager._system_string(value))
+		current_system = value
 var current_action_points : int = 2
 var current_cell : CellData = null
 var line_of_sight_targets : Array[CrewData] = []

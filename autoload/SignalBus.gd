@@ -19,8 +19,9 @@ signal request_load_profile(profile_id : String)
 signal request_new_profile(ship_name : String)
 signal request_delete_profile(profile_id : String)
 signal request_overlay(overlay_type : UIManager.OverlayType, context : Dictionary)
-
 signal request_sfx(sfx_type : GameManager.SFXType)
+signal inventory_changed(current_profile : Dictionary)
+signal request_equip(crew_data : CrewData, item_type : GameData.ItemType)
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -42,3 +43,5 @@ func _init_signals() -> void:
 	request_profile_select.emit()
 	request_overlay.emit(UIManager.OverlayType.NONE, {})
 	request_sfx.emit(GameManager.SFXType.NONE)
+	inventory_changed.emit({})
+	request_equip.emit(null, GameData.ItemType.NO_ITEM)

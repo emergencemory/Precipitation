@@ -81,7 +81,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_h662m")
 
 [node name="Label2" type="Label" parent="DialogueBox/PanelContainer/VBoxContainer" unique_id=816036335]
 layout_mode = 2
-text = "Position:"
+text = "Click on the weapon under your crew member's portrait to equip a weapon from your armory."
 
 [node name="Panel" type="Panel" parent="DialogueBox/PanelContainer/VBoxContainer/Label2" unique_id=1359177973]
 show_behind_parent = true
@@ -95,7 +95,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_h662m")
 
 [node name="Label3" type="Label" parent="DialogueBox/PanelContainer/VBoxContainer" unique_id=1863976870]
 layout_mode = 2
-text = "Equipment:"
+text = "Click your crew member's portrait to assign them to a ship station.  Note that their skill level impacts your ship's performance."
 
 [node name="Panel" type="Panel" parent="DialogueBox/PanelContainer/VBoxContainer/Label3" unique_id=1319918215]
 show_behind_parent = true
