@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" uid="uid://colhmjoldl62j" path="res://vfx/outline.gdshader" id="1_38vwa"]
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_qhdi3"]
+[ext_resource type="Script" uid="uid://shkhh1asoje4" path="res://ui/prep_stash.gd" id="2_h2032"]
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_mu6il"]
 [ext_resource type="Texture2D" uid="uid://bgwa5rne34l71" path="res://ui/equipment/pistol.png" id="4_y8224"]
 [ext_resource type="Texture2D" uid="uid://d0x8grvnvjkun" path="res://ui/equipment/pistol_ammo.png" id="5_h2032"]
@@ -63,6 +64,7 @@ size_flags_vertical = 8
 theme = ExtResource("1_qhdi3")
 theme_override_constants/margin_left = 96
 theme_override_constants/margin_bottom = 128
+script = ExtResource("2_h2032")
 
 [node name="Panel" type="Panel" parent="." unique_id=1680421716]
 material = ExtResource("3_mu6il")
@@ -80,7 +82,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_qhdi3")
 
 [node name="Title" type="Label" parent="VBoxContainer/PanelContainer" unique_id=1164711892]
 layout_mode = 2
-text = "Stash"
+text = "Armory"
 horizontal_alignment = 1
 
 [node name="Inventory" type="PanelContainer" parent="VBoxContainer" unique_id=546463472]
@@ -606,6 +608,7 @@ material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("7_i4bsy")
 stretch_mode = 3
+flip_h = true
 
 [node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer13/InventoryEmpty" unique_id=1531572434]
 layout_mode = 0

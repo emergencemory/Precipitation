@@ -39,6 +39,16 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_vertical = 3
 
+[node name="ShipName" type="LineEdit" parent="PanelContainer/MenuContainer" unique_id=133215710]
+layout_mode = 2
+placeholder_text = "Enter New Ship Name"
+alignment = 1
+
+[node name="CreateButton" type="Button" parent="PanelContainer/MenuContainer" unique_id=1363849658]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "New Game"
+
 [node name="LoadButton" type="Button" parent="PanelContainer/MenuContainer" unique_id=524060678]
 visible = false
 layout_mode = 2

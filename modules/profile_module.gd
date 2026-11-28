@@ -264,9 +264,18 @@ static func _deserialize_profile(profile : Dictionary) -> Dictionary:
 	var deserialized_profile : Dictionary = profile.duplicate(true)
 	var serialized_crew : Array = profile.get("crew", [])
 	var deserialized_crew : Array[CrewData] = []
-	for serialized_crew_data : Dictionary in serialized_crew:
-		var deserialized_crew_data : CrewData = CrewData.deserialize(serialized_crew_data)
-		deserialized_crew.append(deserialized_crew_data)
+	for _serialized_crew_data : Variant in serialized_crew:
+		if _serialized_crew_data is Dictionary:
+			var serialized_crew_data : Dictionary = _serialized_crew_data
+			var deserialized_crew_data : CrewData = CrewData.deserialize(serialized_crew_data)
+			deserialized_crew.append(deserialized_crew_data)
+		elif _serialized_crew_data is CrewData:
+			var deserialized_crew_data : CrewData = _serialized_crew_data
+			deserialized_crew.append(deserialized_crew_data)
+		else:
+			if OS.is_debug_build():
+				printerr("Invalid crew member in profile, " + str(_serialized_crew_data))
+				
 	deserialized_profile["crew"] = deserialized_crew
 	var serialized_inventory : Dictionary = profile.get("inventory", {})
 

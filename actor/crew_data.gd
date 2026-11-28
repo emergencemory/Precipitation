@@ -77,10 +77,10 @@ var id : String = ""
 var portrait_index : int = 0
 var level : int = 0
 var xp : float = 0.0
-var inventory : Dictionary[GameData.ItemType, int] = {
-	GameData.ItemType.PISTOL : 1,
-	GameData.ItemType.AMMO_PISTOL : 70,
-}
+#var inventory : Dictionary[GameData.ItemType, int] = {
+#	GameData.ItemType.PISTOL : 1,
+#	GameData.ItemType.AMMO_PISTOL : 70,
+#}
 
 
 
@@ -96,7 +96,7 @@ static func generate(_level : int = 1) -> CrewData:
 	crew_member.initialize_health()
 	crew_member.equip_item()
 	crew_member.reload_current_item()
-	crew_member.calc_encumberance()
+	#crew_member.calc_encumberance()
 	return crew_member
 
 static func generate_stats(stat_dict : Dictionary[GameData.StatType, float], _level : int = 1) -> Dictionary[GameData.StatType, float]:
@@ -148,20 +148,20 @@ static func deserialize(data : Dictionary) -> CrewData:
 			printerr("Stat parse failed for " + crew_member.id)
 		crew_member.stats = generate_stats(crew_member.stats, crew_member.level)
 	crew_member.initialize_health()
-	var serialized_inventory : Dictionary  = data.get("inventory", {})
-	var deserialized_inventory : Dictionary[GameData.ItemType, int]
-	var weapon : GameData.ItemType = GameData.ItemType.PISTOL
-	for _item : int in serialized_inventory.keys():
-		if GameData.is_valid_enum(GameData.EnumType.ItemType, _item):
-			var item_type : GameData.ItemType = _item as GameData.ItemType
-			deserialized_inventory[item_type] = GameData.ITEM_DATA[item_type][GameData.ItemAttribute.MAX_STACK] # refill ammo
-			if GameData.ITEM_DATA[item_type][GameData.ItemAttribute.AMMO_TYPE] != GameData.ItemType.NO_ITEM:
-				weapon = item_type
+	#var serialized_inventory : Dictionary  = data.get("inventory", {})
+	#var deserialized_inventory : Dictionary[GameData.ItemType, int]
+	var weapon : GameData.ItemType = data.get("current_item", GameData.ItemType.PISTOL)
+	#for _item : int in serialized_inventory.keys():
+	#	if GameData.is_valid_enum(GameData.EnumType.ItemType, _item):
+	#		var item_type : GameData.ItemType = _item as GameData.ItemType
+	#		deserialized_inventory[item_type] = GameData.ITEM_DATA[item_type][GameData.ItemAttribute.MAX_STACK] # refill ammo
+	#		if GameData.ITEM_DATA[item_type][GameData.ItemAttribute.AMMO_TYPE] != GameData.ItemType.NO_ITEM:
+	#			weapon = item_type
 				
-	crew_member.inventory = deserialized_inventory
+	#crew_member.inventory = deserialized_inventory
 	crew_member.equip_item(weapon)
 	crew_member.reload_current_item()
-	crew_member.calc_encumberance()
+	#crew_member.calc_encumberance()
 	return crew_member
 
 func serialize() -> Dictionary:
@@ -170,7 +170,8 @@ func serialize() -> Dictionary:
 	crew_dict["level"] = level
 	crew_dict["xp"] = xp
 	crew_dict["stats"] = stats
-	crew_dict["inventory"] = inventory
+	crew_dict["current_item"] = current_item
+	#crew_dict["inventory"] = inventory
 	return crew_dict
 
 
@@ -232,18 +233,18 @@ func resolve_action(action_type : ActionType, target_cell : CellData, context : 
 	else:
 		if OS.is_debug_build():
 			printerr("Unexpected action type: " + str(action_type) + " to resolve for crew member: " + id + " current state: " + str(current_state))
-	calc_encumberance()
+	#calc_encumberance()
 
-func calc_encumberance() -> void:
-	var current_encumberance_cap : float = GameData.BASE_ENCUMBERANCE_CAP
-	current_encumberance_cap *= stats[GameData.StatType.AGILITY] / 30.0
-	current_encumberance_cap *= current_health / max_health
-
-	var current_bulk : float = 0.0
-	for item : GameData.ItemType in inventory:
-		current_bulk += GameData.ITEM_DATA[item][GameData.ItemAttribute.BULK] * inventory[item] # count
-	
-	current_encumberance = (current_bulk / current_encumberance_cap) * 100.0
+#func calc_encumberance() -> void:
+#	var current_encumberance_cap : float = GameData.BASE_ENCUMBERANCE_CAP
+#	current_encumberance_cap *= stats[GameData.StatType.AGILITY] / 30.0
+#	current_encumberance_cap *= current_health / max_health
+#
+#	var current_bulk : float = 0.0
+#	for item : GameData.ItemType in inventory:
+#		current_bulk += GameData.ITEM_DATA[item][GameData.ItemAttribute.BULK] * inventory[item] # count
+#	
+#	current_encumberance = (current_bulk / current_encumberance_cap) * 100.0
 	# Agility neg < 50 pos > 50
 	# Health neg #/max
 
@@ -261,33 +262,37 @@ func equip_item(item_type : GameData.ItemType = GameData.ItemType.PISTOL) -> voi
 	current_item = item_type
 
 func reload_current_item() -> void:
-	var ammo_type : GameData.ItemType = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_TYPE]
+	#var ammo_type : GameData.ItemType = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_TYPE]
 	var ammo_capacity : int = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_CAPACITY]
-	var to_load : int = ammo_capacity - current_ammo
-	for item : GameData.ItemType in inventory:
-		if item == ammo_type:
-			var total_ammo : int = inventory[item]
-			var ammo_to_load : int = min(total_ammo, to_load)
-			inventory[item] -= ammo_to_load
-			current_ammo += ammo_to_load
-			if inventory[item] <= 0:
-				var success : bool = inventory.erase(item)
-				if OS.is_debug_build() and not success:
-					printerr("Failed to remove item from inventory: " + GameData.convert_enum_to_string(GameData.EnumType.ItemType, item))
-			break
+	current_ammo = ammo_capacity
+	#var to_load : int = ammo_capacity - current_ammo
+	#for item : GameData.ItemType in inventory:
+	#	if item == ammo_type:
+	#		var total_ammo : int = inventory[item]
+	#		var ammo_to_load : int = min(total_ammo, to_load)
+	#		inventory[item] -= ammo_to_load
+	#		current_ammo += ammo_to_load
+	#		if inventory[item] <= 0:
+	#			var success : bool = inventory.erase(item)
+	#			if OS.is_debug_build() and not success:
+	#				printerr("Failed to remove item from inventory: " + GameData.convert_enum_to_string(GameData.EnumType.ItemType, item))
+	#		break
 
 func can_reload_current_item() -> bool:
-	var ammo_type : GameData.ItemType = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_TYPE]
-	if ammo_type == GameData.ItemType.NO_ITEM:
-		return false
-	for item : GameData.ItemType in inventory:
-		if item == ammo_type:
-			if inventory[item] <= 0:
-				var success : bool = inventory.erase(item)
-				if OS.is_debug_build() and not success:
-					printerr("Failed to remove item from inventory: " + GameData.convert_enum_to_string(GameData.EnumType.ItemType, item))
-				return false
-			return true
+	#var ammo_type : GameData.ItemType = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_TYPE]
+	#if ammo_type == GameData.ItemType.NO_ITEM:
+	#	return false
+	#for item : GameData.ItemType in inventory:
+	#	if item == ammo_type:
+	#		if inventory[item] <= 0:
+	#			var success : bool = inventory.erase(item)
+	#			if OS.is_debug_build() and not success:
+	#				printerr("Failed to remove item from inventory: " + GameData.convert_enum_to_string(GameData.EnumType.ItemType, item))
+	#			return false
+	#		return true
+	var ammo_capacity : int = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_CAPACITY]
+	if current_ammo < ammo_capacity:
+		return true
 	return false
 
 func initialize_health() -> void:

@@ -6,6 +6,7 @@ const CREW_CARD_SCENE : PackedScene = preload("res://ui/crew_card.tscn")
 @onready var card_row: HBoxContainer = $CardRow
 
 func initialize(current_profile : Dictionary) -> void:
+	#var current_profile : Dictionary = context.get("profile_data", {})
 	var crew : Array = current_profile.get("crew", [])
 	if not crew and OS.is_debug_build():
 		printerr("Crew container initialized without a crew")

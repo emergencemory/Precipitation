@@ -10,6 +10,7 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 @onready var stat_card: PanelContainer = $HBoxContainer/StatCard
 @onready var level_up: PanelContainer = $HBoxContainer/LevelUp
 @onready var ap_container: HBoxContainer = $HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/HBoxContainer
+@onready var equip_button: MenuButton = $HBoxContainer/OverviewContainer/VBoxContainer/InventoryContainer/EquipButton
 
 # Persistent
 @onready var name_label: Label = $HBoxContainer/OverviewContainer/VBoxContainer/PanelContainer/NameLabel
@@ -28,10 +29,10 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 @onready var ship_weapons: Label = $HBoxContainer/StatCard/VBoxContainer/ShipWeapons/Value
 
 # Inventory
-@onready var inventory_item_1: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer1/InventoryIcon
-@onready var inventory_item_2: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer2/InventoryIcon
-@onready var inventory_item_3: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer3/InventoryIcon
-@onready var inventory_item_4: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer4/InventoryIcon
+#@onready var inventory_item_1: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer1/InventoryIcon
+#@onready var inventory_item_2: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer2/InventoryIcon
+#@onready var inventory_item_3: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer3/InventoryIcon
+#@onready var inventory_item_4: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer4/InventoryIcon
 
 # Game State
 @onready var init_label: Label = $HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/InitLabel
@@ -64,23 +65,25 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
 	if OS.is_debug_build():
 		print("Loading crew member: " + crew_data.crew_name)
-	_clear_inventory()
-	for item_type : GameData.ItemType in crew_data.inventory:
-		if item_type == crew_data.current_item:
-			equipped_item.set_item(item_type, crew_data.current_ammo)
-		else:
-			if inventory_item_1.item_type == GameData.ItemType.NO_ITEM:
-				inventory_item_1.set_item(item_type, crew_data.inventory[item_type])
-			elif inventory_item_2.item_type == GameData.ItemType.NO_ITEM:
-				inventory_item_2.set_item(item_type, crew_data.inventory[item_type])
-			elif inventory_item_3.item_type == GameData.ItemType.NO_ITEM:
-				inventory_item_3.set_item(item_type, crew_data.inventory[item_type])
-			elif inventory_item_4.item_type == GameData.ItemType.NO_ITEM:
-				inventory_item_4.set_item(item_type, crew_data.inventory[item_type])
-			else:
-				if OS.is_debug_build():
-					printerr("Too many items in inventory")
-				break
+	#_clear_inventory()
+	#for item_type : GameData.ItemType in crew_data.inventory:
+	#	if item_type == crew_data.current_item:
+	equipped_item.set_item(crew_data.current_item)
+	equipped_item.set_ammo(crew_data.current_ammo)
+	#	else:
+	#		if inventory_item_1.item_type == GameData.ItemType.NO_ITEM:
+	#			inventory_item_1.set_item(item_type, crew_data.inventory[item_type])
+	#		elif inventory_item_2.item_type == GameData.ItemType.NO_ITEM:
+	#			inventory_item_2.set_item(item_type, crew_data.inventory[item_type])
+	#		elif inventory_item_3.item_type == GameData.ItemType.NO_ITEM:
+	#			inventory_item_3.set_item(item_type, crew_data.inventory[item_type])
+	#		elif inventory_item_4.item_type == GameData.ItemType.NO_ITEM:
+	#			inventory_item_4.set_item(item_type, crew_data.inventory[item_type])
+	#		else:
+	#			if OS.is_debug_build():
+	#				printerr("Too many items in inventory")
+	#			break
+	equip_button.visible = false
 	match match_state:
 		MatchManager.MatchState.NONE, MatchManager.MatchState.PREP, MatchManager.MatchState.SUMMARY: 
 			ap_container.visible = false
@@ -90,6 +93,8 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 				level_up.visible = true
 			else:
 				level_up.visible = false
+			if match_state == MatchManager.MatchState.PREP:
+				equip_button.visible = true
 		MatchManager.MatchState.SYSTEM_PHASE, MatchManager.MatchState.BOARDING_PHASE: 
 			ap_container.visible = true
 			init_label.visible = true
@@ -127,10 +132,10 @@ func expand() -> void:
 
 func _clear_inventory() -> void:
 	equipped_item.set_item()
-	inventory_item_1.set_item()
-	inventory_item_2.set_item()
-	inventory_item_3.set_item()
-	inventory_item_4.set_item()
+	#inventory_item_1.set_item()
+	#inventory_item_2.set_item()
+	#inventory_item_3.set_item()
+	#inventory_item_4.set_item()
 
 func update_ap(ap_remaining : int = 2) -> void:
 	if ap_remaining <= 0:

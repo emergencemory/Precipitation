@@ -109,7 +109,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_on_request_resume()
 
 func _on_request_resume() -> void:
-	_on_request_ui_state(fallback_ui_state)
+	_on_request_ui_state(fallback_ui_state, {})
 
 func _free_visible_overlays() -> bool:
 	var found : bool = false
@@ -175,7 +175,7 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 		overlays.append(overlay_instance)
 
 
-func _on_request_ui_state(state: UIState = UIState.MENU) -> void:
+func _on_request_ui_state(state: UIState = UIState.MENU, context : Dictionary = {}) -> void:
 	if state == current_ui_state:
 		if OS.is_debug_build():
 			printerr("UI state is already set to " + str(state))
@@ -183,15 +183,17 @@ func _on_request_ui_state(state: UIState = UIState.MENU) -> void:
 	main_menu_instance.visible = false
 	system_hud_instance.visible = false
 	boarding_hud_instance.visible = false
+	var current_ui_instance : Control = null
 	match state:
 		UIState.MENU:
-			main_menu_instance.visible = true
+			current_ui_instance = main_menu_instance
 		UIState.SYSTEM_PHASE_HUD:
-			system_hud_instance.visible = true
-
+			current_ui_instance = system_hud_instance
 		UIState.BOARDING_PHASE_HUD:
-			boarding_hud_instance.visible = true
-
+			current_ui_instance = boarding_hud_instance
+	current_ui_instance.visible = true
+	if current_ui_instance.has_method("initialize"):
+		current_ui_instance.initialize(context)
 	fallback_ui_state = current_ui_state
 	current_ui_state = state
 
@@ -202,19 +204,19 @@ func game_state_changed(game_state : GameManager.GameState, _context : Dictionar
 		#TODO init prep or summary
 
 	#TODO pass match state
-func match_state_changed(match_state : MatchManager.MatchState, context : Dictionary = {}) -> void:
-	if is_instance_valid(system_hud_instance) and is_instance_valid(boarding_hud_instance):
-		if context.get("profile_data", null) is Dictionary:
-			var current_profile : Dictionary = context["profile_data"]
-			match match_state:
-				MatchManager.MatchState.PREP:
-					pass
-				MatchManager.MatchState.SYSTEM_PHASE:
-					system_hud_instance.initialize(current_profile)
-				MatchManager.MatchState.BOARDING_PHASE:
-					boarding_hud_instance.initialize(current_profile)
-				MatchManager.MatchState.SUMMARY:
-					pass
+#func match_state_changed(match_state : MatchManager.MatchState, context : Dictionary = {}) -> void:
+#	if is_instance_valid(system_hud_instance) and is_instance_valid(boarding_hud_instance):
+#		if context.get("profile_data", null) is Dictionary:
+#			var current_profile : Dictionary = context["profile_data"]
+#			match match_state:
+#				MatchManager.MatchState.PREP:
+#					pass
+#				MatchManager.MatchState.SYSTEM_PHASE:
+#					system_hud_instance.initialize(current_profile)
+#				MatchManager.MatchState.BOARDING_PHASE:
+#					boarding_hud_instance.initialize(current_profile)
+#				MatchManager.MatchState.SUMMARY:
+#					pass
 				
 
 

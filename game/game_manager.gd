@@ -68,6 +68,12 @@ func _ready() -> void:
 	err = SignalBus.request_load_profile.connect(_on_request_load_profile) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("GameManager failed to connect request profile select from signal bus.")
+	err = SignalBus.request_new_profile.connect(_on_request_new_profile) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request new profile from signal bus.")
+	err = SignalBus.request_delete_profile.connect(_on_request_delete_profile) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request delete profile from signal bus.")
 	err = SignalBus.request_accept_prep.connect(_on_request_accept_prep) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("GameManager failed to connect request accept prep from signal bus.")
@@ -112,22 +118,23 @@ func _on_request_game_state(state: GameState) -> void:
 		return
 	if OS.is_debug_build():
 		print("Game state changed from " + _state_string(current_game_state) + " to " + _state_string(state) + ".")
+	var context : Dictionary = {"profile_data" : current_profile}
 	match state:
 		GameState.READY:
 			reset_game_state()
-			ui_manager._on_request_ui_state(UIManager.UIState.MENU)
-			ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {})
+			ui_manager._on_request_ui_state(UIManager.UIState.MENU, context)
+			ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
 			ProfileModule.save_profile(current_profile)
-			match_manager._on_request_match_state(MatchManager.MatchState.NONE, {})
+			match_manager._on_request_match_state(MatchManager.MatchState.NONE, context)
 		GameState.IN_GAME:
 			if not is_instance_valid(ui_manager) or not is_instance_valid(match_manager):
 				reset_game_state()
-			ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD)
-			ui_manager._on_request_overlay(UIManager.OverlayType.PREP, {"profile_data" : current_profile})
-			match_manager._on_request_match_state(MatchManager.MatchState.PREP, {"profile_data" : current_profile})
+			ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
+			ui_manager._on_request_overlay(UIManager.OverlayType.PREP, context)
+			match_manager._on_request_match_state(MatchManager.MatchState.PREP, context)
 			
 	current_game_state = state
-	ui_manager.game_state_changed(state, {"profile_data" : current_profile})
+	ui_manager.game_state_changed(state, context)
 	
 func _on_request_sfx(sfx_type: SFXType = SFXType.NONE) -> void:
 	if sfx_type == SFXType.NONE:
@@ -143,24 +150,37 @@ func _on_request_load_profile(profile_id : String) -> void:
 	current_profile = ProfileModule.load_profile(profile_id)
 	if not current_profile and OS.is_debug_build():
 		printerr("Failed to load profile: ", profile_id)
-	reset_game_state()
-	_on_request_game_state(GameState.IN_GAME)
+	#reset_game_state()
+	#_on_request_game_state(GameState.IN_GAME)
+
+func _on_request_new_profile(ship_name : String = "") -> void:
+	current_profile = ProfileModule.generate_new_profile(ship_name)
+	if not current_profile and OS.is_debug_build():
+		printerr("Failed to create profile: ", ship_name)
+
+func _on_request_delete_profile(profile_id : String) -> void:
+	ProfileModule.delete_profile(profile_id)
+
 
 func _on_request_accept_prep() -> void:
-	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {"profile_data" : current_profile})
+	var context : Dictionary = {"profile_data" : current_profile}
+	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
 	await get_tree().create_timer(0.1).timeout
-	match_manager._on_request_match_state(MatchManager.MatchState.SYSTEM_PHASE, {"profile_data" : current_profile})
+	match_manager._on_request_match_state(MatchManager.MatchState.SYSTEM_PHASE, context)
+	ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
 	
 
 func _on_ship_disabled() -> void:
-	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {"profile_data" : current_profile})
+	var context : Dictionary = {"profile_data" : current_profile}
+	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
 	await get_tree().create_timer(0.1).timeout
-	match_manager._on_request_match_state(MatchManager.MatchState.BOARDING_PHASE, {"profile_data" : current_profile})
-	ui_manager._on_request_ui_state(UIManager.UIState.BOARDING_PHASE_HUD)
+	match_manager._on_request_match_state(MatchManager.MatchState.BOARDING_PHASE, context)
+	ui_manager._on_request_ui_state(UIManager.UIState.BOARDING_PHASE_HUD, context)
 
 
 func _on_match_over() -> void:
-	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, {"profile_data" : current_profile})
+	var context : Dictionary = {"profile_data" : current_profile}
+	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
 	await get_tree().create_timer(0.1).timeout
-	match_manager._on_request_match_state(MatchManager.MatchState.SUMMARY, {"profile_data" : current_profile})
-	ui_manager._on_request_overlay(UIManager.OverlayType.SUMMARY, {"profile_data" : current_profile})
+	match_manager._on_request_match_state(MatchManager.MatchState.SUMMARY, context)
+	ui_manager._on_request_overlay(UIManager.OverlayType.SUMMARY, context)

@@ -16,6 +16,8 @@ signal ship_disabled
 signal match_over
 signal request_profile_select
 signal request_load_profile(profile_id : String)
+signal request_new_profile(ship_name : String)
+signal request_delete_profile(profile_id : String)
 signal request_overlay(overlay_type : UIManager.OverlayType, context : Dictionary)
 
 signal request_sfx(sfx_type : GameManager.SFXType)
@@ -35,6 +37,8 @@ func _init_signals() -> void:
 	ship_disabled.emit()
 	match_over.emit()
 	request_load_profile.emit("")
+	request_new_profile.emit("")
+	request_delete_profile.emit("")
 	request_profile_select.emit()
 	request_overlay.emit(UIManager.OverlayType.NONE, {})
 	request_sfx.emit(GameManager.SFXType.NONE)
