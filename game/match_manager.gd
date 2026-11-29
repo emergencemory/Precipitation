@@ -24,8 +24,8 @@ var turn_manager : TurnManager = null
 
 var own_crew : Array[CrewData] = []
 var other_crew : Array[CrewData] = []
-var own_ship : Ship = null
-var other_ship : Ship = null
+var own_ship : ShipData = null
+var other_ship : ShipData = null
 
 var current_match_state : MatchState = MatchState.NONE
 
@@ -44,11 +44,11 @@ func reset_match_state() -> void:
 		print("Resetting match state.")
 	own_crew.clear()
 	other_crew.clear()
-	if is_instance_valid(own_ship):
-		own_ship.queue_free()
+	#if is_instance_valid(own_ship): #refcounted
+	#	own_ship.queue_free()
 	own_ship = null
-	if is_instance_valid(other_ship):
-		other_ship.queue_free()
+	#if is_instance_valid(other_ship):
+	#	other_ship.queue_free()
 	other_ship = null
 	if is_instance_valid(phase_manager):
 		phase_manager.queue_free()
@@ -75,6 +75,7 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 		MatchState.NONE:
 			reset_match_state()
 		MatchState.PREP:
+			own_crew.clear()
 			if context.get("profile_data", null) is Dictionary:
 				var profile_data : Dictionary = context["profile_data"]
 				var _own_crew : Array = profile_data.get("crew", [])
@@ -82,6 +83,10 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 					if _crew is CrewData:
 						var crew : CrewData = _crew
 						own_crew.append(crew)
+			own_ship = ShipData.from_blueprint(GameData.BLUE_SHIP_STRUCTURE, GameData.BLUE_SHIP_CELLS)
+			other_crew.clear()
+			other_crew = ProfileModule.fill_missing_crew(other_crew)
+			other_ship = ShipData.from_blueprint(GameData.GREEN_SHIP_STRUCTURE, GameData.GREEN_SHIP_CELLS)
 
 		MatchState.SYSTEM_PHASE:
 			phase_manager._on_request_system_state(PhaseManager.SystemState.GENERATOR) # start phase / turn manager / generate opponent crew / ship

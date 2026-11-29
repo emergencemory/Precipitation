@@ -279,7 +279,7 @@ texture = ExtResource("4_vth10")
 expand_mode = 3
 
 [node name="Overlay" type="TextureRect" parent="HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait" unique_id=149756334]
-modulate = Color(1, 1, 1, 0.5058824)
+modulate = Color(1, 1, 1, 0.23921569)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -296,6 +296,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_cspq1")
+toggle_mode = true
 
 [node name="PanelContainer" type="PanelContainer" parent="HBoxContainer/OverviewContainer/VBoxContainer" unique_id=153272567]
 layout_mode = 2

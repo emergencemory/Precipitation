@@ -445,6 +445,62 @@ static func get_portrait_texture(index : int) -> Texture2D:
 			printerr("Invalid portrait texture for index: " + str(index))
 	return null
 
+# _ = Empty, W = Wall, F = Floor, L = Low Cover, H = High Cover
+const BLUE_SHIP_STRUCTURE : Array[String] = [
+	"_WWWWWWW__WWWW_________", # 0..22
+	"WWFFFFFWWWWFFW_________", # 23..45
+	"WFFFFFFFFFWFFWWWWWWWW__", # 46..68
+	"WFFFFFFFFFWFFFWFFFFFWWW", # 69..91
+	"WFFHHFFFFFFFFFFFFFFFFFW", # 92..114
+	"WFFHHFFFFFFFFFFFLLLFFFW", # 115..137
+	"WFFFFFFFFFWFFFWFFFFFWWW", # 138..160
+	"WFFFFFFFFFWFFWWWWWWWW__", # 161..183
+	"WWFFFFFWWWWFFW_________", # 184..206
+	"_WWWWWWW__WWWW_________", # 207..229
+]
+
+# _ = None, G = Generator, W = Weapons, S = Sensors, H = Helm, A = Aux Seat, O = Objective, D = Door
+const BLUE_SHIP_CELLS : Array[String] = [
+	"___________DD__________", # 0..22   (11:D, 12:D)
+	"__A_O_A________________", # 23..45  (25:A, 27:O, 29:A)
+	"_A______AA_____________", # 46..68  (47:A, 54:A, 55:A)
+	"_________A_A_A___W_____", # 69..91  (78:A, 80:A, 82:A, 86:W)
+	"_____________________H_", # 92..114 (113:H)
+	"_______________________", # 115..137
+	"_____G_____A_A_A_A_A___", # 138..160 (143:G, 149:A, 151:A, 153:A, 155:A, 157:A)
+	"_A______S______________", # 161..183 (162:A, 169:S)
+	"__A___A________________", # 184..206 (186:A, 190:A)
+	"___________DD__________", # 207..229 (218:D, 219:D)
+]
+
+# _ = Empty, W = Wall, F = Floor, L = Low Cover, H = High Cover
+const GREEN_SHIP_STRUCTURE : Array[String] = [
+	"_____WWWWW____WWWW_____", # 0..22
+	"WWWWWWFFFW___WWFFWWW___", # 23..45
+	"WFFFFFFFFW__WWFFFFFWW__", # 46..68
+	"WFFFFFFFFWWWWFFFFFFFWWW", # 69..91
+	"WFFHHFFFFFFFFFFLLLFFFFW", # 92..114  (95-96:H, 107-109:L)
+	"WFFHHFFFFFFFFFFFFFFFFFW", # 115..137 (118-119:H)
+	"WFFFFFFFFWWWWFFFFFFFWWW", # 138..160
+	"WFFFFFFFFW__WWFFFFFWW__", # 161..183
+	"WWWWWWFFFW___WWFFWWW___", # 184..206
+	"_____WWWWW____WWWW_____", # 207..229
+]
+
+# _ = None, G = Generator, W = Weapons, S = Sensors, H = Helm, A = Aux Seat, O = objective, D = door
+const GREEN_SHIP_CELLS : Array[String] = [
+	"_______________DD______", # 0..22   (15-16:D)
+	"_______W_______________", # 23..45  (30:W)
+	"_A_A_A________A__A_____", # 46..68  (47:A, 49:A, 51:A, 60:A, 63:A)
+	"________A____A_____A___", # 69..91  (77:A, 82:A, 88:A)
+	"_____________________H_", # 92..114 (113:H)
+	"_______________________", # 115..137
+	"_____G__A____A_____A___", # 138..160 (143:G, 146:A, 151:A, 157:A)
+	"_A_AO___________A_S____", # 161..183 (162:A, 164:A, 165:O, 177:A, 179:S)
+	"______A_A______________", # 184..206 (190:A, 192:A)
+	"_______________DD______", # 207..229 (222-223:D)
+]
+
 
 
 static func generate_ship_name() -> String:

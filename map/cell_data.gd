@@ -1,30 +1,55 @@
 extends RefCounted
 class_name CellData
 
-enum CellType {
+enum StructureType {
 	EMPTY,
 	FLOOR,
 	WALL,
+	LOW_COVER,
+	HIGH_COVER,
+}
+
+enum CellType {
+	NONE,
 	AUX_SEAT,
 	GENERATOR_STATION,
 	SENSORS_STATION,
 	HELM_STATION,
 	WEAPONS_STATION,
+	OBJECTIVE,
+	DOOR,
 }
 
-enum CoverType {
-	NONE,
-	LOW,
-	HIGH,
-}
 
 var coords : Vector2i = WorldModule.INVALID_POS
-var adjacent_system : CellType = CellType.EMPTY
-var cell_type : CellType = CellType.EMPTY
-var cover : CoverType = CoverType.NONE
+var adjacent_system : CellType = CellType.NONE
+var cell_type : CellType = CellType.NONE
+var structure_type : StructureType = StructureType.EMPTY
 var crew_member : CrewData = null
 
 func has_restraint() -> bool:
-	if cell_type in [CellType.AUX_SEAT, CellType.GENERATOR_STATION, CellType.SENSORS_STATION, CellType.HELM_STATION, CellType.WEAPONS_STATION]:
-		return true
-	return false
+	return cell_type in [
+		CellType.AUX_SEAT, 
+		CellType.GENERATOR_STATION, 
+		CellType.SENSORS_STATION, 
+		CellType.HELM_STATION, 
+		CellType.WEAPONS_STATION
+	]
+
+
+
+func _is_walkable() -> bool:
+	return structure_type == StructureType.FLOOR
+
+func blocks_los() -> bool:
+	return structure_type in [
+		StructureType.WALL, 
+		StructureType.HIGH_COVER
+	]
+
+func provides_cover() -> bool:
+	return structure_type in [
+		StructureType.LOW_COVER,
+		StructureType.HIGH_COVER, 
+		StructureType.WALL
+	]

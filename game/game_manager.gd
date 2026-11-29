@@ -6,6 +6,15 @@ enum GameState {
 	READY,
 	IN_GAME,
 }
+
+const GAME_STATE_TO_STRING_DICT : Dictionary = {
+	GameState.READY : "Ready",
+	GameState.IN_GAME: "In Game",
+}
+static func _state_string(state : GameState) -> String:
+	return GAME_STATE_TO_STRING_DICT[state]
+
+
 enum SFXType {
 	NONE,
 	WURBLE,
@@ -15,17 +24,14 @@ enum SFXType {
 	CLICK_TAP_2,
 	CLICK_TAP_3,
 	HUM,
-	INVALID
-}
+	INVALID,
+	EXPLOSION,
+	MISSILE,
+	PDC_SHORT,
+	PDC_LONG,
 
-const GAME_STATE_TO_STRING_DICT : Dictionary = {
-	GameState.READY : "Ready",
-	GameState.IN_GAME: "In Game",
 }
-static func _state_string(state : GameState) -> String:
-	return GAME_STATE_TO_STRING_DICT[state]
-
-const SFX_STREAM_NAMES : Dictionary[SFXType, AudioStream] = {
+const SFX_STREAMS : Dictionary[SFXType, AudioStream] = {
 	SFXType.NONE : null,
 	SFXType.WURBLE : preload("res://audio/sfx/Sci-Fi Digi Wurb.wav"),
 	SFXType.SYMBOL_CRASH_1 : preload("res://audio/sfx/Sci-Fi Down Click 1.wav"),
@@ -35,9 +41,25 @@ const SFX_STREAM_NAMES : Dictionary[SFXType, AudioStream] = {
 	SFXType.CLICK_TAP_3 : preload("res://audio/sfx/Sci-Fi Up Click 3.wav"),
 	SFXType.HUM : preload("res://audio/sfx/short bass riser.wav"),
 	SFXType.INVALID: preload("res://audio/sfx/UI_Negative.wav"),
+	SFXType.EXPLOSION : preload("res://audio/sfx/explosion_muffled.wav"),
+	SFXType.MISSILE : preload("res://audio/sfx/missile_fire.wav"),
+	SFXType.PDC_SHORT : preload("res://audio/sfx/pdc_short_burst.wav"),
+	SFXType.PDC_LONG : preload("res://audio/sfx/pdc_long_burst.wav"),
+}
+enum MusicTrack {
+	NONE,
+	SHIPYARD,
+	PRECIPICE,
+}
+const MUSIC_STREAMS : Dictionary[MusicTrack, AudioStream] = {
+	MusicTrack.NONE : null,
+	MusicTrack.SHIPYARD : preload("res://audio/music/Ship Yard.mp3"),
+	MusicTrack.PRECIPICE : preload("res://audio/music/Precipice.mp3"),
 }
 
 @onready var sfx_audio_stream_player : AudioStreamPlayer = $SFXAudioStreamPlayer
+@onready var music_audio_stream_player : AudioStreamPlayer = $MusicAudioStreamPlayer
+
 
 var current_game_state : GameState = GameState.READY
 var match_manager : MatchManager = null
@@ -113,6 +135,7 @@ func reset_game_state() -> void:
 	match_manager.name = "MatchManager"
 	_init_crew_positions()
 	#ui_manager.initialize(input_manager)
+	_on_request_music_track(MusicTrack.SHIPYARD)
 
 func _on_request_game_state(state: GameState) -> void:
 	if current_game_state == state:
@@ -143,8 +166,17 @@ func _on_request_sfx(sfx_type: SFXType = SFXType.NONE) -> void:
 	if sfx_type == SFXType.NONE:
 		sfx_audio_stream_player.stop()
 	else:
-		sfx_audio_stream_player.stream = SFX_STREAM_NAMES[sfx_type]
+		sfx_audio_stream_player.stream = SFX_STREAMS[sfx_type]
 		sfx_audio_stream_player.play()
+
+func _on_request_music_track(music_track : MusicTrack = MusicTrack.NONE) -> void:
+	if music_track == MusicTrack.NONE:
+		music_audio_stream_player.stop()
+	elif MUSIC_STREAMS[music_track] == music_audio_stream_player.stream:
+		return
+	else:
+		music_audio_stream_player.stream = MUSIC_STREAMS[music_track]
+		music_audio_stream_player.play()
 
 func _on_request_profile_select() -> void:
 	ui_manager._on_request_overlay(UIManager.OverlayType.PROFILE_SELECT, {"current_profile" : current_profile.get("profile_id", "None")})
@@ -171,6 +203,7 @@ func _on_request_accept_prep() -> void:
 	await get_tree().create_timer(0.1).timeout
 	match_manager._on_request_match_state(MatchManager.MatchState.SYSTEM_PHASE, context)
 	ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
+	_on_request_music_track(MusicTrack.PRECIPICE)
 	
 
 func _on_ship_disabled() -> void:

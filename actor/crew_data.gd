@@ -233,7 +233,7 @@ func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
 	if action_type == ActionType.RELOAD and not can_reload_current_item():
 		return false
 	#TODO check valid path
-	if action_type == ActionType.MOVE and (target_cell == current_cell or is_instance_valid(target_cell.crew_member) or target_cell.cell_type in [CellData.CellType.WALL, CellData.CellType.EMPTY] or target_cell.cover_type == CellData.CoverType.HIGH):
+	if action_type == ActionType.MOVE and (target_cell == current_cell or is_instance_valid(target_cell.crew_member) or target_cell.structure_type != CellData.StructureType.FLOOR):
 		return false
 	
 	if action_type == ActionType.SHOOT and (line_of_sight_targets.is_empty() or not is_instance_valid(target_cell.crew_member) or not line_of_sight_targets.has(target_cell.crew_member) or target_cell.crew_member == self):

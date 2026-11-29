@@ -23,6 +23,8 @@ signal request_sfx(sfx_type : GameManager.SFXType)
 signal inventory_changed(current_profile : Dictionary)
 signal request_equip(crew_data : CrewData, item_type : GameData.ItemType)
 signal select_crew(crew_data : CrewData)
+signal prep_crew_reposition(crew_data : CrewData, target_coords : Vector2i)
+signal crew_position_changed
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -47,3 +49,5 @@ func _init_signals() -> void:
 	inventory_changed.emit({})
 	request_equip.emit(null, GameData.ItemType.NO_ITEM)
 	select_crew.emit(null)
+	prep_crew_reposition.emit(null, Vector2i.ZERO)
+	crew_position_changed.emit()

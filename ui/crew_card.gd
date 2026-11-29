@@ -320,6 +320,7 @@ func _on_selected() -> void:
 	if not is_instance_valid(crew_data_ref):
 		if OS.is_debug_build():
 			printerr("Crewcard on selected: Referenced CrewData is invalid")
+		select_button.set_pressed_no_signal(false)
 		return
 	SignalBus.select_crew.emit(crew_data_ref)
 	if OS.is_debug_build():
@@ -327,14 +328,18 @@ func _on_selected() -> void:
 
 func _on_select_crew(crew_data : CrewData) -> void:
 	if not is_instance_valid(crew_data):
+		select_button.set_pressed_no_signal(false)
 		#if OS.is_debug_build():
 		#	printerr("Crewcard on select crew: Selected CrewData is invalid")
 		return
 	if not is_instance_valid(crew_data_ref):
+		select_button.set_pressed_no_signal(false)
 		#if OS.is_debug_build():
 		#	printerr("Crewcard on select crew: Referenced CrewData is invalid: ", self.get_parent().get_parent().get_parent().name)
 		return
 	if crew_data.id != crew_data_ref.id:
+		select_button.set_pressed_no_signal(false)
 		return
+	#select_button.set_pressed_no_signal(true)
 	if OS.is_debug_build():
 		print("Crewcard on select crew: Crew member selected: " + crew_data_ref.crew_name)

@@ -1,28 +1,29 @@
-[gd_scene format=4 uid="uid://dd77q86r2y44"]
+[gd_scene format=4 uid="uid://cyton6mp3t3cs"]
 
-[ext_resource type="Texture2D" uid="uid://b3qrlg8t4humb" path="res://map/Walls/lined_wall_atlas.png" id="1_sjjp3"]
-[ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="2_112ik"]
-[ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="3_sjjp3"]
-[ext_resource type="Texture2D" uid="uid://7kwe0lth67k8" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A1.png" id="4_g0u07"]
-[ext_resource type="Texture2D" uid="uid://bo28o2e36hlf2" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A2.png" id="5_8lto5"]
-[ext_resource type="Texture2D" uid="uid://d0olsw0lapanb" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_walls.png" id="6_21p51"]
-[ext_resource type="Texture2D" uid="uid://ubmj1gttto2x" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_BorderA4.png" id="7_xar17"]
-[ext_resource type="Texture2D" uid="uid://vfx8loo4kxu0" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Light_Sidewall.png" id="8_8lto5"]
-[ext_resource type="Texture2D" uid="uid://blunr3u22fn1w" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/tilesets/Spacestation_Inside_C.png" id="8_iqbtl"]
-[ext_resource type="Texture2D" uid="uid://dc77boe3wx5vt" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Light_1.png" id="9_21p51"]
-[ext_resource type="Texture2D" uid="uid://dpmr5yagwywd8" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/tilesets/Spacestation_Inside_E.png" id="10_81obp"]
-[ext_resource type="Texture2D" uid="uid://bp6lixhwer2lo" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Spaceship_gate1.png" id="10_i5grx"]
-[ext_resource type="Texture2D" uid="uid://c61ts3pmk27tu" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main.png" id="11_gw5x3"]
-[ext_resource type="Texture2D" uid="uid://egsh8uitlihy" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main2.png" id="12_wwcqt"]
-[ext_resource type="Texture2D" uid="uid://l6wig4addnjx" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main3.png" id="13_ofiht"]
-[ext_resource type="Texture2D" uid="uid://daaseiawwy3tu" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_diagonal.png" id="14_05mli"]
-[ext_resource type="Texture2D" uid="uid://ceag50v53g1dx" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Spaceship_Navigator.png" id="15_de6fw"]
-[ext_resource type="Texture2D" uid="uid://dm8ptc6est1xa" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Consoles.png" id="16_kb5w5"]
-[ext_resource type="Texture2D" uid="uid://bnundbpk7f6i5" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_chest2.png" id="17_rqrn2"]
-[ext_resource type="Texture2D" uid="uid://dgbbd78ld8gdn" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_computer.png" id="18_7ho10"]
+[ext_resource type="Texture2D" uid="uid://b3qrlg8t4humb" path="res://map/Walls/lined_wall_atlas.png" id="1_ig7r5"]
+[ext_resource type="Script" uid="uid://1kvry675gh50" path="res://map/map.gd" id="2_uqbmn"]
+[ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="3_6nm6m"]
+[ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="4_s5gqg"]
+[ext_resource type="Texture2D" uid="uid://7kwe0lth67k8" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A1.png" id="5_4yuh0"]
+[ext_resource type="Texture2D" uid="uid://bo28o2e36hlf2" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A2.png" id="6_txrng"]
+[ext_resource type="Texture2D" uid="uid://d0olsw0lapanb" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_walls.png" id="7_12lwa"]
+[ext_resource type="Texture2D" uid="uid://ubmj1gttto2x" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_BorderA4.png" id="8_mgp1r"]
+[ext_resource type="Texture2D" uid="uid://vfx8loo4kxu0" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Light_Sidewall.png" id="9_lfbuf"]
+[ext_resource type="Texture2D" uid="uid://dc77boe3wx5vt" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Light_1.png" id="10_vrb1o"]
+[ext_resource type="Texture2D" uid="uid://blunr3u22fn1w" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/tilesets/Spacestation_Inside_C.png" id="11_a5xqp"]
+[ext_resource type="Texture2D" uid="uid://bp6lixhwer2lo" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Spaceship_gate1.png" id="12_kjun3"]
+[ext_resource type="Texture2D" uid="uid://dpmr5yagwywd8" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/tilesets/Spacestation_Inside_E.png" id="13_chlex"]
+[ext_resource type="Texture2D" uid="uid://c61ts3pmk27tu" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main.png" id="14_bep8u"]
+[ext_resource type="Texture2D" uid="uid://egsh8uitlihy" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main2.png" id="15_kvma6"]
+[ext_resource type="Texture2D" uid="uid://l6wig4addnjx" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_main3.png" id="16_gxn03"]
+[ext_resource type="Texture2D" uid="uid://daaseiawwy3tu" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Consoles_diagonal.png" id="17_cafdn"]
+[ext_resource type="Texture2D" uid="uid://ceag50v53g1dx" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!$Spaceship_Navigator.png" id="18_qlohd"]
+[ext_resource type="Texture2D" uid="uid://dm8ptc6est1xa" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Consoles.png" id="19_t880j"]
+[ext_resource type="Texture2D" uid="uid://bnundbpk7f6i5" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_chest2.png" id="20_54ccj"]
+[ext_resource type="Texture2D" uid="uid://dgbbd78ld8gdn" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_computer.png" id="21_amtqs"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
-texture = ExtResource("1_sjjp3")
+texture = ExtResource("1_ig7r5")
 margins = Vector2i(10, 10)
 separation = Vector2i(20, 20)
 texture_region_size = Vector2i(60, 60)
@@ -115,11 +116,11 @@ terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
 sources/0 = SubResource("TileSetAtlasSource_a0dt8")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xq7gd"]
-texture = ExtResource("4_g0u07")
+texture = ExtResource("5_4yuh0")
 texture_region_size = Vector2i(64, 64)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_3akue"]
-texture = ExtResource("5_8lto5")
+texture = ExtResource("6_txrng")
 texture_region_size = Vector2i(48, 48)
 31:22/0 = 0
 31:21/0 = 0
@@ -154,10 +155,10 @@ texture_region_size = Vector2i(48, 48)
 0:18/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ta71l"]
-texture = ExtResource("6_21p51")
+texture = ExtResource("7_12lwa")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pi7e5"]
-texture = ExtResource("7_xar17")
+texture = ExtResource("8_mgp1r")
 
 [sub_resource type="TileSet" id="TileSet_lct0g"]
 tile_size = Vector2i(48, 48)
@@ -168,15 +169,16 @@ sources/3 = SubResource("TileSetAtlasSource_pi7e5")
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4gv14"]
 
-[node name="TileMapLayer" type="TileMapLayer" unique_id=1453585121]
-tile_map_data = PackedByteArray("AAD6/wMAAAADAAMAAAD6/wIAAAABAAIAAAD6/wEAAAABAAIAAAD6/wAAAAABAAIAAAD6////AAABAAIAAAD6//7/AAABAAIAAAD6//3/AAABAAIAAAD6//z/AAACAAIAAAD7/wQAAAADAAMAAAD7/wMAAAAAAAAAAAD8/wQAAAACAAEAAAD9/wQAAAACAAEAAAD+/wQAAAACAAEAAAD//wQAAAACAAEAAAAAAAQAAAACAAEAAAABAAQAAAABAAEAAAABAAMAAAACAAIAAAACAAMAAAACAAEAAAADAAMAAAACAAEAAAD7//z/AAABAAEAAAD7//v/AAACAAIAAAD8//v/AAACAAEAAAD9//v/AAACAAEAAAD+//v/AAACAAEAAAD///v/AAACAAEAAAAAAPv/AAACAAEAAAABAPv/AAAAAAAAAAABAPz/AAADAAMAAAACAPz/AAACAAEAAAADAPz/AAACAAEAAAAHAAIAAAACAAIAAAAIAAIAAAADAAEAAAAJAAIAAAACAAEAAAAKAAIAAAACAAEAAAALAAIAAAACAAEAAAAHAP3/AAADAAMAAAAIAP3/AAACAAAAAAAJAP3/AAACAAEAAAAKAP3/AAACAAEAAAALAP3/AAACAAEAAAAMAP3/AAACAAEAAAANAP3/AAACAAEAAAAOAP3/AAAAAAAAAAAMAAIAAAACAAEAAAANAAIAAAACAAEAAAAOAAIAAAABAAEAAAAOAAEAAAACAAIAAAAPAAEAAAACAAEAAAAQAAEAAAABAAEAAAAQAAAAAAABAAIAAAAQAP//AAABAAIAAAAQAP7/AAAAAAAAAAAPAP7/AAACAAEAAAAOAP7/AAADAAMAAAAHAPz/AAABAAIAAAAHAPv/AAAAAAAAAAAEAPz/AAABAAAAAAAEAPv/AAACAAIAAAAHAAMAAAABAAIAAAAHAAQAAAABAAEAAAAEAAMAAAABAAAAAAAEAAQAAAADAAMAAAAFAPv/AAACAAEAAAAGAPv/AAACAAEAAAAFAAQAAAACAAEAAAAGAAQAAAACAAEAAAAIAAEAAAAAAAIAAAAIAP7/AAABAAMAAAAEAAIAAAABAAIAAAAEAAEAAAAAAAIAAAAEAP7/AAABAAMAAAAEAP3/AAABAAIAAAA=")
+[node name="MapBlueShip" type="TileMapLayer" unique_id=1453585121]
+tile_map_data = PackedByteArray("AAAAAAQAAAABAAIAAAAIAAEAAAACAAEAAAAKAAIAAAABAAIAAAANAAIAAAADAAMAAAAOAAIAAAACAAAAAAAAAAEAAAACAAIAAAAAAAIAAAABAAIAAAAAAAMAAAABAAIAAAAAAAUAAAABAAIAAAAAAAYAAAABAAIAAAAAAAcAAAABAAIAAAAAAAgAAAADAAMAAAABAAAAAAACAAIAAAABAAEAAAABAAEAAAABAAgAAAAAAAAAAAABAAkAAAADAAMAAAACAAAAAAACAAEAAAACAAkAAAACAAEAAAADAAAAAAACAAEAAAADAAkAAAACAAEAAAAEAAAAAAACAAEAAAAEAAkAAAACAAEAAAAFAAAAAAACAAEAAAAFAAkAAAACAAEAAAAGAAAAAAACAAEAAAAGAAkAAAACAAEAAAAHAAAAAAAAAAAAAAAHAAEAAAADAAMAAAAHAAgAAAACAAIAAAAHAAkAAAABAAEAAAAIAAgAAAACAAEAAAAJAAEAAAACAAEAAAAJAAgAAAACAAEAAAAKAAAAAAACAAIAAAAKAAEAAAABAAAAAAAKAAMAAAABAAMAAAAKAAYAAAAAAAIAAAAKAAcAAAABAAIAAAAKAAgAAAABAAAAAAAKAAkAAAADAAMAAAALAAAAAAACAAEAAAALAAkAAAACAAEAAAAMAAAAAAACAAEAAAAMAAkAAAACAAEAAAANAAAAAAAAAAAAAAANAAEAAAABAAIAAAANAAcAAAACAAIAAAANAAgAAAABAAIAAAANAAkAAAABAAEAAAAOAAMAAAABAAMAAAAOAAYAAAAAAAIAAAAOAAcAAAADAAEAAAAPAAIAAAACAAEAAAAPAAcAAAACAAEAAAAQAAIAAAACAAEAAAAQAAcAAAACAAEAAAARAAIAAAACAAEAAAARAAcAAAACAAEAAAASAAIAAAACAAEAAAASAAcAAAACAAEAAAATAAIAAAACAAEAAAATAAcAAAACAAEAAAAUAAIAAAAAAAAAAAAUAAMAAAADAAMAAAAUAAYAAAACAAIAAAAUAAcAAAABAAEAAAAVAAMAAAACAAEAAAAVAAYAAAACAAEAAAAWAAMAAAAAAAAAAAAWAAQAAAABAAIAAAAWAAUAAAABAAIAAAAWAAYAAAABAAEAAAA=")
 tile_set = SubResource("TileSet_v0d41")
+script = ExtResource("2_uqbmn")
 
 [node name="BlueShipRight" type="Sprite2D" parent="." unique_id=1859183887]
 show_behind_parent = true
-position = Vector2(317, 9)
+position = Vector2(685, 296.99997)
 scale = Vector2(5, 5)
-texture = ExtResource("2_112ik")
+texture = ExtResource("3_6nm6m")
 
 [node name="GreenShipRight" type="Sprite2D" parent="." unique_id=656407606]
 visible = false
@@ -184,338 +186,342 @@ show_behind_parent = true
 position = Vector2(317, 9)
 rotation = 1.5707964
 scale = Vector2(5, 5)
-texture = ExtResource("3_sjjp3")
+texture = ExtResource("4_s5gqg")
 
-[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=481475067]
+[node name="Floor" type="TileMapLayer" parent="." unique_id=481475067]
 show_behind_parent = true
-tile_map_data = PackedByteArray("AAD5//z/AQAfABUAAAD5//3/AQAfABUAAAD6//z/AQAfABYAAAD6//3/AQAgABUAAAD6//v/AQAfABUAAAD7//v/AQAgABUAAAD7//z/AQAgABYAAAD8//v/AQAfABUAAAD8//z/AQAfABYAAAD9//v/AQAgABUAAAD9//z/AQAgABYAAAD+//v/AQAfABUAAAD+//z/AQAfABYAAAD///v/AQAgABUAAAD///z/AQAgABYAAAAAAPv/AQAfABUAAAAAAPz/AQAfABYAAAABAPv/AQAfABUAAAABAPz/AQAfABYAAAAAAP3/AQAfABUAAAAAAP7/AQAfABYAAAABAP3/AQAfABUAAAABAP7/AQAfABYAAAD+//3/AQAWACMAAAD+//7/AQAWACMAAAD///3/AQAgABUAAAD///7/AQAWACMAAAD8//3/AQAWACMAAAD8//7/AQAWACMAAAD9//3/AQAWACMAAAD9//7/AQAWACMAAAD8////AQAXACMAAAD8/wAAAQAWACMAAAD9////AQAWACMAAAD9/wAAAQAWACMAAAD6////AQAWACMAAAD6/wAAAQAWACMAAAD7////AQAWACMAAAD7/wAAAQAWACMAAAD6//7/AQAgABYAAAD7//3/AQAgABUAAAD7//7/AQAWACMAAAD6/wEAAQAgABUAAAD6/wIAAQAgABYAAAD7/wEAAQAWACMAAAD7/wIAAQAfABYAAAD5//7/AQAfABYAAAD5////AQAfABUAAAD5/wAAAQAfABYAAAD5/wEAAQAfABUAAAD5/wIAAQAfABYAAAD5/wMAAQAfABUAAAD5/wQAAQAfABYAAAD6/wMAAQAgABUAAAD6/wQAAQAgABYAAAD7/wMAAQAfABUAAAD7/wQAAQAfABYAAAD8/wMAAQAgABUAAAD8/wQAAQAgABYAAAD9/wMAAQAfABUAAAD9/wQAAQAfABYAAAD+/wMAAQAgABUAAAD+/wQAAQAgABYAAAD//wMAAQAfABUAAAD//wQAAQAfABYAAAAAAAMAAQAgABUAAAAAAAQAAQAgABYAAAABAAMAAQASACAAAAABAAQAAQAfABYAAAACAAMAAQATACAAAAACAAQAAQAgABYAAAABAAEAAQASAB8AAAABAAIAAQASACAAAAACAAEAAQASAB8AAAACAAIAAQASACAAAAD//wEAAQAWACMAAAD//wIAAQAfABYAAAAAAAEAAQAgABUAAAAAAAIAAQAgABYAAAD9/wEAAQAWACMAAAD9/wIAAQAWACMAAAD+/wEAAQAWACMAAAD+/wIAAQAWACMAAAD8/wEAAQAWACMAAAD8/wIAAQAWACMAAAD+////AQAWACMAAAD+/wAAAQAWACMAAAD/////AQAWACMAAAD//wAAAQAWACMAAAAAAP//AQAWACMAAAAAAAAAAQAWACMAAAABAP//AQAfABUAAAABAAAAAQAfABYAAAACAP//AQAgABUAAAACAAAAAQAgABYAAAADAP//AQAfABUAAAADAAAAAQAfABYAAAAEAP//AQAgABUAAAAEAAAAAQAgABYAAAADAP3/AQAfABUAAAADAP7/AQAfABYAAAAEAP3/AQAgABUAAAAEAP7/AQAgABYAAAACAP3/AQAgABUAAAACAP7/AQAgABYAAAACAPv/AQAgABUAAAACAPz/AQAgABYAAAADAPv/AQAfABUAAAADAPz/AQAfABYAAAAEAPv/AQAgABUAAAAEAPz/AQAgABYAAAAFAPv/AQAfABUAAAAFAPz/AQAfABYAAAAGAPv/AQAFAAsAAAAGAPz/AQAfABUAAAAHAPv/AQAFAAsAAAAHAPz/AQAfABUAAAAIAPv/AQAGAAsAAAAIAPz/AQAgABUAAAAHAP3/AQAfABYAAAAHAP7/AQAfABYAAAAIAP3/AQAgABYAAAAIAP7/AQAgABYAAAAFAP3/AQAfABUAAAAFAP7/AQAfABYAAAAGAP3/AQAfABYAAAAGAP7/AQAgABYAAAADAAEAAQASAB8AAAADAAIAAQASACAAAAAEAAEAAQATAB8AAAAEAAIAAQATACAAAAADAAMAAQASACAAAAADAAQAAQAfABYAAAAEAAMAAQATACAAAAAEAAQAAQAgABYAAAAFAAMAAQAfABUAAAAFAAQAAQAfABYAAAAGAAMAAQAfABYAAAAGAAQAAQAFAAwAAAAFAAEAAQAfABUAAAAFAAIAAQAfABYAAAAGAAIAAQAfABUAAAAHAAEAAQAfABUAAAAHAAIAAQAgABUAAAAIAAEAAQAfABYAAAAIAAIAAQAgABUAAAAHAAMAAQAgABYAAAAHAAQAAQAGAAwAAAAIAAMAAQAgABYAAAAIAAQAAQAGAAwAAAAHAP//AQAfABUAAAAHAAAAAQAfABYAAAAIAP//AQAgABUAAAAIAAAAAQAfABUAAAAFAP//AQAfABUAAAAFAAAAAQAfABYAAAAGAP//AQAgABUAAAAGAAAAAQAgABYAAAAJAP//AQAfABUAAAAJAAAAAQAgABUAAAAKAP//AQAgABUAAAAKAAAAAQAfABUAAAALAP//AQAfABUAAAALAAAAAQAgABUAAAAMAP//AQAgABUAAAAMAAAAAQAfABUAAAANAP//AQAfABUAAAANAAAAAQAgABUAAAAOAP//AQAgABUAAAAOAAAAAQAfABUAAAAPAP//AQAfABUAAAAPAAAAAQAgABUAAAAQAP//AQAgABUAAAAQAAAAAQAfABUAAAARAP//AQAfABUAAAARAAAAAQAgABUAAAASAP//AQASAAwAAAASAAAAAQASAAsAAAATAP//AQATAAwAAAATAAAAAQATAAsAAAAUAP//AQAgABUAAAAUAAAAAQAgABYAAAARAP3/AQAgAB8AAAARAP7/AQAgACAAAAASAP7/AQASAAsAAAAPAP3/AQAfAB8AAAAPAP7/AQAfACAAAAAQAP3/AQAfAB8AAAAQAP7/AQAfACAAAAANAP3/AQAfAB8AAAANAP7/AQAfACAAAAAOAP3/AQAgAB8AAAAOAP7/AQAgACAAAAALAP3/AQAfAB8AAAALAP7/AQAfACAAAAAMAP3/AQAgAB8AAAAMAP7/AQAgACAAAAAJAP3/AQAfABUAAAAJAP7/AQAfABYAAAAKAP3/AQAgABUAAAAKAP7/AQAgABYAAAASAAEAAQASAAwAAAATAAEAAQATAAwAAAAQAAEAAQAgABUAAAARAAEAAQAfABUAAAAOAAEAAQAgABUAAAAPAAEAAQAfABUAAAAMAAEAAQAgABUAAAANAAEAAQAfABUAAAAKAAEAAQAgABUAAAAJAAEAAQAfABUAAAAJAAIAAQAfABYAAAAKAAIAAQAgABYAAAALAAIAAQAfABYAAAAMAAIAAQAgABYAAAANAAIAAQAfABYAAAAOAAIAAQAgABYAAAAPAAIAAQAfABYAAAAQAAIAAQAgABYAAAARAAIAAQAfABYAAAATAP7/AQATAAsAAAAHAPr/AQAGAAsAAAAIAPr/AQAGAAsAAAAGAPr/AQAFAAsAAAAGAAUAAQAFAAwAAAAHAAUAAQAFAAwAAAAIAAUAAQAGAAwAAAAGAAEAAQAgABUAAAALAAEAAQAfABUAAAA=")
+position = Vector2(-17, 11)
+tile_map_data = PackedByteArray("AAABAAIAAQAfABUAAAABAAMAAQAfABUAAAABAAQAAQAfABYAAAABAAUAAQAfABUAAAABAAYAAQAfABYAAAABAAcAAQAfABUAAAABAAgAAQAfABYAAAABAAkAAQAfABUAAAABAAoAAQAfABYAAAACAAEAAQAfABUAAAACAAIAAQAfABYAAAACAAMAAQAgABUAAAACAAQAAQAgABYAAAACAAUAAQAWACMAAAACAAYAAQAWACMAAAACAAcAAQAgABUAAAACAAgAAQAgABYAAAACAAkAAQAgABUAAAACAAoAAQAgABYAAAADAAEAAQAgABUAAAADAAIAAQAgABYAAAADAAMAAQAgABUAAAADAAQAAQAWACMAAAADAAUAAQAWACMAAAADAAYAAQAWACMAAAADAAcAAQAWACMAAAADAAgAAQAfABYAAAADAAkAAQAfABUAAAADAAoAAQAfABYAAAAEAAEAAQAfABUAAAAEAAIAAQAfABYAAAAEAAMAAQAWACMAAAAEAAQAAQAWACMAAAAEAAUAAQAXACMAAAAEAAYAAQAWACMAAAAEAAcAAQAWACMAAAAEAAgAAQAWACMAAAAEAAkAAQAgABUAAAAEAAoAAQAgABYAAAAFAAEAAQAgABUAAAAFAAIAAQAgABYAAAAFAAMAAQAWACMAAAAFAAQAAQAWACMAAAAFAAUAAQAWACMAAAAFAAYAAQAWACMAAAAFAAcAAQAWACMAAAAFAAgAAQAWACMAAAAFAAkAAQAfABUAAAAFAAoAAQAfABYAAAAGAAEAAQAfABUAAAAGAAIAAQAfABYAAAAGAAMAAQAWACMAAAAGAAQAAQAWACMAAAAGAAUAAQAWACMAAAAGAAYAAQAWACMAAAAGAAcAAQAWACMAAAAGAAgAAQAWACMAAAAGAAkAAQAgABUAAAAGAAoAAQAgABYAAAAHAAEAAQAgABUAAAAHAAIAAQAgABYAAAAHAAMAAQAgABUAAAAHAAQAAQAWACMAAAAHAAUAAQAWACMAAAAHAAYAAQAWACMAAAAHAAcAAQAWACMAAAAHAAgAAQAfABYAAAAHAAkAAQAfABUAAAAHAAoAAQAfABYAAAAIAAEAAQAfABUAAAAIAAIAAQAfABYAAAAIAAMAAQAfABUAAAAIAAQAAQAfABYAAAAIAAUAAQAWACMAAAAIAAYAAQAWACMAAAAIAAcAAQAgABUAAAAIAAgAAQAgABYAAAAIAAkAAQAgABUAAAAIAAoAAQAgABYAAAAJAAEAAQAfABUAAAAJAAIAAQAfABYAAAAJAAMAAQAfABUAAAAJAAQAAQAfABYAAAAJAAUAAQAfABUAAAAJAAYAAQAfABYAAAAJAAcAAQASAB8AAAAJAAgAAQASACAAAAAJAAkAAQASACAAAAAJAAoAAQAfABYAAAAKAAEAAQAgABUAAAAKAAIAAQAgABYAAAAKAAMAAQAgABUAAAAKAAQAAQAgABYAAAAKAAUAAQAgABUAAAAKAAYAAQAgABYAAAAKAAcAAQASAB8AAAAKAAgAAQASACAAAAAKAAkAAQATACAAAAAKAAoAAQAgABYAAAALAAEAAQAfABUAAAALAAIAAQAfABYAAAALAAMAAQAfABUAAAALAAQAAQAfABYAAAALAAUAAQAfABUAAAALAAYAAQAfABYAAAALAAcAAQASAB8AAAALAAgAAQASACAAAAALAAkAAQASACAAAAALAAoAAQAfABYAAAAMAAEAAQAgABUAAAAMAAIAAQAgABYAAAAMAAMAAQAgABUAAAAMAAQAAQAgABYAAAAMAAUAAQAgABUAAAAMAAYAAQAgABYAAAAMAAcAAQATAB8AAAAMAAgAAQATACAAAAAMAAkAAQATACAAAAAMAAoAAQAgABYAAAANAAEAAQAfABUAAAANAAIAAQAfABYAAAANAAMAAQAfABUAAAANAAQAAQAfABYAAAANAAUAAQAfABUAAAANAAYAAQAfABYAAAANAAcAAQAfABUAAAANAAgAAQAfABYAAAANAAkAAQAfABUAAAANAAoAAQAfABYAAAAOAAAAAQAFAAsAAAAOAAEAAQAFAAsAAAAOAAIAAQAfABUAAAAOAAMAAQAfABYAAAAOAAQAAQAgABYAAAAOAAUAAQAgABUAAAAOAAYAAQAgABYAAAAOAAcAAQAgABUAAAAOAAgAAQAfABUAAAAOAAkAAQAfABYAAAAOAAoAAQAFAAwAAAAOAAsAAQAFAAwAAAAPAAAAAQAGAAsAAAAPAAEAAQAFAAsAAAAPAAIAAQAfABUAAAAPAAMAAQAfABYAAAAPAAQAAQAfABYAAAAPAAUAAQAfABUAAAAPAAYAAQAfABYAAAAPAAcAAQAfABUAAAAPAAgAAQAgABUAAAAPAAkAAQAgABYAAAAPAAoAAQAGAAwAAAAPAAsAAQAFAAwAAAAQAAMAAQAgABYAAAAQAAQAAQAgABYAAAAQAAUAAQAgABUAAAAQAAYAAQAfABUAAAAQAAcAAQAfABYAAAAQAAgAAQAgABUAAAARAAMAAQAfABUAAAARAAQAAQAfABYAAAARAAUAAQAfABUAAAARAAYAAQAgABUAAAARAAcAAQAfABUAAAARAAgAAQAfABYAAAASAAMAAQAgABUAAAASAAQAAQAgABYAAAASAAUAAQAgABUAAAASAAYAAQAfABUAAAASAAcAAQAgABUAAAASAAgAAQAgABYAAAATAAMAAQAfAB8AAAATAAQAAQAfACAAAAATAAUAAQAfABUAAAATAAYAAQAgABUAAAATAAcAAQAfABUAAAATAAgAAQAfABYAAAAUAAMAAQAgAB8AAAAUAAQAAQAgACAAAAAUAAUAAQAgABUAAAAUAAYAAQAfABUAAAAUAAcAAQAgABUAAAAUAAgAAQAgABYAAAAVAAMAAQAfAB8AAAAVAAQAAQAfACAAAAAVAAUAAQAfABUAAAAVAAYAAQAgABUAAAAVAAcAAQAfABUAAAAVAAgAAQAfABYAAAAWAAMAAQAgAB8AAAAWAAQAAQAgACAAAAAWAAUAAQAgABUAAAAWAAYAAQAfABUAAAAWAAcAAQAgABUAAAAWAAgAAQAgABYAAAAXAAMAAQAfAB8AAAAXAAQAAQAfACAAAAAXAAUAAQAfABUAAAAXAAYAAQAgABUAAAAXAAcAAQAfABUAAAAXAAgAAQAfABYAAAAYAAMAAQAfAB8AAAAYAAQAAQAfACAAAAAYAAUAAQAgABUAAAAYAAYAAQAfABUAAAAYAAcAAQAgABUAAAAYAAgAAQAgABYAAAAZAAQAAQAgACAAAAAZAAUAAQAfABUAAAAZAAYAAQAgABUAAAAZAAcAAQAfABUAAAAaAAQAAQASAAsAAAAaAAUAAQASAAwAAAAaAAYAAQASAAsAAAAaAAcAAQASAAwAAAAbAAUAAQATAAwAAAAbAAYAAQATAAsAAAAQAAAAAQAGAAsAAAAQAAEAAQAGAAsAAAAQAAIAAQAgABUAAAAQAAkAAQAgABYAAAAQAAoAAQAGAAwAAAAQAAsAAQAGAAwAAAAZAAMAAQAgAB8AAAAZAAgAAQAfABYAAAAbAAQAAQATAAsAAAAbAAcAAQATAAwAAAAcAAUAAQAgABUAAAAcAAYAAQAgABYAAAA=")
 tile_set = SubResource("TileSet_lct0g")
 
 [node name="!$lightSidewall" type="Sprite2D" parent="." unique_id=1671267358]
-position = Vector2(312, -98)
-texture = ExtResource("8_8lto5")
+position = Vector2(671, 202.49997)
+texture = ExtResource("9_lfbuf")
 hframes = 3
 vframes = 4
 
 [node name="!$lightSidewall5" type="Sprite2D" parent="." unique_id=1147549769]
-position = Vector2(-229, -216)
-texture = ExtResource("8_8lto5")
+position = Vector2(130, 84.49997)
+texture = ExtResource("9_lfbuf")
 hframes = 3
 vframes = 4
 
 [node name="!$lightSidewall6" type="Sprite2D" parent="." unique_id=1012063450]
-position = Vector2(-227, 231)
-texture = ExtResource("8_8lto5")
+position = Vector2(132, 531.5)
+texture = ExtResource("9_lfbuf")
 hframes = 3
 vframes = 4
 
 [node name="!$lightSidewall7" type="Sprite2D" parent="." unique_id=1512221540]
-position = Vector2(312, 108)
-texture = ExtResource("8_8lto5")
+position = Vector2(671, 408.49997)
+texture = ExtResource("9_lfbuf")
 hframes = 3
 vframes = 4
 
 [node name="!$lightSidewall2" type="Sprite2D" parent="." unique_id=1812779386]
-position = Vector2(230, -98)
-texture = ExtResource("8_8lto5")
+position = Vector2(589, 202.49997)
+texture = ExtResource("9_lfbuf")
 hframes = 3
 vframes = 4
 frame = 4
 
 [node name="!$lightSidewall3" type="Sprite2D" parent="." unique_id=1676308985]
-position = Vector2(51, -213)
-texture = ExtResource("8_8lto5")
+position = Vector2(410, 87.49997)
+texture = ExtResource("9_lfbuf")
 hframes = 3
 vframes = 4
 frame = 4
 
 [node name="!$lightSidewall4" type="Sprite2D" parent="." unique_id=1409844966]
-position = Vector2(49, 228)
-texture = ExtResource("8_8lto5")
+position = Vector2(408, 528.5)
+texture = ExtResource("9_lfbuf")
 hframes = 3
 vframes = 4
 frame = 4
 
 [node name="!$light1" type="Sprite2D" parent="." unique_id=176882145]
-position = Vector2(458, -123)
-texture = ExtResource("9_21p51")
+position = Vector2(817, 177.49997)
+texture = ExtResource("10_vrb1o")
 hframes = 3
 vframes = 4
 
 [node name="!$light2" type="Sprite2D" parent="." unique_id=889669466]
-position = Vector2(99, -181)
-texture = ExtResource("9_21p51")
+position = Vector2(458, 119.49997)
+texture = ExtResource("10_vrb1o")
 hframes = 3
 vframes = 4
 
 [node name="!$light3" type="Sprite2D" parent="." unique_id=418193398]
-position = Vector2(213, -181)
-texture = ExtResource("9_21p51")
+position = Vector2(572, 119.49997)
+texture = ExtResource("10_vrb1o")
 hframes = 3
 vframes = 4
 
 [node name="!$light4" type="Sprite2D" parent="." unique_id=1782492885]
-position = Vector2(-272, -181)
-texture = ExtResource("9_21p51")
+position = Vector2(87, 119.49997)
+texture = ExtResource("10_vrb1o")
 hframes = 3
 vframes = 4
 
 [node name="!$light5" type="Sprite2D" parent="." unique_id=1048109141]
-position = Vector2(-275, 160)
-texture = ExtResource("9_21p51")
+position = Vector2(84, 460.49997)
+texture = ExtResource("10_vrb1o")
 flip_v = true
 hframes = 3
 vframes = 4
 
 [node name="!$light6" type="Sprite2D" parent="." unique_id=377534560]
-position = Vector2(462, 99)
-texture = ExtResource("9_21p51")
+position = Vector2(821, 399.49997)
+texture = ExtResource("10_vrb1o")
 flip_v = true
 hframes = 3
 vframes = 4
 
 [node name="!$light7" type="Sprite2D" parent="." unique_id=716564210]
-position = Vector2(565, 97)
-texture = ExtResource("9_21p51")
+position = Vector2(924, 397.49997)
+texture = ExtResource("10_vrb1o")
 flip_v = true
 hframes = 3
 vframes = 4
 
 [node name="!$light8" type="Sprite2D" parent="." unique_id=1151297327]
-position = Vector2(695, 98)
-texture = ExtResource("9_21p51")
+position = Vector2(1054, 398.49997)
+texture = ExtResource("10_vrb1o")
 flip_v = true
 hframes = 3
 vframes = 4
 
 [node name="!$light9" type="Sprite2D" parent="." unique_id=1607998752]
-position = Vector2(810, 97)
-texture = ExtResource("9_21p51")
+position = Vector2(1169, 397.49997)
+texture = ExtResource("10_vrb1o")
 flip_v = true
 hframes = 3
 vframes = 4
 
 [node name="SpacestationInsideC2" type="Sprite2D" parent="." unique_id=2084709510]
-position = Vector2(151.5, 130)
-texture = ExtResource("8_iqbtl")
+position = Vector2(510.5, 430.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(191.90663, 304.7005, 49.47441, 78.63672)
 
 [node name="!$spaceshipGate1" type="Sprite2D" parent="." unique_id=1899627412]
-position = Vector2(361.99997, -279.99997)
+position = Vector2(721, 20.5)
 scale = Vector2(0.8229167, 0.8229167)
-texture = ExtResource("10_i5grx")
+texture = ExtResource("12_kjun3")
 hframes = 3
 vframes = 4
 
 [node name="!$spaceshipGate2" type="Sprite2D" parent="." unique_id=1137953468]
-position = Vector2(363, 260)
+position = Vector2(722, 560.5)
 scale = Vector2(0.84375, 0.84375)
-texture = ExtResource("10_i5grx")
+texture = ExtResource("12_kjun3")
 hframes = 3
 vframes = 4
 
 [node name="SpacestationInsideC" type="Sprite2D" parent="." unique_id=2044256368]
-position = Vector2(179.5, 176)
-texture = ExtResource("8_iqbtl")
+position = Vector2(538.5, 476.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(47.8497, 220.03831, 96.51459, 67.41518)
 
 [node name="SpacestationInsideE" type="Sprite2D" parent="." unique_id=1115421240]
-position = Vector2(-118, -23)
-texture = ExtResource("10_81obp")
+position = Vector2(241, 277.49997)
+texture = ExtResource("13_chlex")
 region_enabled = true
 region_rect = Rect2(404.07776, 0, 199.70325, 278.44946)
 
 [node name="!$consolesMain" type="Sprite2D" parent="." unique_id=1955612584]
-position = Vector2(759, -140)
-texture = ExtResource("11_gw5x3")
+position = Vector2(1118, 160.49997)
+texture = ExtResource("14_bep8u")
 region_enabled = true
 region_rect = Rect2(119.00018, 130.66672, 137.33337, 73.333374)
 
 [node name="!$consolesMain2" type="Sprite2D" parent="." unique_id=31893591]
-position = Vector2(620, -137)
-texture = ExtResource("12_wwcqt")
+position = Vector2(979, 163.49997)
+texture = ExtResource("15_kvma6")
 region_enabled = true
 region_rect = Rect2(133.80103, 42.423416, 118.84436, 64.20328)
 
 [node name="!$consolesMain3" type="Sprite2D" parent="." unique_id=987903982]
-position = Vector2(689, -162)
-texture = ExtResource("13_ofiht")
+position = Vector2(1048, 138.49997)
+texture = ExtResource("16_gxn03")
 hframes = 3
 vframes = 4
 frame = 7
 
 [node name="!$consolesDiagonal" type="Sprite2D" parent="." unique_id=1032769666]
-position = Vector2(-44, 30)
-texture = ExtResource("14_05mli")
+position = Vector2(315, 330.49997)
+texture = ExtResource("17_cafdn")
 region_enabled = true
 region_rect = Rect2(177.06152, 103.96994, 104.24255, 100.00012)
 
 [node name="!$consolesDiagonal2" type="Sprite2D" parent="." unique_id=133412257]
-position = Vector2(-69, 55)
-texture = ExtResource("14_05mli")
+position = Vector2(290, 355.49997)
+texture = ExtResource("17_cafdn")
 region_enabled = true
 region_rect = Rect2(177.06152, 103.96994, 104.24255, 100.00012)
 
 [node name="SpacestationInsideC3" type="Sprite2D" parent="." unique_id=588107533]
-position = Vector2(689, -115)
-texture = ExtResource("8_iqbtl")
+position = Vector2(1048, 185.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(239.06404, 257.7555, 49.47441, 78.63672)
 
 [node name="SpacestationInsideC4" type="Sprite2D" parent="." unique_id=1149494202]
-position = Vector2(925, -44)
-texture = ExtResource("8_iqbtl")
+position = Vector2(1284, 256.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(287.839, 354.39188, 49.47441, 78.63672)
 
 [node name="SpacestationInsideC5" type="Sprite2D" parent="." unique_id=183490122]
-position = Vector2(-29, 76)
-texture = ExtResource("8_iqbtl")
+position = Vector2(330, 376.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(336.87494, 138.41353, 49.47441, 78.63672)
 
 [node name="SpacestationInsideC6" type="Sprite2D" parent="." unique_id=2062703299]
-position = Vector2(688, -3)
-texture = ExtResource("8_iqbtl")
+position = Vector2(1047, 323.75)
+scale = Vector2(1.3379306, 1.4523807)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
-region_rect = Rect2(46.853775, 328.27313, 145.9747, 63.173584)
+region_rect = Rect2(47.855286, 328.27313, 144.97319, 63.173584)
 
 [node name="SpacestationInsideC7" type="Sprite2D" parent="." unique_id=1475055197]
-position = Vector2(807, 95)
-texture = ExtResource("8_iqbtl")
+position = Vector2(1166, 395.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC8" type="Sprite2D" parent="." unique_id=2065590140]
-position = Vector2(565, 94)
-texture = ExtResource("8_iqbtl")
+position = Vector2(924, 394.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC9" type="Sprite2D" parent="." unique_id=969043159]
-position = Vector2(694, 97)
-texture = ExtResource("8_iqbtl")
+position = Vector2(1053, 397.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC20" type="Sprite2D" parent="." unique_id=1254099561]
-position = Vector2(455, 96)
-texture = ExtResource("8_iqbtl")
+position = Vector2(814, 396.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC10" type="Sprite2D" parent="." unique_id=1024308709]
-position = Vector2(-275, 157)
-texture = ExtResource("8_iqbtl")
+position = Vector2(84, 457.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(722.0332, 38.964844, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC11" type="Sprite2D" parent="." unique_id=1535497342]
-position = Vector2(456.5, -125)
-texture = ExtResource("8_iqbtl")
+position = Vector2(815.5, 175.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(675.7679, 30.225845, 41.35736, 72.95879)
 
 [node name="SpacestationInsideC12" type="Sprite2D" parent="." unique_id=1815958360]
-position = Vector2(53, -226)
-texture = ExtResource("8_iqbtl")
+position = Vector2(412, 74.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(679.4106, 127.66928, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC13" type="Sprite2D" parent="." unique_id=862485483]
-position = Vector2(51, 202)
-texture = ExtResource("8_iqbtl")
+position = Vector2(410, 502.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(679.4106, 127.66928, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC22" type="Sprite2D" parent="." unique_id=1144859453]
-position = Vector2(233, -100)
-texture = ExtResource("8_iqbtl")
+position = Vector2(592, 200.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(679.4106, 127.66928, 41.35736, 63.173584)
 
 [node name="SpacestationInsideC14" type="Sprite2D" parent="." unique_id=1198296770]
-position = Vector2(214, -192)
-texture = ExtResource("8_iqbtl")
+position = Vector2(573, 108.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(676.3811, 23.40588, 41.35736, 72.60939)
 
 [node name="SpacestationInsideC19" type="Sprite2D" parent="." unique_id=1443122860]
-position = Vector2(-273, -190)
-texture = ExtResource("8_iqbtl")
+position = Vector2(86, 110.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(676.3811, 23.40588, 41.35736, 72.60939)
 
 [node name="SpacestationInsideC16" type="Sprite2D" parent="." unique_id=1987835688]
-position = Vector2(97, -193)
-texture = ExtResource("8_iqbtl")
+position = Vector2(456, 107.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(676.3811, 23.40588, 41.35736, 72.60939)
 
 [node name="SpacestationInsideC17" type="Sprite2D" parent="." unique_id=605083930]
-position = Vector2(-226, 204)
-texture = ExtResource("8_iqbtl")
+position = Vector2(133, 504.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
 
 [node name="SpacestationInsideC21" type="Sprite2D" parent="." unique_id=482729278]
-position = Vector2(310, -99)
-texture = ExtResource("8_iqbtl")
+position = Vector2(669, 201.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
 
 [node name="SpacestationInsideC23" type="Sprite2D" parent="." unique_id=1980601773]
-position = Vector2(307, 87)
-texture = ExtResource("8_iqbtl")
+position = Vector2(666, 387.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
 
 [node name="SpacestationInsideC18" type="Sprite2D" parent="." unique_id=1240513362]
-position = Vector2(-230, -223)
-texture = ExtResource("8_iqbtl")
+position = Vector2(129, 77.49997)
+texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(720.0175, 126.4364, 41.35736, 72.60939)
 
 [node name="!$spaceshipNavigator" type="Sprite2D" parent="." unique_id=817735587]
-position = Vector2(927, -90)
-texture = ExtResource("15_de6fw")
+position = Vector2(1286, 210.49997)
+texture = ExtResource("18_qlohd")
 region_enabled = true
 region_rect = Rect2(150.68893, 178.7674, 88.94751, 79.06152)
 
 [node name="!consoles" type="Sprite2D" parent="." unique_id=1241145434]
-position = Vector2(960.5, -35)
-texture = ExtResource("16_kb5w5")
+position = Vector2(1319.5, 265.49997)
+texture = ExtResource("19_t880j")
 flip_h = true
 region_enabled = true
 region_rect = Rect2(386.90027, 389.11337, 59.7406, 90.068726)
 
 [node name="!consoles2" type="Sprite2D" parent="." unique_id=1779137572]
-position = Vector2(960.5, 3)
-texture = ExtResource("16_kb5w5")
+position = Vector2(1319.5, 303.49997)
+texture = ExtResource("19_t880j")
 flip_h = true
 region_enabled = true
 region_rect = Rect2(386.90027, 389.11337, 59.7406, 90.068726)
 
 [node name="!spaceshipChest2" type="Sprite2D" parent="." unique_id=1947750696]
-position = Vector2(-103, -244)
-texture = ExtResource("17_rqrn2")
+position = Vector2(271, 67)
+texture = ExtResource("20_54ccj")
 region_enabled = true
 region_rect = Rect2(0, 30.500378, 47.27324, 46.095303)
 
 [node name="!spaceshipComputer" type="Sprite2D" parent="." unique_id=1157290274]
-position = Vector2(111.5, 174)
-texture = ExtResource("18_7ho10")
+position = Vector2(470.5, 474.49997)
+texture = ExtResource("21_amtqs")
 region_enabled = true
 region_rect = Rect2(288.36, 26.262066, 47.59665, 42.577663)
 
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1447734772]
+position = Vector2(627, 315)
+zoom = Vector2(0.5, 0.5)
+
 [node name="GridContainer" type="GridContainer" parent="." unique_id=1454128879]
-visible = false
-offset_left = -360.0
-offset_top = -300.0
-offset_right = 1020.0
-offset_bottom = 300.0
+offset_right = 1380.0
+offset_bottom = 600.0
+size_flags_horizontal = 0
 theme_override_constants/h_separation = 0
 theme_override_constants/v_separation = 0
 columns = 23
@@ -1766,6 +1772,8 @@ theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
 custom_minimum_size = Vector2(60, 60)
 custom_maximum_size = Vector2(60, 60)
 layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
 theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
 
 [node name="Button209" type="Button" parent="GridContainer" unique_id=1683486343]
