@@ -16,6 +16,7 @@ func _on_accept_button_pressed() -> void:
 
 
 #TODO fill in system type and current orders
-func initialize(current_profile : Dictionary) -> void:
+func initialize(context : Dictionary) -> void:
+	var current_profile : Dictionary = context.get("profile_data", {})
 	if OS.is_debug_build():
 		print("System Action init with ship: ", current_profile.get("ship_name", "Invalid"))

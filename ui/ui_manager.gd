@@ -153,10 +153,10 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 		OverlayType.CREDITS, OverlayType.OPTIONS, OverlayType.PROFILE_SELECT:
 			overlay_instance = OVERLAY_SCENES[overlay_type].instantiate()
 			main_menu_instance.add_child(overlay_instance)
-			if overlay_instance is ProfileSelect and context.get("current_profile", null) is String and overlay_instance.has_method("initialize"):
-				var profile_select : ProfileSelect = overlay_instance
-				var current_profile : String = context["current_profile"]
-				profile_select.initialize(current_profile)
+			#if overlay_instance is ProfileSelect and context.get("current_profile", null) is String and overlay_instance.has_method("initialize"):
+			#	var profile_select : ProfileSelect = overlay_instance
+			#	var current_profile : String = context["current_profile"]
+			#	profile_select.initialize(current_profile)
 
 		OverlayType.PREP, OverlayType.SYSTEM_ACTION:
 			system_hud_instance.add_child(overlay_instance)
@@ -169,9 +169,13 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 		overlay_instance.name = "Overlay_" + _overlay_string(overlay_type)
 		if OS.is_debug_build():
 			print("Showing overlay: " + overlay_instance.name)
-		if overlay_instance.has_method("initialize") and context.get("profile_data", null) is Dictionary:
-			var profile_data : Dictionary = context["profile_data"]
-			overlay_instance.initialize(profile_data)
+		if overlay_instance.has_method("initialize"):
+			#if context.get("profile_data", null) is Dictionary or  context.get("ship_data", null) is ShipData:
+			#	var profile_data : Dictionary = context["profile_data"]
+			overlay_instance.initialize(context)
+		#	if
+		#		var ship_data : ShipData
+				
 		overlays.append(overlay_instance)
 
 
@@ -187,14 +191,18 @@ func _on_request_ui_state(state: UIState = UIState.MENU, context : Dictionary = 
 	match state:
 		UIState.MENU:
 			current_ui_instance = main_menu_instance
+			fallback_ui_state = current_ui_state
 		UIState.SYSTEM_PHASE_HUD:
 			current_ui_instance = system_hud_instance
+			fallback_ui_state = UIState.MENU
 		UIState.BOARDING_PHASE_HUD:
 			current_ui_instance = boarding_hud_instance
+			fallback_ui_state = UIState.MENU
 	current_ui_instance.visible = true
 	if current_ui_instance.has_method("initialize"):
 		current_ui_instance.initialize(context)
-	fallback_ui_state = current_ui_state
+	
+	
 	current_ui_state = state
 
 

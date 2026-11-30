@@ -26,8 +26,13 @@ func _ready() -> void:
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("Options failed to connect create button.")
 
-func initialize(_current_profile_id : String = "") -> void:
-	current_profile_id = _current_profile_id
+func initialize(context : Dictionary = {}) -> void:
+	if not context.get("current_profile", null) is String:
+		if OS.is_debug_build():
+			printerr("Profile select received invalid init context.")
+		return
+		
+	current_profile_id = context["current_profile"]
 	for child : Control in load_container.get_children():
 		child.queue_free()
 	create_button.visible = true
@@ -106,7 +111,8 @@ func _on_load_button_pressed() -> void:
 func _on_delete_button_pressed(profile_id : String = "") -> void:
 	SignalBus.request_delete_profile.emit(profile_id)
 	await get_tree().create_timer(0.1).timeout
-	initialize(current_profile_id)
+	SignalBus.request_profile_select.emit()
+	#initialize(current_profile_id)
 
 func _on_create_button_pressed() -> void:
 	SignalBus.request_new_profile.emit(ship_name.text)

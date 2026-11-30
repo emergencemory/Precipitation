@@ -15,7 +15,8 @@ func _ready() -> void:
 		printerr("PrepStash failed to connect inventory changed from signal bus.")
 
 
-func initialize(current_profile : Dictionary) -> void:
+func initialize(context : Dictionary) -> void:
+	var current_profile : Dictionary = context.get("profile_data", {})
 	if OS.is_debug_build():
 		print("Prep stash init with ship: ", current_profile.get("ship_name", "Invalid"))
 	var inventory : Dictionary = current_profile.get("inventory", {})

@@ -15,6 +15,8 @@ func _on_accept_button_pressed() -> void:
 
 
 #TODO fill in crew status, lvl/(match)xp/kills, ship name, win/loss 
-func initialize(current_profile : Dictionary) -> void:
+func initialize(context : Dictionary) -> void:
+	var current_profile : Dictionary = context.get("profile_data", {})
+
 	if OS.is_debug_build():
 		print("Summary init with ship: ", current_profile.get("ship_name", "Invalid"))

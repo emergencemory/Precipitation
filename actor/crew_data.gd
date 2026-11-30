@@ -30,12 +30,25 @@ const CREW_STATE_TO_STRING : Dictionary[CrewState, String] = {
 static func _state_string(state : CrewState) -> String:
 	return CREW_STATE_TO_STRING[state]
 
+const STATION_TO_CREW_STATE : Dictionary[CellData.CellType, CrewData.CrewState] = {
+	CellData.CellType.GENERATOR_STATION: CrewData.CrewState.GENERATOR,
+	CellData.CellType.SENSORS_STATION: CrewData.CrewState.SENSORS,
+	CellData.CellType.WEAPONS_STATION: CrewData.CrewState.SHIP_WEAPONS,
+	CellData.CellType.HELM_STATION: CrewData.CrewState.HELM,
+	CellData.CellType.AUX_SEAT: CrewData.CrewState.RESTRAINED,
+}
+static func _crew_state_from_station(station : CellData.CellType) -> CrewState:
+	if not STATION_TO_CREW_STATE.has(station):
+		return CrewState.IDLE
+	return STATION_TO_CREW_STATE[station]
+
 enum ActionType {
 	PASS,
 	UNSTRAP,
 	MAN_SYSTEM,
 	REPAIR,
 	STRAP_IN,
+	INTERACT, # objective
 	MOVE,
 	HUNKER,
 	SET_OVERWATCH,
@@ -50,6 +63,7 @@ const ACTION_TYPE_TO_STRING : Dictionary[ActionType, String] = {
 	ActionType.MAN_SYSTEM: "Man System",
 	ActionType.REPAIR: "Repair",
 	ActionType.STRAP_IN: "Strap In",
+	ActionType.INTERACT: "Interact",
 	ActionType.MOVE: "Move",
 	ActionType.HUNKER: "Hunker",
 	ActionType.SET_OVERWATCH : "Set Overwatch",
@@ -70,6 +84,7 @@ const ACTION_POINT_COST : Dictionary[ActionType, int] = {
 	ActionType.MAN_SYSTEM: 2,
 	ActionType.REPAIR: 2,
 	ActionType.STRAP_IN: 1,
+	ActionType.INTERACT: 2,
 	ActionType.MOVE: 1,
 	ActionType.HUNKER: 2,
 	ActionType.SET_OVERWATCH : 0,
@@ -90,11 +105,7 @@ var current_action :  ActionType = ActionType.PASS:
 		if OS.is_debug_build():
 			print(crew_name + " action from " + _action_string(current_action) + " to " + _action_string(value))
 		current_action = value
-var current_system : PhaseManager.SystemState = PhaseManager.SystemState.NONE:
-	set(value):
-		if OS.is_debug_build():
-			print(crew_name + " system from " + PhaseManager._system_string(current_system) + " to " + PhaseManager._system_string(value))
-		current_system = value
+
 var current_action_points : int = 2
 var current_cell : CellData = null
 var line_of_sight_targets : Array[CrewData] = []
@@ -102,8 +113,9 @@ var max_health : float = BASE_HEALTH
 var current_health : float = 0.0
 var current_item : GameData.ItemType = GameData.ItemType.NO_ITEM
 var current_ammo : int = 0
+var has_objective : bool = false
 var current_kills : Array[CrewData] = []
-var current_encumberance : float = 0.0
+#var current_encumberance : float = 0.0
 
 var stats : Dictionary[GameData.StatType, float] = {
 	GameData.StatType.HEALTH: 0.0, # current/max modifies effectiveness
@@ -120,6 +132,7 @@ var id : String = ""
 var portrait_index : int = 0
 var level : int = 0
 var xp : float = 0.0
+
 #var inventory : Dictionary[GameData.ItemType, int] = {
 #	GameData.ItemType.PISTOL : 1,
 #	GameData.ItemType.AMMO_PISTOL : 70,

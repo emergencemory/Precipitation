@@ -21,10 +21,11 @@ signal request_delete_profile(profile_id : String)
 signal request_overlay(overlay_type : UIManager.OverlayType, context : Dictionary)
 signal request_sfx(sfx_type : GameManager.SFXType)
 signal inventory_changed(current_profile : Dictionary)
-signal request_equip(crew_data : CrewData, item_type : GameData.ItemType)
+signal request_equip(crew_data : CrewData, item_type : GameData.ItemType, is_player : bool)
 signal select_crew(crew_data : CrewData)
 signal prep_crew_reposition(crew_data : CrewData, target_coords : Vector2i)
-signal crew_position_changed
+signal prep_crew_position_changed
+signal toggle_proceed_button_disable(disable : bool)
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -47,7 +48,8 @@ func _init_signals() -> void:
 	request_overlay.emit(UIManager.OverlayType.NONE, {})
 	request_sfx.emit(GameManager.SFXType.NONE)
 	inventory_changed.emit({})
-	request_equip.emit(null, GameData.ItemType.NO_ITEM)
+	request_equip.emit(null, GameData.ItemType.NO_ITEM, false)
 	select_crew.emit(null)
 	prep_crew_reposition.emit(null, Vector2i.ZERO)
-	crew_position_changed.emit()
+	prep_crew_position_changed.emit()
+	toggle_proceed_button_disable.emit(false)

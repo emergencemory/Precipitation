@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dncakuvywp28i"]
+
+[ext_resource type="Texture2D" uid="uid://dnnxkcppd0kwq" path="res://actor/4_direction_spritesheet_2.png" id="1_j4obv"]
+
+[node name="Pawn" type="Node2D" unique_id=1179896644]
+
+[node name="4DirectionSpritesheet" type="Sprite2D" parent="." unique_id=553508336]
+texture = ExtResource("1_j4obv")
+hframes = 3
+vframes = 4
+frame = 1

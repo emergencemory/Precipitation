@@ -36,9 +36,15 @@ func has_restraint() -> bool:
 		CellType.WEAPONS_STATION
 	]
 
+func is_system() -> bool:
+	return cell_type in [
+		CellType.GENERATOR_STATION, 
+		CellType.SENSORS_STATION, 
+		CellType.HELM_STATION, 
+		CellType.WEAPONS_STATION
+	]
 
-
-func _is_walkable() -> bool:
+func is_walkable() -> bool:
 	return structure_type == StructureType.FLOOR
 
 func blocks_los() -> bool:

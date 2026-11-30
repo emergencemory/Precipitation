@@ -57,3 +57,22 @@ static func from_blueprint(structure_rows : Array[String], station_rows : Array[
 			ship.cell_map[pos] = cell
 
 	return ship
+
+func get_unoccupied_cell_of_type(cell_type : CellData.CellType) -> CellData:
+	for cell : CellData in cells:
+		if cell.cell_type == cell_type and cell.crew_member == null:
+			return cell
+	return null
+
+func place_crew_member_in_cell(crew_member : CrewData, cell : CellData) -> Dictionary:
+	var existing_occupant : CrewData = cell.crew_member
+	var former_cell : CellData = crew_member.current_cell
+	cell.crew_member = crew_member
+	crew_member.current_cell = cell
+	crew_member.current_state = CrewData._crew_state_from_station(cell.cell_type)
+	if OS.is_debug_build():
+		print("Crew member " + crew_member.crew_name + " placed in cell " + str(cell.coords))
+	return {
+		"existing_occupant" : existing_occupant,
+		"former_cell" : former_cell
+	}

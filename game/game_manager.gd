@@ -66,6 +66,7 @@ var match_manager : MatchManager = null
 var input_manager : InputManager = null
 var ui_manager : UIManager = null
 var current_profile : Dictionary = {}
+var opponent_profile : Dictionary = {}
 
 func _ready() -> void:
 	#if OS.is_debug_build():
@@ -108,7 +109,9 @@ func _ready() -> void:
 	err = SignalBus.request_equip.connect(equip_crew_member_item) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("GameManager failed to connect request equip from signal bus.")
-	
+	err = SignalBus.prep_crew_reposition.connect(_on_prep_crew_reposition) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request prep crew reposition from signal bus.")
 
 	current_profile = ProfileModule.initialize()
 
@@ -133,7 +136,7 @@ func reset_game_state() -> void:
 	match_manager = MatchManager.new()
 	add_child(match_manager)
 	match_manager.name = "MatchManager"
-	_init_crew_positions()
+	opponent_profile = GameData.PROFILE_TEMPLATE.duplicate(true)
 	#ui_manager.initialize(input_manager)
 	_on_request_music_track(MusicTrack.SHIPYARD)
 
@@ -155,9 +158,14 @@ func _on_request_game_state(state: GameState) -> void:
 		GameState.IN_GAME:
 			if not is_instance_valid(ui_manager) or not is_instance_valid(match_manager):
 				reset_game_state()
+			# Build ships, cells, crew assignments
+			match_manager._on_request_match_state(MatchManager.MatchState.PREP, context)
+			_init_crew_positions(true)
+			_init_crew_positions(false)
+			context["ship_data"] = match_manager.own_ship
 			ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
 			ui_manager._on_request_overlay(UIManager.OverlayType.PREP, context)
-			match_manager._on_request_match_state(MatchManager.MatchState.PREP, context)
+			
 			
 	current_game_state = state
 	ui_manager.game_state_changed(state, context)
@@ -221,13 +229,28 @@ func _on_match_over() -> void:
 	match_manager._on_request_match_state(MatchManager.MatchState.SUMMARY, context)
 	ui_manager._on_request_overlay(UIManager.OverlayType.SUMMARY, context)
 
-func _init_crew_positions() -> void:
+func _init_crew_positions(is_player : bool = true) -> void:
 	var helm_ranking : Array[CrewData] = []
 	var ship_weapons_ranking : Array[CrewData] = []
 	var sensors_ranking : Array[CrewData] = []
 	var generator_ranking : Array[CrewData] = []
 	var all_holding_pistol : bool = true
-	for _crew_data : Variant in current_profile.get("crew", []):
+	var ship : ShipData = null
+	var crew : Array[CrewData] = []
+	var inventory : Dictionary = {}
+	if is_player:
+		crew = match_manager.own_crew #current_profile.get("crew", [])
+		inventory = current_profile.get("inventory", {})
+		ship = match_manager.own_ship
+	else:
+		crew = match_manager.other_crew#opponent_profile.get("crew", [])
+		inventory = opponent_profile.get("inventory", {})
+		ship = match_manager.other_ship
+	if ship == null or crew == [] or inventory == {}:
+		if OS.is_debug_build():
+			printerr("Invalid ship: ", ship, " crew: ", crew, " or inventory: ", inventory)
+		return
+	for _crew_data : Variant in crew:
 		if not _crew_data is CrewData:
 			if OS.is_debug_build():
 				printerr("Invalid crew data: ", _crew_data)
@@ -242,57 +265,125 @@ func _init_crew_positions() -> void:
 	helm_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
 		return a.stats[GameData.StatType.HELMESMANSHIP] > b.stats[GameData.StatType.HELMESMANSHIP])
 	helm_ranking[0].current_state = CrewData.CrewState.HELM
+	var new_cell : CellData = ship.get_unoccupied_cell_of_type(CellData.CellType.HELM_STATION)
+	var _displaced_dict : Dictionary = ship.place_crew_member_in_cell(helm_ranking[0], new_cell)
+	if OS.is_debug_build():
+		for value : Variant in _displaced_dict.values():
+			if value != null:
+				printerr("Displaced dict not empty for init helm: ", value)
 	ship_weapons_ranking.erase(helm_ranking[0])
 	sensors_ranking.erase(helm_ranking[0])
 	generator_ranking.erase(helm_ranking[0])
 	ship_weapons_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
 		return a.stats[GameData.StatType.SHIP_WEAPONS] > b.stats[GameData.StatType.SHIP_WEAPONS])
 	ship_weapons_ranking[0].current_state = CrewData.CrewState.SHIP_WEAPONS
+	new_cell = ship.get_unoccupied_cell_of_type(CellData.CellType.WEAPONS_STATION)
+	_displaced_dict = ship.place_crew_member_in_cell(ship_weapons_ranking[0], new_cell)
+	if OS.is_debug_build():
+		for value : Variant in _displaced_dict.values():
+			if value != null:
+				printerr("Displaced dict not empty for init ship weapons: ", value)
 	sensors_ranking.erase(ship_weapons_ranking[0])
 	generator_ranking.erase(ship_weapons_ranking[0])
 	sensors_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
 		return a.stats[GameData.StatType.SENSORS] > b.stats[GameData.StatType.SENSORS])
 	sensors_ranking[0].current_state = CrewData.CrewState.SENSORS
+	new_cell = ship.get_unoccupied_cell_of_type(CellData.CellType.SENSORS_STATION)
+	_displaced_dict = ship.place_crew_member_in_cell(sensors_ranking[0], new_cell)
 	generator_ranking.erase(sensors_ranking[0])
+	if OS.is_debug_build():
+		for value : Variant in _displaced_dict.values():
+			if value != null:
+				printerr("Displaced dict not empty for init sensors: ", value)
 	generator_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
 		return a.stats[GameData.StatType.GENERATORS] > b.stats[GameData.StatType.GENERATORS])
 	generator_ranking[0].current_state = CrewData.CrewState.GENERATOR
+	new_cell = ship.get_unoccupied_cell_of_type(CellData.CellType.GENERATOR_STATION)
+	_displaced_dict = ship.place_crew_member_in_cell(generator_ranking[0], new_cell)
+	if OS.is_debug_build():
+		for value : Variant in _displaced_dict.values():
+			if value != null:
+				printerr("Displaced dict not empty for init generator: ", value)
 	generator_ranking.remove_at(0)
 	for remaining_crew : CrewData in generator_ranking:
 		remaining_crew.current_state = CrewData.CrewState.RESTRAINED
+		new_cell = ship.get_unoccupied_cell_of_type(CellData.CellType.AUX_SEAT)
+		_displaced_dict = ship.place_crew_member_in_cell(remaining_crew, new_cell)
+		if OS.is_debug_build():
+			for value : Variant in _displaced_dict.values():
+				if value != null:
+					printerr("Displaced dict not empty for init aux seat: ", value)
+
 	if all_holding_pistol:
 		helm_ranking.sort_custom(func(a : CrewData, b : CrewData) -> bool:
 			return a.stats[GameData.StatType.MARKSMANSHIP] > b.stats[GameData.StatType.MARKSMANSHIP])
-		for battle_rifle : int in current_profile.get("inventory", {}).get(GameData.ItemType.BATTLE_RIFLE, 0):
+		for battle_rifle : int in inventory.get(GameData.ItemType.BATTLE_RIFLE, 0):
 			var crew_data : CrewData = helm_ranking.pop_front()
 			if is_instance_valid(crew_data):
-				equip_crew_member_item(crew_data, GameData.ItemType.BATTLE_RIFLE)
-		for carbine : int in current_profile.get("inventory", {}).get(GameData.ItemType.CARBINE, 0):
+				equip_crew_member_item(crew_data, GameData.ItemType.BATTLE_RIFLE, is_player)
+		for carbine : int in inventory.get(GameData.ItemType.CARBINE, 0):
 			var crew_data : CrewData = helm_ranking.pop_front()
 			if is_instance_valid(crew_data):
-				equip_crew_member_item(crew_data, GameData.ItemType.CARBINE)
-		for shotgun : int in current_profile.get("inventory", {}).get(GameData.ItemType.SHOTGUN, 0):
+				equip_crew_member_item(crew_data, GameData.ItemType.CARBINE, is_player)
+		for shotgun : int in inventory.get(GameData.ItemType.SHOTGUN, 0):
 			var crew_data : CrewData = helm_ranking.pop_front()
 			if is_instance_valid(crew_data):
-				equip_crew_member_item(crew_data, GameData.ItemType.SHOTGUN)
-		for smg : int in current_profile.get("inventory", {}).get(GameData.ItemType.SMG, 0):
+				equip_crew_member_item(crew_data, GameData.ItemType.SHOTGUN, is_player)
+		for smg : int in inventory.get(GameData.ItemType.SMG, 0):
 			var crew_data : CrewData = helm_ranking.pop_front()
 			if is_instance_valid(crew_data):
-				equip_crew_member_item(crew_data, GameData.ItemType.SMG)
+				equip_crew_member_item(crew_data, GameData.ItemType.SMG, is_player)
 
-func equip_crew_member_item(crew_data : CrewData, item : GameData.ItemType) -> void:
+func equip_crew_member_item(crew_data : CrewData, item : GameData.ItemType, is_player : bool = true) -> void:
+	var inventory : Dictionary = {}	
+	if not is_player:
+		inventory = opponent_profile.get("inventory", {})
+	else:
+		inventory = current_profile.get("inventory", {})
 	var old_item : GameData.ItemType  = crew_data.current_item
 	if item == old_item:
 		if OS.is_debug_build():
 			print("Same item already equipped.")
 		return
-	if current_profile.get("inventory", {}).get(item, 0) < 1:
+	if inventory.get(item, 0) < 1:
 		printerr("Item not present in inventory.")
 		return
-	current_profile["inventory"][item] -= 1
+	inventory[item] -= 1
 	crew_data.equip_item(item)
 	crew_data.reload_current_item()
-	if current_profile["inventory"].get(old_item, -1) == -1:
-		current_profile["inventory"][old_item] = 0
-	current_profile["inventory"][old_item] += 1
-	SignalBus.inventory_changed.emit(current_profile)
+	if inventory.get(old_item, -1) == -1:
+		inventory[old_item] = 0
+	inventory[old_item] += 1
+	if is_player:
+		SignalBus.inventory_changed.emit(current_profile)
+
+
+func _on_prep_crew_reposition(crew_data : CrewData, target_coords : Vector2i) -> void:
+	if not is_instance_valid(match_manager) or match_manager.own_ship == null:
+		return
+	var target_cell : CellData = match_manager.own_ship.get_cell(target_coords)
+	if target_cell == null or not target_cell.is_walkable():
+		_on_request_sfx(SFXType.INVALID)
+		return
+
+	var origin_cell : CellData = crew_data.current_cell
+	if origin_cell == target_cell:
+		return
+
+	var displaced_crew : CrewData = target_cell.crew_member
+
+	# Assign moving crew to target cell
+	var _displace_dict : Dictionary = match_manager.own_ship.place_crew_member_in_cell(crew_data, target_cell)
+
+	# Vacate origin cell or swap displaced occupant into origin cell
+	if origin_cell != null:
+		if displaced_crew != null:
+			_displace_dict = match_manager.own_ship.place_crew_member_in_cell(displaced_crew, origin_cell)
+		else:
+			origin_cell.crew_member = null
+	elif displaced_crew != null:
+		displaced_crew.current_cell = null
+		displaced_crew.current_state = CrewData.CrewState.IDLE
+
+	_on_request_sfx(SFXType.CLICK_TAP_2)
+	SignalBus.prep_crew_position_changed.emit()

@@ -94,6 +94,9 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect select button.")
 	crew_data_ref = crew_data
+	err = SignalBus.prep_crew_position_changed.connect(_on_crew_position_changed) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect prep crew position changed from signal bus.")
 
 	#_clear_inventory()
 	#for item_type : GameData.ItemType in crew_data.inventory:
@@ -182,6 +185,14 @@ func _update_ap(ap_remaining : int = 2) -> void:
 		ap_1.texture = AP_AVAIL_TEXTURE
 		ap_2.texture = AP_AVAIL_TEXTURE
 
+
+func _on_crew_position_changed() -> void:
+	if not is_instance_valid(crew_data_ref):
+		if OS.is_debug_build():
+			printerr("CrewData is invalid")
+		return
+	_update_overlay(crew_data_ref)
+
 func _update_overlay(crew_data : CrewData = null) -> void:
 	if not is_instance_valid(crew_data):
 		if OS.is_debug_build():
@@ -220,26 +231,28 @@ func _update_overlay(crew_data : CrewData = null) -> void:
 			match crew_data.current_action:
 				CrewData.ActionType.UNSTRAP:
 					overlay.texture = UIManager.UNBUCKLE_ICON
-				CrewData.ActionType.PASS, CrewData.ActionType.MAN_SYSTEM, CrewData.ActionType.TAKE_DAMAGE:
-					match crew_data.current_system:
-						PhaseManager.SystemState.NONE:
+				CrewData.ActionType.PASS:
+					overlay.texture = UIManager.SKIP_ICON
+				CrewData.ActionType.MAN_SYSTEM:
+					match crew_data.current_cell.cell_type:
+						CellData.CellType.AUX_SEAT:
 							overlay.texture = UIManager.UNBUCKLE_ICON
-						PhaseManager.SystemState.GENERATOR:
+						CellData.CellType.GENERATOR_STATION:
 							overlay.texture = UIManager.GENERATOR_ICON
-						PhaseManager.SystemState.SENSORS:
+						CellData.CellType.SENSORS_STATION:
 							overlay.texture = UIManager.SENSOR_ICON
-						PhaseManager.SystemState.HELM:
+						CellData.CellType.HELM_STATION:
 							overlay.texture = UIManager.PILOT_ICON
-						PhaseManager.SystemState.WEAPONS:
+						CellData.CellType.WEAPONS_STATION:
 							overlay.texture = UIManager.CROSSHAIR_ICON
-						PhaseManager.SystemState.BOARDING:
-							if crew_data.current_action == CrewData.ActionType.TAKE_DAMAGE:
-								overlay.texture = null
-							elif CrewData.ActionType.PASS:
-								overlay.texture = UIManager.SKIP_ICON
-							else:
-								if OS.is_debug_build():
-									printerr("Manning invalid system")
+						_:
+							if OS.is_debug_build():
+								printerr("Invalid cell type for man system")
+
+				CrewData.ActionType.TAKE_DAMAGE:
+					portrait.modulate = Color(15, 15, 15, 15)
+					var new_tween : Tween = create_tween()
+					var _property_tweener : PropertyTweener = new_tween.tween_property(portrait, "modulate", Color(1, 1, 1, 1), 0.5)
 				CrewData.ActionType.REPAIR:
 					overlay.texture = UIManager.GEAR_ICON
 				CrewData.ActionType.STRAP_IN:
@@ -313,7 +326,7 @@ func _request_equip(id : int) -> void:
 			if OS.is_debug_build():
 				printerr("Invalid equip item id: ", id)
 			return
-	SignalBus.request_equip.emit(crew_data_ref, item_type)
+	SignalBus.request_equip.emit(crew_data_ref, item_type, true)
 
 #TODO disable in boarding phase when not this member's turn
 func _on_selected() -> void:
@@ -340,6 +353,8 @@ func _on_select_crew(crew_data : CrewData) -> void:
 	if crew_data.id != crew_data_ref.id:
 		select_button.set_pressed_no_signal(false)
 		return
-	#select_button.set_pressed_no_signal(true)
+	select_button.set_pressed_no_signal(true)
+	
 	if OS.is_debug_build():
 		print("Crewcard on select crew: Crew member selected: " + crew_data_ref.crew_name)
+

@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://dm8ptc6est1xa" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Consoles.png" id="19_t880j"]
 [ext_resource type="Texture2D" uid="uid://bnundbpk7f6i5" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_chest2.png" id="20_54ccj"]
 [ext_resource type="Texture2D" uid="uid://dgbbd78ld8gdn" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_computer.png" id="21_amtqs"]
+[ext_resource type="PackedScene" uid="uid://dncakuvywp28i" path="res://actor/pawn.tscn" id="22_uqbmn"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
 texture = ExtResource("1_ig7r5")
@@ -1907,3 +1908,6 @@ custom_minimum_size = Vector2(60, 60)
 custom_maximum_size = Vector2(60, 60)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Pawn" parent="." unique_id=1179896644 instance=ExtResource("22_uqbmn")]
+position = Vector2(329, 364)
