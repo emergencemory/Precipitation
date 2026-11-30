@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://b3qrlg8t4humb" path="res://map/Walls/lined_wall_atlas.png" id="1_ig7r5"]
 [ext_resource type="Script" uid="uid://1kvry675gh50" path="res://map/map.gd" id="2_uqbmn"]
 [ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="3_6nm6m"]
+[ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="3_s5gqg"]
 [ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="4_s5gqg"]
 [ext_resource type="Texture2D" uid="uid://7kwe0lth67k8" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A1.png" id="5_4yuh0"]
 [ext_resource type="Texture2D" uid="uid://bo28o2e36hlf2" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A2.png" id="6_txrng"]
@@ -21,7 +22,6 @@
 [ext_resource type="Texture2D" uid="uid://dm8ptc6est1xa" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Consoles.png" id="19_t880j"]
 [ext_resource type="Texture2D" uid="uid://bnundbpk7f6i5" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_chest2.png" id="20_54ccj"]
 [ext_resource type="Texture2D" uid="uid://dgbbd78ld8gdn" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_computer.png" id="21_amtqs"]
-[ext_resource type="PackedScene" uid="uid://dncakuvywp28i" path="res://actor/pawn.tscn" id="22_uqbmn"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
 texture = ExtResource("1_ig7r5")
@@ -171,12 +171,26 @@ sources/3 = SubResource("TileSetAtlasSource_pi7e5")
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_4gv14"]
 
 [node name="MapBlueShip" type="TileMapLayer" unique_id=1453585121]
+z_index = 1
 tile_map_data = PackedByteArray("AAAAAAQAAAABAAIAAAAIAAEAAAACAAEAAAAKAAIAAAABAAIAAAANAAIAAAADAAMAAAAOAAIAAAACAAAAAAAAAAEAAAACAAIAAAAAAAIAAAABAAIAAAAAAAMAAAABAAIAAAAAAAUAAAABAAIAAAAAAAYAAAABAAIAAAAAAAcAAAABAAIAAAAAAAgAAAADAAMAAAABAAAAAAACAAIAAAABAAEAAAABAAEAAAABAAgAAAAAAAAAAAABAAkAAAADAAMAAAACAAAAAAACAAEAAAACAAkAAAACAAEAAAADAAAAAAACAAEAAAADAAkAAAACAAEAAAAEAAAAAAACAAEAAAAEAAkAAAACAAEAAAAFAAAAAAACAAEAAAAFAAkAAAACAAEAAAAGAAAAAAACAAEAAAAGAAkAAAACAAEAAAAHAAAAAAAAAAAAAAAHAAEAAAADAAMAAAAHAAgAAAACAAIAAAAHAAkAAAABAAEAAAAIAAgAAAACAAEAAAAJAAEAAAACAAEAAAAJAAgAAAACAAEAAAAKAAAAAAACAAIAAAAKAAEAAAABAAAAAAAKAAMAAAABAAMAAAAKAAYAAAAAAAIAAAAKAAcAAAABAAIAAAAKAAgAAAABAAAAAAAKAAkAAAADAAMAAAALAAAAAAACAAEAAAALAAkAAAACAAEAAAAMAAAAAAACAAEAAAAMAAkAAAACAAEAAAANAAAAAAAAAAAAAAANAAEAAAABAAIAAAANAAcAAAACAAIAAAANAAgAAAABAAIAAAANAAkAAAABAAEAAAAOAAMAAAABAAMAAAAOAAYAAAAAAAIAAAAOAAcAAAADAAEAAAAPAAIAAAACAAEAAAAPAAcAAAACAAEAAAAQAAIAAAACAAEAAAAQAAcAAAACAAEAAAARAAIAAAACAAEAAAARAAcAAAACAAEAAAASAAIAAAACAAEAAAASAAcAAAACAAEAAAATAAIAAAACAAEAAAATAAcAAAACAAEAAAAUAAIAAAAAAAAAAAAUAAMAAAADAAMAAAAUAAYAAAACAAIAAAAUAAcAAAABAAEAAAAVAAMAAAACAAEAAAAVAAYAAAACAAEAAAAWAAMAAAAAAAAAAAAWAAQAAAABAAIAAAAWAAUAAAABAAIAAAAWAAYAAAABAAEAAAA=")
 tile_set = SubResource("TileSet_v0d41")
 script = ExtResource("2_uqbmn")
 
+[node name="Stars" type="Parallax2D" parent="." unique_id=146392874]
+z_index = -2
+repeat_size = Vector2(2048, 2048)
+repeat_times = 6
+
+[node name="Sprite2D" type="Sprite2D" parent="Stars" unique_id=56425161]
+texture_repeat = 2
+texture = ExtResource("3_s5gqg")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 2048)
+
 [node name="BlueShipRight" type="Sprite2D" parent="." unique_id=1859183887]
 show_behind_parent = true
+z_index = -1
 position = Vector2(685, 296.99997)
 scale = Vector2(5, 5)
 texture = ExtResource("3_6nm6m")
@@ -184,6 +198,7 @@ texture = ExtResource("3_6nm6m")
 [node name="GreenShipRight" type="Sprite2D" parent="." unique_id=656407606]
 visible = false
 show_behind_parent = true
+z_index = -1
 position = Vector2(317, 9)
 rotation = 1.5707964
 scale = Vector2(5, 5)
@@ -1908,6 +1923,3 @@ custom_minimum_size = Vector2(60, 60)
 custom_maximum_size = Vector2(60, 60)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
-
-[node name="Pawn" parent="." unique_id=1179896644 instance=ExtResource("22_uqbmn")]
-position = Vector2(329, 364)

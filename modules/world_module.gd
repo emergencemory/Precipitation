@@ -12,34 +12,34 @@ const DIRECTIONS = [
 	Vector2i(-1,-1),
 ]
 const CARDINALS : Array[Vector2i] = [
-	Vector2i(-1, 0), #SW
-	Vector2i(1, 0), #NE
-	Vector2i(0, -1), #NW
-	Vector2i(0, 1) #SE
+	Vector2i(-1, 0), #W .LEFT
+	Vector2i(1, 0), #E .RIGHT
+	Vector2i(0, -1), #N .UP
+	Vector2i(0, 1) #S .DOWN
 ]
 
 ## Directional bits
-const NE : int = 1 << 0
-const SE : int = 1 << 1
-const NW : int = 1 << 2
-const SW : int = 1 << 3
+const E : int = 1 << 0
+const S : int = 1 << 1
+const N : int = 1 << 2
+const W : int = 1 << 3
 
 const BIT_TO_DIR : Dictionary[int, Array] = {
-	NE: [Vector2i(1, 0)],
-	SE: [Vector2i(0, 1)],
-	NW: [Vector2i(0, -1)],
-	SW: [Vector2i(-1, 0)],
-	NE | SW: [Vector2i(1, 0), Vector2i(-1, 0)],
-	NW | SE: [Vector2i(0, -1), Vector2i(0, 1)],
-	NE | SE: [Vector2i(1, 0), Vector2i(0, 1)],
-	NE | NW: [Vector2i(1, 0), Vector2i(0, -1)],
-	SE | SW: [Vector2i(0, 1), Vector2i(-1, 0)],
-	NW | SW: [Vector2i(0, -1), Vector2i(-1, 0)],
-	NE | SE | SW: [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)],
-	NE | NW | SW: [Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)],
-	NE | NW | SE: [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)],
-	NW | SE | SW: [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)],
-	NE | SE | NW | SW: [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)],
+	E: [Vector2i(1, 0)],
+	S: [Vector2i(0, 1)],
+	N: [Vector2i(0, -1)],
+	W: [Vector2i(-1, 0)],
+	E | W: [Vector2i(1, 0), Vector2i(-1, 0)],
+	N | S: [Vector2i(0, -1), Vector2i(0, 1)],
+	E | S: [Vector2i(1, 0), Vector2i(0, 1)],
+	E | N: [Vector2i(1, 0), Vector2i(0, -1)],
+	S | W: [Vector2i(0, 1), Vector2i(-1, 0)],
+	N | W: [Vector2i(0, -1), Vector2i(-1, 0)],
+	E | S | W: [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)],
+	E | N | W: [Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)],
+	E | N | S: [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)],
+	N | S | W: [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)],
+	E | S | N | W: [Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0)],
 }
 
 const INVALID_POS : Vector2i = Vector2i(-1000, -1000)
@@ -55,7 +55,7 @@ const CHUNK_DIAMETER : int = CHUNK_RADIUS * 2 + 1
 const GROUND_TILES_PER_CHUNK : int = CHUNK_DIAMETER * CHUNK_DIAMETER
 
 
-static func get_square_radius_neighbors(center: Vector2i, radius : int = 1) -> Array[Vector2i]:
+static func get_square_radius_Eighbors(center: Vector2i, radius : int = 1) -> Array[Vector2i]:
 	var result : Array[Vector2i] = []
 	var total_size : int = (radius * 2 + 1) * (radius * 2 + 1)
 	result.resize(total_size)
@@ -67,7 +67,7 @@ static func get_square_radius_neighbors(center: Vector2i, radius : int = 1) -> A
 			i += 1
 	return result
 
-static func get_ring_of_neighbors(center: Vector2i, radius : int = 1) -> Array[Vector2i]:
+static func get_ring_of_Eighbors(center: Vector2i, radius : int = 1) -> Array[Vector2i]:
 	var result : Array[Vector2i] = []
 	if radius <= 0:
 		return result
@@ -184,14 +184,14 @@ static func chunk_coord_to_center_highway_tile(chunk_coord: Vector2i) -> Vector2
 
 static func get_all_chunk_ground_tiles(chunk_coord: Vector2i, padding : int = 0) -> Array[Vector2i]:
 	var center_ground_tile : Vector2i = chunk_coord_to_center_ground_tile(chunk_coord)
-	var ground_tiles : Array[Vector2i] = get_square_radius_neighbors(center_ground_tile, CHUNK_RADIUS + padding)
+	var ground_tiles : Array[Vector2i] = get_square_radius_Eighbors(center_ground_tile, CHUNK_RADIUS + padding)
 	return ground_tiles
 
 
 
 static func get_all_chunk_highway_tiles(chunk_coord: Vector2i, padding : int = 0) -> Array[Vector2i]:
 	var center_highway_tile : Vector2i = chunk_coord_to_center_highway_tile(chunk_coord)
-	var highway_tiles : Array[Vector2i] = get_square_radius_neighbors(center_highway_tile, ceili(CHUNK_RADIUS * 0.5) + padding)
+	var highway_tiles : Array[Vector2i] = get_square_radius_Eighbors(center_highway_tile, ceili(CHUNK_RADIUS * 0.5) + padding)
 	return highway_tiles
 
 static func is_ground_tile_in_chunk(tile: Vector2i, chunk: Vector2i) -> bool:
@@ -210,13 +210,13 @@ static func is_ground_tile_in_chunk(tile: Vector2i, chunk: Vector2i) -> bool:
 static func _direction_bit(dir:Vector2i) -> int:
 	match dir:
 		Vector2i(1,0):
-			return NE
+			return E
 		Vector2i(-1,0):
-			return SW
+			return W
 		Vector2i(0,1):
-			return SE
+			return S
 		Vector2i(0,-1):
-			return NW
+			return N
 
 	return 0
 
@@ -225,8 +225,8 @@ static func _update_masks(cell_group : Array[Vector2i]) -> Dictionary[Vector2i, 
 	for cell in cell_group:
 		var mask : int = 0
 		for dir in CARDINALS:
-			var neighbor : Vector2i = cell + dir
-			if cell_group.has(neighbor):
+			var Eighbor : Vector2i = cell + dir
+			if cell_group.has(Eighbor):
 				mask |= _direction_bit(dir)
 		cell_masks[cell] = mask
 	return cell_masks

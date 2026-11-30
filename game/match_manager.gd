@@ -1,6 +1,13 @@
 extends Node2D
 class_name MatchManager
 
+const BLUE_SHIP_SCENE : PackedScene = preload("res://map/map_blue_ship.tscn")
+const GREEN_SHIP_SCENE : PackedScene = preload("res://map/map_green_ship.tscn")
+const PAWN_SCENE : PackedScene = preload("res://actor/pawn.tscn")
+const TILE_SIZE : float = 60.0
+
+
+
 enum MatchState {
 	NONE,
 	PREP,
@@ -26,6 +33,13 @@ var own_crew : Array[CrewData] = []
 var other_crew : Array[CrewData] = []
 var own_ship : ShipData = null
 var other_ship : ShipData = null
+
+var own_ship_map_instance : Map = null
+var other_ship_map_instance : Map = null
+var docking_offset : Vector2i = Vector2i.ZERO
+
+var crew_pawn_lookup : Dictionary[CrewData, Pawn] = {}
+var world_cell_lookup : Dictionary[Vector2i, CellData] = {}
 
 var current_match_state : MatchState = MatchState.NONE
 
@@ -62,6 +76,13 @@ func reset_match_state() -> void:
 	turn_manager = TurnManager.new()
 	add_child(turn_manager)
 	turn_manager.name = "TurnManager"
+	if is_instance_valid(own_ship_map_instance):
+		own_ship_map_instance.queue_free()
+		own_ship_map_instance = null
+	if is_instance_valid(other_ship_map_instance):
+		other_ship_map_instance.queue_free()
+		other_ship_map_instance = null
+
 
 
 func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> void :
@@ -90,8 +111,20 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 
 		MatchState.SYSTEM_PHASE:
 			phase_manager._on_request_system_state(PhaseManager.SystemState.GENERATOR) # start phase / turn manager / generate opponent crew / ship
+			own_ship_map_instance = BLUE_SHIP_SCENE.instantiate()
+			add_child(own_ship_map_instance)
+			own_ship_map_instance.name = "OwnShipMap"
+			own_ship_map_instance.initialize(own_ship)
 		MatchState.BOARDING_PHASE:
 			phase_manager._on_request_system_state(PhaseManager.SystemState.BOARDING) # sort turns by initiative / render other ship/crew
+			other_ship_map_instance = GREEN_SHIP_SCENE.instantiate()
+			add_child(other_ship_map_instance)
+			other_ship_map_instance.name = "OtherShipMap"
+			other_ship_map_instance.initialize(other_ship)
+			other_ship_map_instance.position = Vector2(-240.0, -600.0)
+			var side_roll : int = randi() % 2
+			if side_roll == 0:
+				other_ship_map_instance.position.y *= -1
 		MatchState.SUMMARY:
 			phase_manager._on_request_system_state(PhaseManager.SystemState.NONE) # stop phase / turn manager
 			

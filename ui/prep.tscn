@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dxg0hfodormlb" path="res://ui/prep.gd" id="1_00ch7"]
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_cspq1"]
 [ext_resource type="PackedScene" uid="uid://wjyakj1fbbak" path="res://ui/prep_station.tscn" id="2_oxoq6"]
+[ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="3_11l1j"]
 [ext_resource type="PackedScene" uid="uid://5t4h2k06sbdy" path="res://ui/prep_stash.tscn" id="4_cspq1"]
 [ext_resource type="PackedScene" uid="uid://buiqr2svkf1c1" path="res://ui/prep_crew.tscn" id="5_11l1j"]
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="6_11l1j"]
@@ -27,6 +28,12 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_cspq1")
 script = ExtResource("1_00ch7")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=58648795]
+layout_mode = 2
+texture = ExtResource("3_11l1j")
+expand_mode = 3
+stretch_mode = 1
 
 [node name="PrepStation" parent="." unique_id=446333104 instance=ExtResource("2_oxoq6")]
 layout_mode = 2

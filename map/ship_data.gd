@@ -76,3 +76,7 @@ func place_crew_member_in_cell(crew_member : CrewData, cell : CellData) -> Dicti
 		"existing_occupant" : existing_occupant,
 		"former_cell" : former_cell
 	}
+
+func apply_world_offset(offset : Vector2i) -> void:
+	for cell : CellData in cells:
+		cell.world_coords = cell.coords + offset

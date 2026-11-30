@@ -21,7 +21,6 @@
 [ext_resource type="Texture2D" uid="uid://dm8ptc6est1xa" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Consoles.png" id="16_kb5w5"]
 [ext_resource type="Texture2D" uid="uid://bnundbpk7f6i5" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_chest2.png" id="17_rqrn2"]
 [ext_resource type="Texture2D" uid="uid://dgbbd78ld8gdn" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_computer.png" id="18_7ho10"]
-[ext_resource type="PackedScene" uid="uid://dncakuvywp28i" path="res://actor/pawn.tscn" id="22_xih1u"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
 texture = ExtResource("1_sjjp3")
@@ -172,6 +171,7 @@ sources/3 = SubResource("TileSetAtlasSource_pi7e5")
 
 [node name="MapGreenShip" type="TileMapLayer" unique_id=1453585121]
 self_modulate = Color(1, 1, 0.7882353, 1)
+z_index = 1
 tile_map_data = PackedByteArray("AAAAAAQAAAABAAIAAAAAAAEAAAACAAIAAAAAAAIAAAABAAIAAAAAAAMAAAABAAIAAAAAAAUAAAABAAIAAAAAAAYAAAABAAIAAAAAAAcAAAABAAIAAAAAAAgAAAADAAMAAAABAAEAAAADAAEAAAABAAgAAAACAAEAAAAKAAMAAAACAAEAAAAKAAYAAAACAAEAAAAUAAIAAAAAAAAAAAAUAAMAAAADAAMAAAAUAAYAAAACAAIAAAAUAAcAAAABAAEAAAAVAAMAAAACAAEAAAAVAAYAAAACAAEAAAAWAAMAAAAAAAAAAAAWAAQAAAABAAIAAAAWAAUAAAABAAIAAAAWAAYAAAABAAEAAAACAAEAAAACAAEAAAADAAEAAAACAAEAAAAEAAEAAAACAAEAAAAFAAEAAAABAAEAAAAFAAAAAAACAAIAAAAGAAAAAAACAAEAAAAHAAAAAAACAAEAAAAIAAAAAAACAAEAAAAJAAAAAAAAAAAAAAAJAAEAAAABAAIAAAACAAgAAAACAAEAAAADAAgAAAACAAEAAAAEAAgAAAACAAEAAAAFAAgAAAAAAAAAAAAFAAkAAAADAAMAAAAGAAkAAAACAAEAAAAHAAkAAAACAAEAAAAIAAkAAAACAAEAAAAJAAkAAAABAAEAAAAJAAgAAAABAAIAAAAJAAIAAAABAAIAAAAJAAMAAAADAAMAAAALAAMAAAACAAEAAAAJAAcAAAABAAIAAAAJAAYAAAACAAIAAAALAAYAAAACAAEAAAAMAAMAAAABAAEAAAAMAAIAAAACAAIAAAAMAAYAAAAAAAAAAAAMAAcAAAADAAMAAAANAAIAAAABAAEAAAANAAEAAAACAAIAAAANAAcAAAAAAAAAAAANAAgAAAADAAMAAAAOAAEAAAABAAEAAAAOAAAAAAACAAIAAAAPAAAAAAACAAEAAAAQAAAAAAACAAEAAAAOAAgAAAAAAAAAAAAOAAkAAAADAAMAAAAPAAkAAAACAAEAAAAQAAkAAAACAAEAAAARAAAAAAAAAAAAAAARAAEAAAADAAMAAAASAAEAAAACAAEAAAATAAEAAAAAAAAAAAATAAIAAAADAAMAAAATAAcAAAACAAIAAAATAAgAAAABAAEAAAASAAgAAAACAAEAAAARAAkAAAABAAEAAAARAAgAAAACAAIAAAA=")
 tile_set = SubResource("TileSet_v0d41")
 script = ExtResource("2_21p51")
@@ -179,12 +179,14 @@ script = ExtResource("2_21p51")
 [node name="BlueShipRight" type="Sprite2D" parent="." unique_id=1859183887]
 visible = false
 show_behind_parent = true
+z_index = -1
 position = Vector2(685, 296.99997)
 scale = Vector2(5, 5)
 texture = ExtResource("2_112ik")
 
 [node name="GreenShipRight" type="Sprite2D" parent="." unique_id=656407606]
 show_behind_parent = true
+z_index = -1
 position = Vector2(685, 297)
 rotation = 1.5707964
 scale = Vector2(5, 5)
@@ -1910,6 +1912,3 @@ custom_minimum_size = Vector2(60, 60)
 custom_maximum_size = Vector2(60, 60)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
-
-[node name="Pawn" parent="." unique_id=1179896644 instance=ExtResource("22_xih1u")]
-position = Vector2(1106, 431)
