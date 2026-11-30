@@ -28,6 +28,7 @@ var structure_type : StructureType = StructureType.EMPTY
 var crew_member : CrewData = null
 
 var world_coords : Vector2i = WorldModule.INVALID_POS
+var seat_orientation : Vector2i = Vector2i.ZERO
 
 func has_restraint() -> bool:
 	return cell_type in [

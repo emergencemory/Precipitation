@@ -2,7 +2,6 @@
 
 [ext_resource type="Texture2D" uid="uid://b3qrlg8t4humb" path="res://map/Walls/lined_wall_atlas.png" id="1_sjjp3"]
 [ext_resource type="Script" uid="uid://1kvry675gh50" path="res://map/map.gd" id="2_21p51"]
-[ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="2_112ik"]
 [ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="3_sjjp3"]
 [ext_resource type="Texture2D" uid="uid://7kwe0lth67k8" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A1.png" id="4_g0u07"]
 [ext_resource type="Texture2D" uid="uid://bo28o2e36hlf2" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A2.png" id="5_8lto5"]
@@ -176,14 +175,6 @@ tile_map_data = PackedByteArray("AAAAAAQAAAABAAIAAAAAAAEAAAACAAIAAAAAAAIAAAABAAI
 tile_set = SubResource("TileSet_v0d41")
 script = ExtResource("2_21p51")
 
-[node name="BlueShipRight" type="Sprite2D" parent="." unique_id=1859183887]
-visible = false
-show_behind_parent = true
-z_index = -1
-position = Vector2(685, 296.99997)
-scale = Vector2(5, 5)
-texture = ExtResource("2_112ik")
-
 [node name="GreenShipRight" type="Sprite2D" parent="." unique_id=656407606]
 show_behind_parent = true
 z_index = -1
@@ -323,6 +314,7 @@ hframes = 3
 vframes = 4
 
 [node name="SpacestationInsideC" type="Sprite2D" parent="." unique_id=2044256368]
+z_index = 2
 position = Vector2(1132.5, 477)
 texture = ExtResource("8_iqbtl")
 region_enabled = true
@@ -514,6 +506,7 @@ region_enabled = true
 region_rect = Rect2(0, 30.500378, 47.27324, 46.095303)
 
 [node name="!spaceshipComputer" type="Sprite2D" parent="." unique_id=1157290274]
+z_index = 2
 position = Vector2(1064.5, 475)
 texture = ExtResource("18_7ho10")
 region_enabled = true
@@ -524,6 +517,7 @@ position = Vector2(627, 315)
 zoom = Vector2(0.5, 0.5)
 
 [node name="GridContainer" type="GridContainer" parent="." unique_id=1454128879]
+visible = false
 offset_right = 1380.0
 offset_bottom = 600.0
 size_flags_horizontal = 0

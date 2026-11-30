@@ -9,14 +9,19 @@ const GREEN_OUTLINE_COLOR : Color = Color.RED
 const HIGHLIGHT_COLOR : Color = Color.WHITE
 
 @onready var actor_sprite: Sprite2D = $ActorSprite
-@onready var weapon_sprite: Sprite2D = $WeaponSprite
+@onready var weapon_sprite: Sprite2D = $ActorSprite/WeaponSprite
+@onready var name_label: Label = $Label
 
 var dir : Vector2i = Vector2i.DOWN
-var moving : bool = false
+var moving : bool = false:
+	set(value):
+		moving = value
+		if moving:
+			set_seated_offset(false)
 var iterate_forwards : bool = true
 var anim_timer : float = 0.0
 var outline_shader : ShaderMaterial = null
-var blue_team : bool = true:
+var blue_team : bool = false:
 	set(value):
 		blue_team = value
 		_set_outline_shader()
@@ -27,10 +32,12 @@ var highlighted : bool = false:
 		highlighted = value
 		_set_outline_shader()
 
+
+
 func _ready() -> void:
 	outline_shader = actor_sprite.material
 
-func _set_dir(_dir : Vector2i = Vector2i.DOWN)  -> void:
+func set_dir(_dir : Vector2i = Vector2i.DOWN)  -> void:
 	match _dir:
 		Vector2i.DOWN:
 			actor_sprite.frame = 1
@@ -54,7 +61,7 @@ func _set_dir(_dir : Vector2i = Vector2i.DOWN)  -> void:
 
 		_:
 			if OS.is_debug_build():
-				printerr("Pawn._set_dir: invalid direction: ", _dir)
+				printerr("Pawn.set_dir: invalid direction: ", _dir)
 			return
 	dir =  _dir
 
@@ -113,6 +120,9 @@ func _set_outline_shader() -> void:
 		else:
 			outline_shader.set_shader_parameter("outline_color", GREEN_OUTLINE_COLOR)
 
+func set_weapon(weapon : GameData.ItemType) -> void:
+	weapon_sprite.texture = GameData.ITEM_DATA[weapon][GameData.ItemAttribute.ICON]
+
 func damage_effect() -> void:
 	actor_sprite.self_modulate = Color(15, 15, 15, 15)
 	_set_team_color()
@@ -123,6 +133,7 @@ func _set_team_color() -> void:
 		to_color = BLUE_TEAM_COLOR
 	else:
 		to_color = GREEN_TEAM_COLOR
+		name_label.self_modulate = Color.RED
 	var new_tween : Tween = create_tween()
 	var _property_tweener : PropertyTweener = new_tween.tween_property(actor_sprite, "self_modulate", to_color, 0.25)
 
@@ -134,5 +145,18 @@ func die() -> void:
 	else:
 		rotation_degrees = 90.0
 	z_index = 0
+	name_label.self_modulate = Color(0.5, 0.5, 0.5, 0.5)
 	var new_tween : Tween = create_tween()
-	var _property_tweener : PropertyTweener = new_tween.tween_property(self, "modulate.a", 05, 2.0)
+	var _property_tweener : PropertyTweener = new_tween.tween_property(self, "modulate:a", 0.5, 2.0)
+
+
+func set_seated_offset(seated : bool) -> void:
+	actor_sprite.position.x = 0.0
+	if seated:
+		match dir:
+			Vector2i.DOWN, Vector2i.UP:
+				pass
+			Vector2i.LEFT:
+				actor_sprite.position.x = 15.0
+			Vector2i.RIGHT:
+				actor_sprite.position.x = -15.0

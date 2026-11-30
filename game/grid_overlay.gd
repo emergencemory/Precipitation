@@ -1,0 +1,139 @@
+extends Node2D
+class_name GridOverlay
+
+#TODO review this
+
+signal cell_hovered(world_coord : Vector2i, cell_data : CellData)
+signal cell_clicked(world_coord : Vector2i, cell_data : CellData)
+
+const TILE_SIZE : float = MatchManager.TILE_SIZE
+const HALF_TILE : Vector2 = Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5)
+
+const MOVE_FILL_COLOR : Color = Color(0.15, 0.55, 0.95, 0.22)
+const MOVE_BORDER_COLOR : Color = Color(0.35, 0.78, 1.0, 0.85)
+const ATTACK_FILL_COLOR : Color = Color(0.95, 0.22, 0.22, 0.28)
+const ATTACK_BORDER_COLOR : Color = Color(1.0, 0.35, 0.35, 0.9)
+const HOVER_COLOR : Color = Color(1.0, 1.0, 1.0, 0.9)
+const INVALID_HOVER_COLOR : Color = Color(1.0, 0.3, 0.3, 0.6)
+const PATH_COLOR : Color = Color(0.55, 0.92, 1.0, 0.9)
+
+var match_manager : MatchManager = null
+var hovered_coord : Vector2i = WorldModule.INVALID_POS
+
+# Active tactical overlays (keyed/stored in unified world_coords)
+var reachable_cells : Dictionary[Vector2i, int] = {} # world_coord -> step cost
+var targetable_cells : Dictionary[Vector2i, bool] = {}
+var preview_path : Array[Vector2i] = []
+
+func _ready() -> void:
+	z_index = 5
+	match_manager = get_parent() as MatchManager
+
+func _unhandled_input(event : InputEvent) -> void:
+	if not visible or not is_instance_valid(match_manager):
+		return
+
+	if event is InputEventMouseMotion:
+		var new_coord : Vector2i = match_manager.local_pos_to_world(get_local_mouse_position())
+		if new_coord != hovered_coord:
+			hovered_coord = new_coord
+			var cell : CellData = match_manager.get_world_cell(hovered_coord)
+			cell_hovered.emit(hovered_coord, cell)
+			queue_redraw()
+
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var cell : CellData = match_manager.get_world_cell(hovered_coord)
+		if cell != null:
+			cell_clicked.emit(hovered_coord, cell)
+			get_viewport().set_input_as_handled()
+
+# ==============================================================================
+# PUBLIC API FOR TURN MANAGER / HUD
+# ==============================================================================
+
+func set_move_range(cells_with_cost : Dictionary[Vector2i, int]) -> void:
+	reachable_cells = cells_with_cost
+	queue_redraw()
+
+func set_targetable_cells(coords_list : Array[Vector2i]) -> void:
+	targetable_cells.clear()
+	for c : Vector2i in coords_list:
+		targetable_cells[c] = true
+	queue_redraw()
+
+func set_preview_path(path : Array[Vector2i]) -> void:
+	preview_path = path
+	queue_redraw()
+
+func clear_overlays() -> void:
+	reachable_cells.clear()
+	targetable_cells.clear()
+	preview_path.clear()
+	queue_redraw()
+
+# ==============================================================================
+# RENDERING (Single Batched Draw Pass)
+# ==============================================================================
+
+func _draw() -> void:
+	if not is_instance_valid(match_manager):
+		return
+
+	# 1. Draw XCOM-style movement range fill + outer perimeter outline
+	for coord : Vector2i in reachable_cells:
+		var rect : Rect2 = _get_tile_rect(coord)
+		draw_rect(rect, MOVE_FILL_COLOR, true)
+		_draw_perimeter_edges(coord, rect, reachable_cells, MOVE_BORDER_COLOR, 2.0)
+
+	# 2. Draw attack / interactable target cells
+	for coord : Vector2i in targetable_cells:
+		var rect : Rect2 = _get_tile_rect(coord)
+		draw_rect(rect, ATTACK_FILL_COLOR, true)
+		draw_rect(rect.grow(-3.0), ATTACK_BORDER_COLOR, false, 2.0)
+
+	# 3. Draw breadcrumb movement path preview
+	if preview_path.size() >= 2:
+		var points := PackedVector2Array()
+		for coord : Vector2i in preview_path:
+			points.append(match_manager.world_to_local_pos(coord))
+		draw_polyline(points, PATH_COLOR, 3.0, true)
+		draw_circle(points[points.size() - 1], 6.0, PATH_COLOR)
+
+	# 4. Draw crisp corner brackets on hovered valid ship tile
+	var hovered_cell : CellData = match_manager.get_world_cell(hovered_coord)
+	if hovered_cell != null and hovered_cell.structure_type != CellData.StructureType.EMPTY:
+		var rect : Rect2 = _get_tile_rect(hovered_coord)
+		var bracket_color : Color = HOVER_COLOR if hovered_cell.is_walkable() else INVALID_HOVER_COLOR
+		_draw_corner_reticle(rect.grow(-2.0), bracket_color, 12.0, 2.5)
+
+func _get_tile_rect(world_coord : Vector2i) -> Rect2:
+	# world_to_local_pos() returns tile center via map_to_local(), so offset by HALF_TILE
+	var top_left : Vector2 = match_manager.world_to_local_pos(world_coord) - HALF_TILE
+	return Rect2(top_left, Vector2(TILE_SIZE, TILE_SIZE))
+
+# Draws borders only on edges adjacent to tiles outside the highlighted set
+func _draw_perimeter_edges(coord : Vector2i, rect : Rect2, active_set : Dictionary, color : Color, width : float) -> void:
+	var tl : Vector2 = rect.position
+	var tr : Vector2 = rect.position + Vector2(rect.size.x, 0.0)
+	var bl : Vector2 = rect.position + Vector2(0.0, rect.size.y)
+	var br : Vector2 = rect.end
+
+	if not active_set.has(coord + Vector2i.UP):
+		draw_line(tl, tr, color, width)
+	if not active_set.has(coord + Vector2i.DOWN):
+		draw_line(bl, br, color, width)
+	if not active_set.has(coord + Vector2i.LEFT):
+		draw_line(tl, bl, color, width)
+	if not active_set.has(coord + Vector2i.RIGHT):
+		draw_line(tr, br, color, width)
+
+func _draw_corner_reticle(rect : Rect2, color : Color, arm_len : float, width : float) -> void:
+	var tl : Vector2 = rect.position
+	var tr : Vector2 = rect.position + Vector2(rect.size.x, 0.0)
+	var bl : Vector2 = rect.position + Vector2(0.0, rect.size.y)
+	var br : Vector2 = rect.end
+
+	draw_polyline(PackedVector2Array([tl + Vector2(0, arm_len), tl, tl + Vector2(arm_len, 0)]), color, width)
+	draw_polyline(PackedVector2Array([tr + Vector2(-arm_len, 0), tr, tr + Vector2(0, arm_len)]), color, width)
+	draw_polyline(PackedVector2Array([bl + Vector2(0, -arm_len), bl, bl + Vector2(arm_len, 0)]), color, width)
+	draw_polyline(PackedVector2Array([br + Vector2(-arm_len, 0), br, br + Vector2(0, -arm_len)]), color, width)

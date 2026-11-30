@@ -4,7 +4,6 @@
 [ext_resource type="Script" uid="uid://1kvry675gh50" path="res://map/map.gd" id="2_uqbmn"]
 [ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="3_6nm6m"]
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="3_s5gqg"]
-[ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="4_s5gqg"]
 [ext_resource type="Texture2D" uid="uid://7kwe0lth67k8" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A1.png" id="5_4yuh0"]
 [ext_resource type="Texture2D" uid="uid://bo28o2e36hlf2" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A2.png" id="6_txrng"]
 [ext_resource type="Texture2D" uid="uid://d0olsw0lapanb" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_walls.png" id="7_12lwa"]
@@ -195,15 +194,6 @@ position = Vector2(685, 296.99997)
 scale = Vector2(5, 5)
 texture = ExtResource("3_6nm6m")
 
-[node name="GreenShipRight" type="Sprite2D" parent="." unique_id=656407606]
-visible = false
-show_behind_parent = true
-z_index = -1
-position = Vector2(317, 9)
-rotation = 1.5707964
-scale = Vector2(5, 5)
-texture = ExtResource("4_s5gqg")
-
 [node name="Floor" type="TileMapLayer" parent="." unique_id=481475067]
 show_behind_parent = true
 position = Vector2(-17, 11)
@@ -335,6 +325,7 @@ hframes = 3
 vframes = 4
 
 [node name="SpacestationInsideC" type="Sprite2D" parent="." unique_id=2044256368]
+z_index = 2
 position = Vector2(538.5, 476.49997)
 texture = ExtResource("11_a5xqp")
 region_enabled = true
@@ -525,6 +516,7 @@ region_enabled = true
 region_rect = Rect2(0, 30.500378, 47.27324, 46.095303)
 
 [node name="!spaceshipComputer" type="Sprite2D" parent="." unique_id=1157290274]
+z_index = 2
 position = Vector2(470.5, 474.49997)
 texture = ExtResource("21_amtqs")
 region_enabled = true
@@ -535,6 +527,7 @@ position = Vector2(627, 315)
 zoom = Vector2(0.5, 0.5)
 
 [node name="GridContainer" type="GridContainer" parent="." unique_id=1454128879]
+visible = false
 offset_right = 1380.0
 offset_bottom = 600.0
 size_flags_horizontal = 0

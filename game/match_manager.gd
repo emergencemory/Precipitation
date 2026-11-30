@@ -37,6 +37,7 @@ var other_ship : ShipData = null
 var own_ship_map_instance : Map = null
 var other_ship_map_instance : Map = null
 var docking_offset : Vector2i = Vector2i.ZERO
+var grid_overlay : GridOverlay = null
 
 var crew_pawn_lookup : Dictionary[CrewData, Pawn] = {}
 var world_cell_lookup : Dictionary[Vector2i, CellData] = {}
@@ -82,7 +83,14 @@ func reset_match_state() -> void:
 	if is_instance_valid(other_ship_map_instance):
 		other_ship_map_instance.queue_free()
 		other_ship_map_instance = null
-
+	world_cell_lookup.clear()
+	for pawn : Pawn in crew_pawn_lookup.values():
+		pawn.queue_free()
+	crew_pawn_lookup.clear()
+	docking_offset = Vector2i.ZERO
+	if is_instance_valid(grid_overlay):
+		grid_overlay.queue_free()
+		grid_overlay = null
 
 
 func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> void :
@@ -104,27 +112,40 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 					if _crew is CrewData:
 						var crew : CrewData = _crew
 						own_crew.append(crew)
-			own_ship = ShipData.from_blueprint(GameData.BLUE_SHIP_STRUCTURE, GameData.BLUE_SHIP_CELLS)
+			own_ship = ShipData.from_blueprint(GameData.BLUE_SHIP_STRUCTURE, GameData.BLUE_SHIP_CELLS, GameData.BLUE_SHIP_SEAT_DIR)
 			other_crew.clear()
 			other_crew = ProfileModule.fill_missing_crew(other_crew)
-			other_ship = ShipData.from_blueprint(GameData.GREEN_SHIP_STRUCTURE, GameData.GREEN_SHIP_CELLS)
+			other_ship = ShipData.from_blueprint(GameData.GREEN_SHIP_STRUCTURE, GameData.GREEN_SHIP_CELLS, GameData.GREEN_SHIP_SEAT_DIR)
 
 		MatchState.SYSTEM_PHASE:
-			phase_manager._on_request_system_state(PhaseManager.SystemState.GENERATOR) # start phase / turn manager / generate opponent crew / ship
 			own_ship_map_instance = BLUE_SHIP_SCENE.instantiate()
 			add_child(own_ship_map_instance)
 			own_ship_map_instance.name = "OwnShipMap"
 			own_ship_map_instance.initialize(own_ship)
-		MatchState.BOARDING_PHASE:
-			phase_manager._on_request_system_state(PhaseManager.SystemState.BOARDING) # sort turns by initiative / render other ship/crew
+			_rebuild_world_cell_map(false)
+			_spawn_pawns(own_crew, true)
+			 # start phase / turn manager / generate opponent crew / ship
+			_on_request_system_state(PhaseManager.SystemState.GENERATOR)
+			grid_overlay = GridOverlay.new()
+			add_child(grid_overlay)
+			grid_overlay.name = "GridOverlay"
+
+		MatchState.BOARDING_PHASE:	
 			other_ship_map_instance = GREEN_SHIP_SCENE.instantiate()
 			add_child(other_ship_map_instance)
 			other_ship_map_instance.name = "OtherShipMap"
 			other_ship_map_instance.initialize(other_ship)
-			other_ship_map_instance.position = Vector2(-240.0, -600.0)
+			var tile_offset : int = 10
 			var side_roll : int = randi() % 2
 			if side_roll == 0:
-				other_ship_map_instance.position.y *= -1
+				tile_offset *= -1
+			docking_offset = Vector2i(-4, tile_offset)
+			other_ship_map_instance.position = Vector2(docking_offset) * TILE_SIZE
+			_rebuild_world_cell_map(true)
+			_spawn_pawns(other_crew, false)
+			# sort turns by initiative / render other ship/crew
+			_on_request_system_state(PhaseManager.SystemState.BOARDING)
+
 		MatchState.SUMMARY:
 			phase_manager._on_request_system_state(PhaseManager.SystemState.NONE) # stop phase / turn manager
 			
@@ -133,3 +154,69 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 
 func _on_request_system_state(state : PhaseManager.SystemState) -> void:
 	phase_manager._on_request_system_state(state)
+
+func _spawn_pawns(roster : Array[CrewData], is_blue : bool) -> void:
+	for crew : CrewData in roster:
+		if not is_instance_valid(crew) or crew.current_state == CrewData.CrewState.DEAD:
+			continue
+		if crew.current_cell == null or crew_pawn_lookup.has(crew):
+			continue
+
+		var pawn : Pawn = PAWN_SCENE.instantiate() as Pawn
+		add_child(pawn)
+		pawn.blue_team = is_blue
+		pawn.z_index = 1
+		pawn.position = world_to_local_pos(crew.current_cell.world_coords)
+		pawn.name_label.text = crew.crew_name
+		crew_pawn_lookup[crew] = pawn
+		pawn.set_weapon(crew.current_item)
+		set_pawn_seated(true, pawn, crew.current_cell)
+
+func move_pawn_along_path(crew : CrewData, path_world_coords : Array[Vector2i]) -> void:
+	var pawn : Pawn = crew_pawn_lookup.get(crew, null)
+	if not is_instance_valid(pawn) or path_world_coords.is_empty():
+		return
+
+	pawn.moving = true
+	var tween : Tween = create_tween()
+	for step_coord : Vector2i in path_world_coords:
+		var step_dir : Vector2i = (step_coord - local_pos_to_world(pawn.position)).clamp(Vector2i(-1, -1), Vector2i(1, 1))
+		tween.tween_callback(pawn.set_dir.bind(step_dir))
+		tween.tween_property(pawn, "position", world_to_local_pos(step_coord), 0.16)
+	tween.tween_callback(func() -> void: pawn.moving = false)
+
+func set_pawn_seated(seated: bool, pawn : Pawn, cell : CellData) -> void:
+	pawn.set_dir(cell.seat_orientation)
+	if cell.cell_type == CellData.CellType.AUX_SEAT:
+		pawn.set_seated_offset(seated)
+
+## Helpers
+
+func get_world_cell(world_coord : Vector2i) -> CellData:
+	return world_cell_lookup.get(world_coord, null)
+
+# Grid coord to render pos
+func world_to_local_pos(world_coord : Vector2i) -> Vector2:
+	if is_instance_valid(own_ship_map_instance):
+		return own_ship_map_instance.map_to_local(world_coord)
+	return (Vector2(world_coord) + Vector2(0.5, 0.5)) * TILE_SIZE
+
+# Mouse Click to world coord
+func local_pos_to_world(local_pos : Vector2) -> Vector2i:
+	if is_instance_valid(own_ship_map_instance):
+		return own_ship_map_instance.local_to_map(own_ship_map_instance.to_local(to_global(local_pos)))
+	return Vector2i((local_pos / TILE_SIZE).floor())
+
+func _rebuild_world_cell_map(include_other_ship : bool) -> void:
+	world_cell_lookup.clear()
+	if own_ship != null:
+		own_ship.apply_world_offset(Vector2i.ZERO)
+		for cell : CellData in own_ship.cells:
+			if cell.structure_type != CellData.StructureType.EMPTY:
+				world_cell_lookup[cell.world_coords] = cell
+
+	if include_other_ship and other_ship != null:
+		other_ship.apply_world_offset(docking_offset)
+		for cell : CellData in other_ship.cells:
+			if cell.structure_type != CellData.StructureType.EMPTY:
+				world_cell_lookup[cell.world_coords] = cell

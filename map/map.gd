@@ -4,6 +4,10 @@ class_name Map
 @onready var grid_container: GridContainer = $GridContainer
 @onready var floor_layer: TileMapLayer = $Floor
 
+#TODO scroll/zoom
+@onready var camera_2d: Camera2D = $Camera2D
+
+
 var ship_data_ref : ShipData = null
 
 #TODO relevant signals

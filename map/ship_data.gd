@@ -17,7 +17,7 @@ func get_doors() -> Array[CellData]:
 			doors.append(cell)
 	return doors
 
-static func from_blueprint(structure_rows : Array[String], station_rows : Array[String]) -> ShipData:
+static func from_blueprint(structure_rows : Array[String], station_rows : Array[String], orientation_rows : Array[String]) -> ShipData:
 	var ship : ShipData = ShipData.new()
 	var err : Error = ship.cells.resize(GRID_WIDTH * GRID_HEIGHT) as Error
 	if err != OK:
@@ -27,6 +27,7 @@ static func from_blueprint(structure_rows : Array[String], station_rows : Array[
 	for y : int in range(GRID_HEIGHT):
 		var struct_row : String = structure_rows[y]
 		var station_row : String = station_rows[y]
+		var orientation_row : String = orientation_rows[y]
 		for x : int in range(GRID_WIDTH):
 			var idx : int = y * GRID_WIDTH + x
 			var pos : Vector2i = Vector2i(x, y)
@@ -52,6 +53,12 @@ static func from_blueprint(structure_rows : Array[String], station_rows : Array[
 					cell.structure_type = CellData.StructureType.FLOOR
 				_:
 					cell.cell_type = CellData.CellType.NONE
+			match orientation_row[x]:
+				"N": cell.seat_orientation = Vector2i.UP
+				"E": cell.seat_orientation = Vector2i.RIGHT
+				"S": cell.seat_orientation = Vector2i.DOWN
+				"W" : cell.seat_orientation = Vector2i.LEFT
+				_:   cell.seat_orientation = Vector2i.ZERO
 
 			ship.cells[idx] = cell
 			ship.cell_map[pos] = cell

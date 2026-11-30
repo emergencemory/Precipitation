@@ -83,7 +83,9 @@ func _refresh_board() -> void:
 			CellData.CellType.WEAPONS_STATION:
 				button.icon = UIManager.CROSSHAIR_ICON
 			
-
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		button.expand_icon = true
 		button.disabled = false
 		if cell.crew_member != null:
 			_add_portrait(button, cell.crew_member)
