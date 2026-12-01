@@ -64,18 +64,24 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 var crew_data_ref : CrewData = null#:
 	#set(value):
 	#	crew_data_ref = value
+
 	#	if select_button.pressed.is_connected(_on_selected):
 	#		select_button.pressed.disconnect(_on_selected)
 	#	var	err : Error = select_button.pressed.connect(_on_selected.bind(crew_data_ref)) as Error
 	#	if not err == Error.OK and OS.is_debug_build():
 	#		printerr("CrewCard failed to connect select button.")
 	#	if not is_instance_valid(crew_data_ref):
-	#		if OS.is_debug_build():
-	#			printerr("Invalid crew data assigned to crew card.")
+	#	if OS.is_debug_build():
+		#	printerr("Crew data assigned to crew card: ", value)
+var turn_manager_ref : TurnManager = null
 
-#func _ready() -> void:
-
-
+func _ready() -> void:
+	var err : Error = SignalBus.bind_turn_manager.connect(_on_bind_turn_manager) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect bind_turn_manager from signal bus.")
+	err = SignalBus.crew_state_changed.connect(_update_overlay) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect crew_state_changed from signal bus.")
 
 func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
 	if OS.is_debug_build():
@@ -90,9 +96,10 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 	err = SignalBus.select_crew.connect(_on_select_crew) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect select from SignalBus.")
-	err = select_button.pressed.connect(_on_selected) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect select button.")
+	if match_state != MatchManager.MatchState.BOARDING_PHASE:
+		err = select_button.pressed.connect(_on_selected) as Error
+		if not err == Error.OK and OS.is_debug_build():
+			printerr("CrewCard failed to connect select button.")
 	crew_data_ref = crew_data
 	err = SignalBus.prep_crew_position_changed.connect(_on_crew_position_changed) as Error
 	if not err == Error.OK and OS.is_debug_build():
@@ -135,11 +142,13 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 			init_label.visible = true
 			overlay.visible = true
 			level_up.visible = false
+			if match_state == MatchManager.MatchState.BOARDING_PHASE:
+				select_button.visible = false
 			_collapse()
 	#encumberance.value = crew_data.current_encumberance
 	#_color_encumberance()
 	_update_ap(crew_data.current_action_points)
-	_update_overlay(crew_data)
+	_update_overlay()
 	_update_stats(crew_data)
 
 	name_label.text = crew_data.crew_name
@@ -155,6 +164,50 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 #		fill_stylebox.bg_color = Color.html("a28a00d8")
 #	encumberance.add_theme_stylebox_override("fill", fill_stylebox)
 
+func _on_bind_turn_manager(turn_manager : TurnManager) -> void:
+	#if OS.is_debug_build():
+	#	print("Crew card bind turn manager called: ", get_parent().get_parent().get_parent().name)
+	if is_instance_valid(turn_manager_ref) and turn_manager_ref.initiative_order_updated.is_connected(_refresh_initiative_badge):
+		turn_manager_ref.initiative_order_updated.disconnect(_refresh_initiative_badge)
+	turn_manager_ref = turn_manager
+	if is_instance_valid(turn_manager_ref):
+		turn_manager_ref.initiative_order_updated.connect(_refresh_initiative_badge)
+	_refresh_initiative_badge()
+
+func _refresh_initiative_badge() -> void:
+	#if OS.is_debug_build():
+	#	print("Crew card refresh init called: ", get_parent().get_parent().get_parent().name)
+	init_label.text = "Test"
+	if crew_data_ref == null: 
+		#if OS.is_debug_build():
+		#	printerr("Invalid crew card crew_data_ref: ", crew_data_ref)
+		
+		return
+	if not is_instance_valid(turn_manager_ref):
+		if OS.is_debug_build():
+			printerr("Invalid turn_manager_ref")
+		return
+	if crew_data_ref.current_state == CrewData.CrewState.DEAD:
+		init_label.text = "DEAD"
+		init_label.modulate = Color(0.6, 0.2, 0.2)
+		return
+
+	var turn_num : int = turn_manager_ref.get_global_turn_number(crew_data_ref)
+	if turn_num <= 0:
+		init_label.text = "Select"
+		#if OS.is_debug_build():
+		#	printerr("Crew card turn num 0")
+		return
+
+	if turn_manager_ref.selected_crew == crew_data_ref:
+		init_label.text = "#%d (NOW)" % turn_num
+		init_label.modulate = Color(0.4, 1.0, 0.5)
+	elif turn_manager_ref.has_unit_acted_this_round(crew_data_ref):
+		init_label.text = "#%d (DONE)" % turn_num
+		init_label.modulate = Color(0.6, 0.6, 0.6)
+	else:
+		init_label.text = "#%d" % turn_num
+		init_label.modulate = Color.WHITE
 
 func _collapse() -> void:
 	inventory.visible = false
@@ -188,17 +241,23 @@ func _update_ap(ap_remaining : int = 2) -> void:
 
 func _on_crew_position_changed() -> void:
 	if not is_instance_valid(crew_data_ref):
-		if OS.is_debug_build():
-			printerr("CrewData is invalid")
+		#if OS.is_debug_build():
+		#	printerr("CrewData is invalid")
 		return
-	_update_overlay(crew_data_ref)
+	_update_overlay()
 
-func _update_overlay(crew_data : CrewData = null) -> void:
-	if not is_instance_valid(crew_data):
-		if OS.is_debug_build():
-			printerr("CrewData is invalid")
+func _update_overlay() -> void:
+	#if not is_instance_valid(crew_data):
+	#	if OS.is_debug_build():
+	#		printerr("CrewData is invalid")
+	#	return
+	if not is_instance_valid(crew_data_ref):
+		#if OS.is_debug_build():
+		#	printerr("CrewData is invalid")
 		return
-	var crew_state : CrewData.CrewState = crew_data.current_state
+	#if not crew_data.id == crew_data_ref.id:
+	#	return
+	var crew_state : CrewData.CrewState = crew_data_ref.current_state
 	match crew_state:
 		CrewData.CrewState.IDLE:
 			overlay.texture = null
@@ -228,13 +287,13 @@ func _update_overlay(crew_data : CrewData = null) -> void:
 			overlay.texture = UIManager.DOWN_ICON
 
 		CrewData.CrewState.ACTING:
-			match crew_data.current_action:
+			match crew_data_ref.current_action:
 				CrewData.ActionType.UNSTRAP:
 					overlay.texture = UIManager.UNBUCKLE_ICON
 				CrewData.ActionType.PASS:
 					overlay.texture = UIManager.SKIP_ICON
 				CrewData.ActionType.MAN_SYSTEM:
-					match crew_data.current_cell.cell_type:
+					match crew_data_ref.current_cell.cell_type:
 						CellData.CellType.AUX_SEAT:
 							overlay.texture = UIManager.UNBUCKLE_ICON
 						CellData.CellType.GENERATOR_STATION:
@@ -269,11 +328,14 @@ func _update_overlay(crew_data : CrewData = null) -> void:
 					overlay.texture = UIManager.SKULL_ICON
 		CrewData.CrewState.DEAD:
 			overlay.texture = UIManager.SKULL_ICON
+			return
+	_update_ap(crew_data_ref.current_action_points)
+	health_bar.value = crew_data_ref.current_health
 		
 func _update_stats(crew_data : CrewData = null) -> void:
 	if not is_instance_valid(crew_data):
-		if OS.is_debug_build():
-			printerr("CrewData is invalid")
+		#if OS.is_debug_build():
+		#	printerr("CrewData is invalid")
 		return
 	level.text = str(crew_data.level)
 	xp.text = str(crew_data.xp).pad_decimals(1) + " / " + str(GameData.xp_to_level_up(crew_data.level)).pad_decimals(1)
@@ -331,13 +393,13 @@ func _request_equip(id : int) -> void:
 #TODO disable in boarding phase when not this member's turn
 func _on_selected() -> void:
 	if not is_instance_valid(crew_data_ref):
-		if OS.is_debug_build():
-			printerr("Crewcard on selected: Referenced CrewData is invalid")
+		#if OS.is_debug_build():
+		#	printerr("Crewcard on selected: Referenced CrewData is invalid")
 		select_button.set_pressed_no_signal(false)
 		return
 	SignalBus.select_crew.emit(crew_data_ref)
-	if OS.is_debug_build():
-		print("Emitting select crew from CrewCard through Signalbus")
+	#if OS.is_debug_build():
+	#	print("Emitting select crew from CrewCard through Signalbus")
 
 func _on_select_crew(crew_data : CrewData) -> void:
 	if not is_instance_valid(crew_data):
@@ -352,9 +414,11 @@ func _on_select_crew(crew_data : CrewData) -> void:
 		return
 	if crew_data.id != crew_data_ref.id:
 		select_button.set_pressed_no_signal(false)
+		if is_instance_valid(turn_manager_ref) and turn_manager_ref.match_manager_ref.current_match_state in [MatchManager.MatchState.SYSTEM_PHASE, MatchManager.MatchState.BOARDING_PHASE]:
+			_collapse()
 		return
 	select_button.set_pressed_no_signal(true)
+	_expand()
 	
-	if OS.is_debug_build():
-		print("Crewcard on select crew: Crew member selected: " + crew_data_ref.crew_name)
-
+	#if OS.is_debug_build():
+	#	print("Crewcard on select crew: Crew member selected: " + crew_data_ref.crew_name)

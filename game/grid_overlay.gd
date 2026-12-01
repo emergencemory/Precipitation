@@ -16,10 +16,13 @@ const ATTACK_BORDER_COLOR : Color = Color(1.0, 0.35, 0.35, 0.9)
 const HOVER_COLOR : Color = Color(1.0, 1.0, 1.0, 0.9)
 const INVALID_HOVER_COLOR : Color = Color(1.0, 0.3, 0.3, 0.6)
 const PATH_COLOR : Color = Color(0.55, 0.92, 1.0, 0.9)
+const END_TURN_MOVE_FILL_COLOR : Color = Color(0.95, 0.78, 0.15, 0.22)
+const END_TURN_MOVE_BORDER_COLOR : Color = Color(1.0, 0.85, 0.25, 0.9)
+const END_TURN_PATH_COLOR : Color = Color(1.0, 0.88, 0.35, 0.95)
 
 var match_manager : MatchManager = null
 var hovered_coord : Vector2i = WorldModule.INVALID_POS
-
+var move_ends_turn : bool = false
 # Active tactical overlays (keyed/stored in unified world_coords)
 var reachable_cells : Dictionary[Vector2i, int] = {} # world_coord -> step cost
 var targetable_cells : Dictionary[Vector2i, bool] = {}
@@ -51,10 +54,11 @@ func _unhandled_input(event : InputEvent) -> void:
 # PUBLIC API FOR TURN MANAGER / HUD
 # ==============================================================================
 
-func set_move_range(cells_with_cost : Dictionary[Vector2i, int]) -> void:
+#func set_move_range(cells_with_cost : Dictionary[Vector2i, int]) -> void:
+func set_move_range(cells_with_cost : Dictionary[Vector2i, int], ends_turn : bool = false) -> void:
 	reachable_cells = cells_with_cost
+	move_ends_turn = ends_turn
 	queue_redraw()
-
 func set_targetable_cells(coords_list : Array[Vector2i]) -> void:
 	targetable_cells.clear()
 	for c : Vector2i in coords_list:
@@ -80,10 +84,12 @@ func _draw() -> void:
 		return
 
 	# 1. Draw XCOM-style movement range fill + outer perimeter outline
+	var fill_col : Color = END_TURN_MOVE_FILL_COLOR if move_ends_turn else MOVE_FILL_COLOR
+	var border_col : Color = END_TURN_MOVE_BORDER_COLOR if move_ends_turn else MOVE_BORDER_COLOR
 	for coord : Vector2i in reachable_cells:
 		var rect : Rect2 = _get_tile_rect(coord)
-		draw_rect(rect, MOVE_FILL_COLOR, true)
-		_draw_perimeter_edges(coord, rect, reachable_cells, MOVE_BORDER_COLOR, 2.0)
+		draw_rect(rect, fill_col, true)
+		_draw_perimeter_edges(coord, rect, reachable_cells, border_col, 2.0)
 
 	# 2. Draw attack / interactable target cells
 	for coord : Vector2i in targetable_cells:

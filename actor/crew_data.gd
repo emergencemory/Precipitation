@@ -75,6 +75,12 @@ const ACTION_TYPE_TO_STRING : Dictionary[ActionType, String] = {
 static func _action_string(action_type : ActionType) -> String:
 	return ACTION_TYPE_TO_STRING[action_type]
 
+enum ActionCostTier {
+	UNAVAILABLE, # Grey/disabled: 0 AP, insufficient AP, or invalid state
+	REMAINS_AP,  # Blue/Cyan: valid action that leaves AP remaining
+	ENDS_TURN,   # Yellow/Amber: valid action that reduces AP to 0 (or PASS)
+}
+
 const BASE_HEALTH : float = 50.0
 const BASE_SKILL_POINTS : float = 160.0
 const MAX_ACTION_POINTS : int = 2
@@ -230,27 +236,46 @@ func serialize() -> Dictionary:
 	#crew_dict["inventory"] = inventory
 	return crew_dict
 
+func reset_state() -> void:
+	initialize_health()
+	reload_current_item()
 
+	current_state =  CrewState.IDLE
+	current_action  = ActionType.PASS
+
+	current_action_points = 2
+	current_cell = null
+	has_objective = false
+	current_kills = []
 
 func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
-	if current_state == CrewState.DEAD or not is_instance_valid(current_cell) or not is_instance_valid(target_cell):
+	if current_state == CrewState.DEAD or not is_instance_valid(current_cell):# or not is_instance_valid(target_cell):
 		return false
 	if action_type in [ActionType.PASS, ActionType.TAKE_DAMAGE, ActionType.DIE]:
 		return true
 	if (current_state == CrewState.ACTING or current_action_points <= 0):
 		return false
-	if current_state == CrewState.RESTRAINED and not action_type in [ActionType.UNSTRAP, ActionType.MAN_SYSTEM]:
+	if action_type in [ActionType.STRAP_IN, ActionType.MAN_SYSTEM]:
+		return not is_restrained_state()
+	if action_type == ActionType.UNSTRAP:
+		return is_restrained_state()
+	if action_type == ActionType.RELOAD:
+		return can_reload_current_item()
+	if not is_instance_valid(target_cell):
 		return false
-	if current_state != CrewState.RESTRAINED and action_type == ActionType.UNSTRAP:
-		return false
-	if action_type == ActionType.RELOAD and not can_reload_current_item():
-		return false
-	#TODO check valid path
-	if action_type == ActionType.MOVE and (target_cell == current_cell or is_instance_valid(target_cell.crew_member) or target_cell.structure_type != CellData.StructureType.FLOOR):
-		return false
-	
-	if action_type == ActionType.SHOOT and (line_of_sight_targets.is_empty() or not is_instance_valid(target_cell.crew_member) or not line_of_sight_targets.has(target_cell.crew_member) or target_cell.crew_member == self):
-		return false
+	var is_adjacent_or_same : bool = current_cell.world_coords.distance_to(target_cell.world_coords) <= 1.5
+	match action_type:
+		ActionType.MOVE:
+			return target_cell != current_cell and not is_instance_valid(target_cell.crew_member) and target_cell.is_walkable()
+		ActionType.SHOOT:
+			return current_ammo > 0 and is_instance_valid(target_cell.crew_member) and line_of_sight_targets.has(target_cell.crew_member) and target_cell.crew_member != self
+		ActionType.REPAIR:
+			return is_adjacent_or_same and ShipData.CELL_TO_SYSTEM_TYPE.has(target_cell.cell_type)
+		ActionType.STRAP_IN, ActionType.MAN_SYSTEM:
+			return is_adjacent_or_same and target_cell.has_restraint() and (target_cell.crew_member == null or target_cell.crew_member == self)
+		ActionType.INTERACT:
+			return is_adjacent_or_same and target_cell.cell_type == CellData.CellType.OBJECTIVE
+
 	return true
 
 func take_action(action_type : ActionType, _target_cell : CellData) -> void:
@@ -267,30 +292,50 @@ func take_action(action_type : ActionType, _target_cell : CellData) -> void:
 	else:
 		current_state = CrewState.ACTING
 
-
-
 func resolve_action(action_type : ActionType, target_cell : CellData, context : Dictionary = {}) -> void:
 	current_action = ActionType.PASS
-	if current_state == CrewState.DEAD or not is_instance_valid(current_cell) or not is_instance_valid(target_cell):
+	if current_state == CrewState.DEAD or not is_instance_valid(current_cell):
 		return
-	if action_type == ActionType.TAKE_DAMAGE:
-		var killed : bool = take_damage(context)
-		if killed:
-			take_action(ActionType.DIE, target_cell)
-		else:
-			if current_state != CrewState.RESTRAINED:
-				current_state = CrewState.IDLE
-	elif action_type in [ActionType.STRAP_IN, ActionType.MAN_SYSTEM]:
-		current_state = CrewState.RESTRAINED
-	elif action_type in [ActionType.UNSTRAP, ActionType.SHOOT, ActionType.MOVE, ActionType.REPAIR, ActionType.RELOAD]:
-		if action_type == ActionType.RELOAD:
+	 # or not is_instance_valid(target_cell) or action_type == ActionType.PASS
+	match action_type:
+		ActionType.TAKE_DAMAGE:
+			var killed : bool = take_damage(context)
+			if killed:
+				take_action(ActionType.DIE, target_cell)
+			else:
+				if current_state != CrewState.RESTRAINED:
+					current_state = CrewState.IDLE
+		ActionType.STRAP_IN:
+			current_state = CrewState.RESTRAINED
+		ActionType.MAN_SYSTEM:
+			current_state = _crew_state_from_station(target_cell.cell_type)
+		ActionType.RELOAD:
 			reload_current_item()
-		current_state = CrewState.IDLE
-	else:
-		if OS.is_debug_build():
-			printerr("Unexpected action type: " + str(action_type) + " to resolve for crew member: " + id + " current state: " + str(current_state))
+			current_state = CrewState.IDLE
+		ActionType.SHOOT:
+			current_ammo = maxi(0, current_ammo - 1)
+			current_state = CrewState.IDLE
+		ActionType.UNSTRAP, ActionType.INTERACT, ActionType.MOVE:
+			current_state = CrewState.IDLE
+		ActionType.REPAIR:
+			current_state = CrewState.REPAIRING
+		ActionType.PASS:
+			return
+		_:
+			if OS.is_debug_build():
+				printerr("Unexpected action type: " + str(action_type) + " to resolve for crew member: " + id + " current state: " + str(current_state))
 	#calc_encumberance()
-
+func get_action_cost_tier(action_type : ActionType, target_cell : CellData = null) -> ActionCostTier:
+	if current_state == CrewState.DEAD or current_action_points <= 0:
+		return ActionCostTier.UNAVAILABLE
+	var cost : int = ACTION_POINT_COST.get(action_type, 0)
+	if current_action_points < cost:
+		return ActionCostTier.UNAVAILABLE
+	if target_cell != null and not can_take_action(action_type, target_cell):
+		return ActionCostTier.UNAVAILABLE
+	if action_type == ActionType.PASS or (current_action_points - cost) <= 0:
+		return ActionCostTier.ENDS_TURN
+	return ActionCostTier.REMAINS_AP
 #func calc_encumberance() -> void:
 #	var current_encumberance_cap : float = GameData.BASE_ENCUMBERANCE_CAP
 #	current_encumberance_cap *= stats[GameData.StatType.AGILITY] / 30.0
@@ -364,3 +409,11 @@ func initialize_health() -> void:
 #var sensors : float = 0.0 
 #var helmsmanship : float = 0.0 
 #var ship_weapons : float = 0.0 
+func is_restrained_state() -> bool:
+	return current_state in [
+		CrewState.RESTRAINED,
+		CrewState.GENERATOR,
+		CrewState.SENSORS,
+		CrewState.HELM,
+		CrewState.SHIP_WEAPONS,
+	]

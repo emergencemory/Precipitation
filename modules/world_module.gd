@@ -230,3 +230,10 @@ static func _update_masks(cell_group : Array[Vector2i]) -> Dictionary[Vector2i, 
 				mask |= _direction_bit(dir)
 		cell_masks[cell] = mask
 	return cell_masks
+
+static func _to_cardinal_dir(delta : Vector2i) -> Vector2i:
+	if delta == Vector2i.ZERO:
+		return Vector2i.ZERO
+	if absi(delta.x) >= absi(delta.y):
+		return Vector2i(signi(delta.x), 0)
+	return Vector2i(0, signi(delta.y))

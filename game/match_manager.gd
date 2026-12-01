@@ -77,6 +77,9 @@ func reset_match_state() -> void:
 	turn_manager = TurnManager.new()
 	add_child(turn_manager)
 	turn_manager.name = "TurnManager"
+	phase_manager.initialize(self, turn_manager)
+	turn_manager.initialize(self, phase_manager)
+	
 	if is_instance_valid(own_ship_map_instance):
 		own_ship_map_instance.queue_free()
 		own_ship_map_instance = null
@@ -100,6 +103,7 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 		return
 	if OS.is_debug_build():
 		print("Match state changed from " + _state_string(current_match_state) + " to " + _state_string(state) + ".")
+	
 	match state:
 		MatchState.NONE:
 			reset_match_state()
@@ -112,6 +116,7 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 					if _crew is CrewData:
 						var crew : CrewData = _crew
 						own_crew.append(crew)
+						crew.reset_state()
 			own_ship = ShipData.from_blueprint(GameData.BLUE_SHIP_STRUCTURE, GameData.BLUE_SHIP_CELLS, GameData.BLUE_SHIP_SEAT_DIR)
 			other_crew.clear()
 			other_crew = ProfileModule.fill_missing_crew(other_crew)
@@ -126,9 +131,10 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 			_spawn_pawns(own_crew, true)
 			 # start phase / turn manager / generate opponent crew / ship
 			_on_request_system_state(PhaseManager.SystemState.GENERATOR)
-			grid_overlay = GridOverlay.new()
-			add_child(grid_overlay)
-			grid_overlay.name = "GridOverlay"
+
+			_setup_grid_overlay()
+			SignalBus.select_crew.emit(null)
+
 
 		MatchState.BOARDING_PHASE:	
 			other_ship_map_instance = GREEN_SHIP_SCENE.instantiate()
@@ -145,12 +151,19 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 			_spawn_pawns(other_crew, false)
 			# sort turns by initiative / render other ship/crew
 			_on_request_system_state(PhaseManager.SystemState.BOARDING)
+			
+			
 
 		MatchState.SUMMARY:
 			phase_manager._on_request_system_state(PhaseManager.SystemState.NONE) # stop phase / turn manager
 			
 
 	current_match_state = state
+	await get_tree().create_timer(0.2).timeout
+	SignalBus.bind_turn_manager.emit(turn_manager)
+	# generator_cell : CellData = own_ship.get_cell_of_type(CellData.CellType.GENERATOR_STATION)
+	#if is_instance_valid(generator_cell) and is_instance_valid(generator_cell.crew_member):
+	#	SignalBus.select_crew.emit(generator_cell.crew_member)
 
 func _on_request_system_state(state : PhaseManager.SystemState) -> void:
 	phase_manager._on_request_system_state(state)
@@ -165,7 +178,7 @@ func _spawn_pawns(roster : Array[CrewData], is_blue : bool) -> void:
 		var pawn : Pawn = PAWN_SCENE.instantiate() as Pawn
 		add_child(pawn)
 		pawn.blue_team = is_blue
-		pawn.z_index = 1
+		pawn.z_index = 3
 		pawn.position = world_to_local_pos(crew.current_cell.world_coords)
 		pawn.name_label.text = crew.crew_name
 		crew_pawn_lookup[crew] = pawn
@@ -176,14 +189,27 @@ func move_pawn_along_path(crew : CrewData, path_world_coords : Array[Vector2i]) 
 	var pawn : Pawn = crew_pawn_lookup.get(crew, null)
 	if not is_instance_valid(pawn) or path_world_coords.is_empty():
 		return
+	var prev_coord : Vector2i = local_pos_to_world(pawn.position)
+	var has_steps : bool = false
+	var tween : Tween = create_tween()
+
+	for step_coord : Vector2i in path_world_coords:
+		if step_coord == prev_coord:
+			continue
+		var step_dir : Vector2i = WorldModule._to_cardinal_dir(step_coord - prev_coord)
+		if step_dir != Vector2i.ZERO:
+			tween.tween_callback(pawn.set_dir.bind(step_dir))
+		tween.tween_property(pawn, "position", world_to_local_pos(step_coord), 0.32)
+		prev_coord = step_coord
+		has_steps = true
+
+	if not has_steps:
+		tween.kill()
+		return
 
 	pawn.moving = true
-	var tween : Tween = create_tween()
-	for step_coord : Vector2i in path_world_coords:
-		var step_dir : Vector2i = (step_coord - local_pos_to_world(pawn.position)).clamp(Vector2i(-1, -1), Vector2i(1, 1))
-		tween.tween_callback(pawn.set_dir.bind(step_dir))
-		tween.tween_property(pawn, "position", world_to_local_pos(step_coord), 0.16)
 	tween.tween_callback(func() -> void: pawn.moving = false)
+
 
 func set_pawn_seated(seated: bool, pawn : Pawn, cell : CellData) -> void:
 	pawn.set_dir(cell.seat_orientation)
@@ -220,3 +246,66 @@ func _rebuild_world_cell_map(include_other_ship : bool) -> void:
 		for cell : CellData in other_ship.cells:
 			if cell.structure_type != CellData.StructureType.EMPTY:
 				world_cell_lookup[cell.world_coords] = cell
+
+## Pathfinding
+#TODO review this
+
+var bfs_parents : Dictionary[Vector2i, Vector2i] = {}
+
+func _setup_grid_overlay() -> void:
+	if is_instance_valid(grid_overlay):
+		grid_overlay.queue_free()
+	grid_overlay = GridOverlay.new()
+	grid_overlay.name = "GridOverlay"
+	add_child(grid_overlay)
+	grid_overlay.cell_clicked.connect(_on_grid_cell_clicked)
+	grid_overlay.cell_hovered.connect(_on_grid_cell_hovered)
+
+func _on_grid_cell_clicked(world_coord : Vector2i, cell : CellData) -> void:
+	if is_instance_valid(turn_manager):
+		turn_manager.handle_cell_click(world_coord, cell)
+
+func _on_grid_cell_hovered(world_coord : Vector2i, cell : CellData) -> void:
+	if is_instance_valid(turn_manager):
+		turn_manager.handle_cell_hover(world_coord, cell)
+
+# Computes all reachable floor tiles within max_steps across both docked ships
+func compute_reachable_cells(start_coord : Vector2i, max_steps : int) -> Dictionary[Vector2i, int]:
+	var costs : Dictionary[Vector2i, int] = {}
+	bfs_parents.clear()
+	if max_steps <= 0:
+		return costs
+
+	var frontier : Array[Vector2i] = [start_coord]
+	costs[start_coord] = 0
+
+	while not frontier.is_empty():
+		var current : Vector2i = frontier.pop_front()
+		var current_cost : int = costs[current]
+		if current_cost >= max_steps:
+			continue
+
+		for dir : Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next_coord : Vector2i = current + dir
+			if costs.has(next_coord):
+				continue
+			var next_cell : CellData = get_world_cell(next_coord)
+			if next_cell == null or not next_cell.is_walkable() or next_cell.crew_member != null:
+				continue
+			costs[next_coord] = current_cost + 1
+			bfs_parents[next_coord] = current
+			frontier.append(next_coord)
+
+	costs.erase(start_coord) # Exclude origin tile from valid move destinations
+	return costs
+
+func build_path_to(start_coord : Vector2i, target_coord : Vector2i) -> Array[Vector2i]:
+	var path : Array[Vector2i] = []
+	if not bfs_parents.has(target_coord):
+		return path
+	var step : Vector2i = target_coord
+	while step != start_coord and bfs_parents.has(step):
+		path.push_front(step)
+		step = bfs_parents[step]
+	path.push_front(start_coord)
+	return path

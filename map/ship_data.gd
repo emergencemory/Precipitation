@@ -3,19 +3,78 @@ class_name ShipData
 
 const GRID_WIDTH : int = 23
 const GRID_HEIGHT : int = 10
+const MAX_SYSTEM_HP : float = 100.0
+
+enum SystemType {
+	GENERATOR,
+	SENSORS,
+	HELM,
+	WEAPONS,
+}
+
+enum PowerMode {
+	CUT,
+	MAINTAIN,
+	BOOST,
+}
+
+enum SensorMode {
+	DEFENSIVE_ECM, # Reduces incoming hit chance and damage
+	JAMMING,       # Debuffs opponent navigation/maneuvering
+	WEAPONS_LOCK,  # Boosts outgoing weapon accuracy and damage
+}
+
+enum RangeBand {
+	CLOSE, # PDC optimal; rapid advantage swing, high damage multiplier
+	MID,   # Railgun optimal; moderate advantage swing and damage
+	FAR,   # Torpedo optimal; minimal advantage swing and damage
+}
+
+enum HelmStance {
+	OFFENSIVE,      # High G-force; boosts advantage gain and weapon accuracy
+	DEFENSIVE_JINK, # High G-force; boosts evasion against incoming fire
+	HOLD_STEADY,    # Zero G-force; crew can move/repair safely, no maneuver bonus
+}
+
+enum ShipWeaponType {
+	PDC,
+	RAILGUN,
+	TORPEDO,
+}
+const SYSTEM_TO_CELL_TYPE : Dictionary[SystemType, CellData.CellType] = {
+	SystemType.GENERATOR: CellData.CellType.GENERATOR_STATION,
+	SystemType.SENSORS: CellData.CellType.SENSORS_STATION,
+	SystemType.HELM: CellData.CellType.HELM_STATION,
+	SystemType.WEAPONS: CellData.CellType.WEAPONS_STATION,
+}
+
+const CELL_TO_SYSTEM_TYPE : Dictionary[CellData.CellType, SystemType] = {
+	CellData.CellType.GENERATOR_STATION: SystemType.GENERATOR,
+	CellData.CellType.SENSORS_STATION: SystemType.SENSORS,
+	CellData.CellType.HELM_STATION: SystemType.HELM,
+	CellData.CellType.WEAPONS_STATION: SystemType.WEAPONS,
+}
+
 
 var cell_map : Dictionary[Vector2i, CellData] = {}
 var cells : Array[CellData] = [] # Ordered 1D view for Prep GridContainer
 
-func get_cell(coords : Vector2i) -> CellData:
-	return cell_map.get(coords, null)
+var system_hp : Dictionary[SystemType, float] = {
+	SystemType.GENERATOR: MAX_SYSTEM_HP,
+	SystemType.SENSORS: MAX_SYSTEM_HP,
+	SystemType.HELM: MAX_SYSTEM_HP,
+	SystemType.WEAPONS: MAX_SYSTEM_HP,
+}
+var power_orders : Dictionary[SystemType, PowerMode] = {
+	SystemType.SENSORS: PowerMode.MAINTAIN,
+	SystemType.HELM: PowerMode.MAINTAIN,
+	SystemType.WEAPONS: PowerMode.MAINTAIN,
+}
+var sensor_order : SensorMode = SensorMode.WEAPONS_LOCK
+var helm_range_order : RangeBand = RangeBand.MID
+var helm_stance_order : HelmStance = HelmStance.OFFENSIVE
+var weapon_order : ShipWeaponType = ShipWeaponType.RAILGUN
 
-func get_doors() -> Array[CellData]:
-	var doors : Array[CellData] = []
-	for cell : CellData in cells:
-		if cell.cell_type == CellData.CellType.DOOR:
-			doors.append(cell)
-	return doors
 
 static func from_blueprint(structure_rows : Array[String], station_rows : Array[String], orientation_rows : Array[String]) -> ShipData:
 	var ship : ShipData = ShipData.new()
@@ -65,9 +124,25 @@ static func from_blueprint(structure_rows : Array[String], station_rows : Array[
 
 	return ship
 
+func get_cell(coords : Vector2i) -> CellData:
+	return cell_map.get(coords, null)
+
+func get_doors() -> Array[CellData]:
+	var doors : Array[CellData] = []
+	for cell : CellData in cells:
+		if cell.cell_type == CellData.CellType.DOOR:
+			doors.append(cell)
+	return doors
+
 func get_unoccupied_cell_of_type(cell_type : CellData.CellType) -> CellData:
 	for cell : CellData in cells:
 		if cell.cell_type == cell_type and cell.crew_member == null:
+			return cell
+	return null
+
+func get_cell_of_type(cell_type : CellData.CellType) -> CellData:
+	for cell : CellData in cells:
+		if cell.cell_type == cell_type:
 			return cell
 	return null
 
@@ -87,3 +162,62 @@ func place_crew_member_in_cell(crew_member : CrewData, cell : CellData) -> Dicti
 func apply_world_offset(offset : Vector2i) -> void:
 	for cell : CellData in cells:
 		cell.world_coords = cell.coords + offset
+
+
+func get_system_health_ratio(sys : SystemType) -> float:
+	return clampf(system_hp.get(sys, 0.0) / MAX_SYSTEM_HP, 0.0, 1.0)
+
+
+func is_disabled() -> bool:
+	# Disabled if Generator is destroyed or total ship system integrity drops below 25%
+	if system_hp[SystemType.GENERATOR] <= 0.0:
+		return true
+	var total_hp : float = 0.0
+	for sys : SystemType in system_hp:
+		total_hp += system_hp[sys]
+	return (total_hp / (MAX_SYSTEM_HP * 4.0)) <= 0.25
+
+
+func apply_system_damage(sys : SystemType, amount : float) -> void:
+	system_hp[sys] = maxf(0.0, system_hp[sys] - amount)
+
+
+func repair_system(sys : SystemType, amount : float) -> float:
+	var before : float = system_hp[sys]
+	system_hp[sys] = minf(MAX_SYSTEM_HP, before + amount)
+	return system_hp[sys] - before
+
+func get_effective_system_power(gen_skill : float) -> Dictionary[SystemType, float]:
+	var gen_integrity : float = get_system_health_ratio(SystemType.GENERATOR)
+	var base_multipliers : Dictionary[SystemType, float] = {}
+	var boosted : Array[SystemType] = []
+	var cut_surplus : float = 0.0
+
+	for sys : SystemType in [SystemType.SENSORS, SystemType.HELM, SystemType.WEAPONS]:
+		match power_orders[sys]:
+			PowerMode.CUT:
+				base_multipliers[sys] = 0.5
+				cut_surplus += 0.5
+			PowerMode.MAINTAIN:
+				base_multipliers[sys] = 1.0
+			PowerMode.BOOST:
+				base_multipliers[sys] = 1.0
+				boosted.append(sys)
+
+	# Generator operator skill adds up to +0.60 total boost pool, scaled by Generator HP
+	var operator_bonus : float = (gen_skill / 100.0) * 0.60 * gen_integrity
+	var total_boost_pool : float = (cut_surplus + operator_bonus) * gen_integrity
+
+	if not boosted.is_empty():
+		var share : float = total_boost_pool / float(boosted.size())
+		for sys : SystemType in boosted:
+			base_multipliers[sys] += share
+
+	# Scale final output by each individual system's own structural health
+	var final_output : Dictionary[SystemType, float] = {
+		SystemType.GENERATOR: gen_integrity,
+		SystemType.SENSORS: base_multipliers[SystemType.SENSORS] * get_system_health_ratio(SystemType.SENSORS),
+		SystemType.HELM: base_multipliers[SystemType.HELM] * get_system_health_ratio(SystemType.HELM),
+		SystemType.WEAPONS: base_multipliers[SystemType.WEAPONS] * get_system_health_ratio(SystemType.WEAPONS),
+	}
+	return final_output

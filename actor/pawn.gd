@@ -18,6 +18,8 @@ var moving : bool = false:
 		moving = value
 		if moving:
 			set_seated_offset(false)
+		else:
+			set_dir(dir)
 var iterate_forwards : bool = true
 var anim_timer : float = 0.0
 var outline_shader : ShaderMaterial = null

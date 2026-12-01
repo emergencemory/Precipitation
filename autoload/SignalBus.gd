@@ -26,6 +26,10 @@ signal select_crew(crew_data : CrewData)
 signal prep_crew_reposition(crew_data : CrewData, target_coords : Vector2i)
 signal prep_crew_position_changed
 signal toggle_proceed_button_disable(disable : bool)
+signal resolve_phase_requested
+signal active_boarding_unit_changed(crew_data : CrewData)
+signal crew_state_changed()
+signal bind_turn_manager(turn_manager : TurnManager)
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -53,3 +57,7 @@ func _init_signals() -> void:
 	prep_crew_reposition.emit(null, Vector2i.ZERO)
 	prep_crew_position_changed.emit()
 	toggle_proceed_button_disable.emit(false)
+	resolve_phase_requested.emit()
+	active_boarding_unit_changed.emit(null)
+	crew_state_changed.emit(null)
+	bind_turn_manager.emit(null)

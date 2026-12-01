@@ -325,7 +325,7 @@ hframes = 3
 vframes = 4
 
 [node name="SpacestationInsideC" type="Sprite2D" parent="." unique_id=2044256368]
-z_index = 2
+z_index = 4
 position = Vector2(538.5, 476.49997)
 texture = ExtResource("11_a5xqp")
 region_enabled = true
@@ -516,7 +516,7 @@ region_enabled = true
 region_rect = Rect2(0, 30.500378, 47.27324, 46.095303)
 
 [node name="!spaceshipComputer" type="Sprite2D" parent="." unique_id=1157290274]
-z_index = 2
+z_index = 4
 position = Vector2(470.5, 474.49997)
 texture = ExtResource("21_amtqs")
 region_enabled = true
