@@ -39,6 +39,11 @@ var highlighted : bool = false:
 func _ready() -> void:
 	outline_shader = actor_sprite.material
 
+func initialize(crew_data : CrewData) -> void:
+	crew_data.state_changed.connect(_on_crew_state_changed)
+	crew_data.damaged.connect(func(_amount : float) -> void: damage_effect())
+	crew_data.died.connect(die)
+
 func set_dir(_dir : Vector2i = Vector2i.DOWN)  -> void:
 	match _dir:
 		Vector2i.DOWN:
@@ -162,3 +167,10 @@ func set_seated_offset(seated : bool) -> void:
 				actor_sprite.position.x = 15.0
 			Vector2i.RIGHT:
 				actor_sprite.position.x = -15.0
+
+
+
+func _on_crew_state_changed(new_state : CrewData.CrewState) -> void:
+	# Toggle status icon / shader tint for OVERWATCH or HUNKERED_DOWN
+	if new_state != CrewData.CrewState.ACTING:
+		moving = false

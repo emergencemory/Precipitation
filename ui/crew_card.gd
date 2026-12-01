@@ -79,9 +79,9 @@ func _ready() -> void:
 	var err : Error = SignalBus.bind_turn_manager.connect(_on_bind_turn_manager) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect bind_turn_manager from signal bus.")
-	err = SignalBus.crew_state_changed.connect(_update_overlay) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect crew_state_changed from signal bus.")
+	#err = SignalBus.crew_state_changed.connect(_update_overlay) as Error
+	#if not err == Error.OK and OS.is_debug_build():
+	#	printerr("CrewCard failed to connect crew_state_changed from signal bus.")
 
 func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
 	if OS.is_debug_build():
@@ -104,7 +104,22 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 	err = SignalBus.prep_crew_position_changed.connect(_on_crew_position_changed) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect prep crew position changed from signal bus.")
-
+	err = crew_data_ref.state_changed.connect(_update_overlay) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect state changed from crew data.")
+	err = crew_data.ap_changed.connect(_update_overlay) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect ap changed from crew data.")
+	err = crew_data.ammo_changed.connect(_update_overlay) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect ammo changed from crew data.")
+	err = crew_data.damaged.connect(_on_damaged) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect damaged from crew data.")
+	err = crew_data.died.connect(_on_died) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("CrewCard failed to connect died from crew data.")
+	
 	#_clear_inventory()
 	#for item_type : GameData.ItemType in crew_data.inventory:
 	#	if item_type == crew_data.current_item:
@@ -148,7 +163,7 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 	#encumberance.value = crew_data.current_encumberance
 	#_color_encumberance()
 	_update_ap(crew_data.current_action_points)
-	_update_overlay()
+	_update_overlay(crew_data.current_state)
 	_update_stats(crew_data)
 
 	name_label.text = crew_data.crew_name
@@ -244,9 +259,9 @@ func _on_crew_position_changed() -> void:
 		#if OS.is_debug_build():
 		#	printerr("CrewData is invalid")
 		return
-	_update_overlay()
+	_update_overlay(crew_data_ref.current_state)
 
-func _update_overlay() -> void:
+func _update_overlay(current_state : CrewData.CrewState) -> void:
 	#if not is_instance_valid(crew_data):
 	#	if OS.is_debug_build():
 	#		printerr("CrewData is invalid")
@@ -258,6 +273,9 @@ func _update_overlay() -> void:
 	#if not crew_data.id == crew_data_ref.id:
 	#	return
 	var crew_state : CrewData.CrewState = crew_data_ref.current_state
+	if crew_state != current_state:
+		if OS.is_debug_build():
+			printerr("Crew state disagreement, crew_data_ref: ", CrewData._state_string(crew_state), "crew_data: ", CrewData._state_string(crew_state))
 	match crew_state:
 		CrewData.CrewState.IDLE:
 			overlay.texture = null
@@ -331,7 +349,15 @@ func _update_overlay() -> void:
 			return
 	_update_ap(crew_data_ref.current_action_points)
 	health_bar.value = crew_data_ref.current_health
-		
+
+func _on_damaged(damage_taken : float) -> void:
+	portrait.modulate = Color(15, 15, 15, 15)
+	var new_tween : Tween = create_tween()
+	var _property_tweener : PropertyTweener = new_tween.tween_property(portrait, "modulate", Color(1, 1, 1, 1), 0.5)
+
+func _on_died() -> void:
+	overlay.texture = UIManager.SKULL_ICON
+
 func _update_stats(crew_data : CrewData = null) -> void:
 	if not is_instance_valid(crew_data):
 		#if OS.is_debug_build():

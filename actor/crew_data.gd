@@ -42,6 +42,15 @@ static func _crew_state_from_station(station : CellData.CellType) -> CrewState:
 		return CrewState.IDLE
 	return STATION_TO_CREW_STATE[station]
 
+static func is_restrained_state(state : CrewState) -> bool:
+	return state in [
+		CrewState.RESTRAINED,
+		CrewState.GENERATOR,
+		CrewState.SENSORS,
+		CrewState.HELM,
+		CrewState.SHIP_WEAPONS,
+	]
+
 enum ActionType {
 	PASS,
 	UNSTRAP,
@@ -99,12 +108,29 @@ const ACTION_POINT_COST : Dictionary[ActionType, int] = {
 	ActionType.TAKE_DAMAGE: 2,
 	ActionType.DIE: 2,
 }
+const ENDS_ACTIVATION : Array[ActionType] = [
+	ActionType.PASS,
+	ActionType.SET_OVERWATCH,
+	ActionType.HUNKER,
+]
 
+static func ends_unit_activation(action_type : ActionType) -> bool:
+	return action_type in ENDS_ACTIVATION
+
+static func is_turn_ending_action(action_type : ActionType) -> bool:
+	return action_type in ENDS_ACTIVATION or ACTION_POINT_COST[action_type] >= MAX_ACTION_POINTS
+
+static func _provokes_overwatch(action : ActionType) -> bool:
+	return action in [ActionType.SHOOT, ActionType.MOVE, ActionType.INTERACT, ActionType.REPAIR, ActionType.MAN_SYSTEM, ActionType.UNSTRAP, ActionType.STRAP_IN]
 
 var current_state : CrewState =  CrewState.IDLE:
 	set(value):
-		if OS.is_debug_build():
-			print(crew_name + " state from " + _state_string(current_state) + " to " + _state_string(value))
+		if current_state == value:
+			return
+		current_state = value
+		state_changed.emit(current_state)
+		#if OS.is_debug_build():
+		#	print(crew_name + " state from " + _state_string(current_state) + " to " + _state_string(value))
 		current_state = value
 var current_action :  ActionType = ActionType.PASS:
 	set(value):
@@ -112,7 +138,16 @@ var current_action :  ActionType = ActionType.PASS:
 			print(crew_name + " action from " + _action_string(current_action) + " to " + _action_string(value))
 		current_action = value
 
-var current_action_points : int = 2
+static var _next_overwatch_order_id : int = 1
+var overwatch_order_id : int = -1
+
+var current_action_points : int = MAX_ACTION_POINTS:
+	set(value):
+		if current_action_points == value:
+			return
+		current_action_points = value
+		ap_changed.emit(current_action_points)
+
 var current_cell : CellData = null
 var line_of_sight_targets : Array[CrewData] = []
 var max_health : float = BASE_HEALTH
@@ -143,7 +178,11 @@ var xp : float = 0.0
 #	GameData.ItemType.PISTOL : 1,
 #	GameData.ItemType.AMMO_PISTOL : 70,
 #}
-
+signal state_changed(new_state : CrewState)
+signal ap_changed(current_ap : int)
+signal ammo_changed(current_ammo : int, max_ammo : int)
+signal damaged(amount : float)
+signal died
 
 
 static func generate(_level : int = 1) -> CrewData:
@@ -256,9 +295,9 @@ func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
 	if (current_state == CrewState.ACTING or current_action_points <= 0):
 		return false
 	if action_type in [ActionType.STRAP_IN, ActionType.MAN_SYSTEM]:
-		return not is_restrained_state()
+		return not CrewData.is_restrained_state(current_state)
 	if action_type == ActionType.UNSTRAP:
-		return is_restrained_state()
+		return CrewData.is_restrained_state(current_state)
 	if action_type == ActionType.RELOAD:
 		return can_reload_current_item()
 	if not is_instance_valid(target_cell):
@@ -278,19 +317,49 @@ func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
 
 	return true
 
+#TODO use this
+func _is_on_or_orthogonal(target_cell : CellData) -> bool:
+	var delta : Vector2i = (target_cell.world_coords - current_cell.world_coords).abs()
+	return (delta.x + delta.y) <= 1
+
 func take_action(action_type : ActionType, _target_cell : CellData) -> void:
-	current_action_points -= ACTION_POINT_COST[action_type]
-	current_action = action_type
-	if action_type == ActionType.PASS or action_type == ActionType.TAKE_DAMAGE:
+	if action_type == ActionType.PASS:
+		current_action = ActionType.PASS
 		return
-	elif action_type == ActionType.SET_OVERWATCH:
-		current_state = CrewState.OVERWATCH
-	elif action_type == ActionType.HUNKER:
-		current_state = CrewState.HUNKERED_DOWN
-	elif action_type == ActionType.DIE:
-		current_state = CrewState.DEAD
+
+	# Any active command overrides prior OVERWATCH or HUNKERED_DOWN stances
+	if current_state in [CrewState.OVERWATCH, CrewState.HUNKERED_DOWN]:
+		current_state = CrewState.IDLE
+		overwatch_order_id = -1
+
+	if is_turn_ending_action(action_type):
+		current_action_points = 0
 	else:
+		current_action_points = maxi(0, current_action_points - ACTION_POINT_COST[action_type])
+
+	if _provokes_overwatch(action_type):
+		current_action = action_type
 		current_state = CrewState.ACTING
+		return
+
+	# Non-provoking instant actions finalize immediately
+	current_action = ActionType.PASS
+	match action_type:
+		ActionType.RELOAD:
+			reload_current_item()
+		ActionType.HUNKER:
+			current_state = CrewState.HUNKERED_DOWN
+		ActionType.SET_OVERWATCH:
+			current_state = CrewState.OVERWATCH
+			overwatch_order_id = _next_overwatch_order_id
+			_next_overwatch_order_id += 1
+			
+#from turn manager
+func interrupt_action() -> void:
+	current_action = ActionType.PASS
+	if current_state == CrewState.ACTING:
+		current_state = CrewState.IDLE
+
 
 func resolve_action(action_type : ActionType, target_cell : CellData, context : Dictionary = {}) -> void:
 	current_action = ActionType.PASS
@@ -315,6 +384,7 @@ func resolve_action(action_type : ActionType, target_cell : CellData, context : 
 		ActionType.SHOOT:
 			current_ammo = maxi(0, current_ammo - 1)
 			current_state = CrewState.IDLE
+			overwatch_order_id = -1 # redundant?
 		ActionType.UNSTRAP, ActionType.INTERACT, ActionType.MOVE:
 			current_state = CrewState.IDLE
 		ActionType.REPAIR:
@@ -323,7 +393,24 @@ func resolve_action(action_type : ActionType, target_cell : CellData, context : 
 			return
 		_:
 			if OS.is_debug_build():
-				printerr("Unexpected action type: " + str(action_type) + " to resolve for crew member: " + id + " current state: " + str(current_state))
+				printerr("Unexpected action type: " + _action_string(action_type) + " to resolve for crew member: " + id + " current state: " + str(current_state))
+
+func apply_damage(amount : float) -> bool:
+	current_health = maxf(0.0, current_health - amount)
+	damaged.emit(amount)
+	if current_state == CrewState.ACTING:
+		current_action = ActionType.PASS
+		current_state = CrewState.IDLE
+		# reset overwatch id here too?
+
+	if current_health <= 0.0:
+		current_action = ActionType.PASS
+		current_state = CrewState.DEAD
+		died.emit()
+		overwatch_order_id = -1
+		return true
+	return false
+
 	#calc_encumberance()
 func get_action_cost_tier(action_type : ActionType, target_cell : CellData = null) -> ActionCostTier:
 	if current_state == CrewState.DEAD or current_action_points <= 0:
@@ -366,6 +453,7 @@ func reload_current_item() -> void:
 	#var ammo_type : GameData.ItemType = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_TYPE]
 	var ammo_capacity : int = GameData.ITEM_DATA[current_item][GameData.ItemAttribute.AMMO_CAPACITY]
 	current_ammo = ammo_capacity
+	ammo_changed.emit(current_ammo, ammo_capacity)
 	#var to_load : int = ammo_capacity - current_ammo
 	#for item : GameData.ItemType in inventory:
 	#	if item == ammo_type:
@@ -409,11 +497,3 @@ func initialize_health() -> void:
 #var sensors : float = 0.0 
 #var helmsmanship : float = 0.0 
 #var ship_weapons : float = 0.0 
-func is_restrained_state() -> bool:
-	return current_state in [
-		CrewState.RESTRAINED,
-		CrewState.GENERATOR,
-		CrewState.SENSORS,
-		CrewState.HELM,
-		CrewState.SHIP_WEAPONS,
-	]

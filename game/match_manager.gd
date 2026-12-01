@@ -117,6 +117,7 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 						var crew : CrewData = _crew
 						own_crew.append(crew)
 						crew.reset_state()
+
 			own_ship = ShipData.from_blueprint(GameData.BLUE_SHIP_STRUCTURE, GameData.BLUE_SHIP_CELLS, GameData.BLUE_SHIP_SEAT_DIR)
 			other_crew.clear()
 			other_crew = ProfileModule.fill_missing_crew(other_crew)
@@ -174,9 +175,10 @@ func _spawn_pawns(roster : Array[CrewData], is_blue : bool) -> void:
 			continue
 		if crew.current_cell == null or crew_pawn_lookup.has(crew):
 			continue
-
+		_register_crew_lifecycle(crew)
 		var pawn : Pawn = PAWN_SCENE.instantiate() as Pawn
 		add_child(pawn)
+		pawn.initialize(crew)
 		pawn.blue_team = is_blue
 		pawn.z_index = 3
 		pawn.position = world_to_local_pos(crew.current_cell.world_coords)
@@ -185,30 +187,81 @@ func _spawn_pawns(roster : Array[CrewData], is_blue : bool) -> void:
 		pawn.set_weapon(crew.current_item)
 		set_pawn_seated(true, pawn, crew.current_cell)
 
-func move_pawn_along_path(crew : CrewData, path_world_coords : Array[Vector2i]) -> void:
+func _register_crew_lifecycle(crew : CrewData) -> void:
+	var _err : Error = crew.died.connect(refresh_all_line_of_sight) as Error
+
+# Tweens a pawn exactly 1 tile and awaits completion so movement can be interrupted mid-path
+func step_pawn_single_tile(crew : CrewData, target_world_coord : Vector2i) -> void:
 	var pawn : Pawn = crew_pawn_lookup.get(crew, null)
-	if not is_instance_valid(pawn) or path_world_coords.is_empty():
-		return
-	var prev_coord : Vector2i = local_pos_to_world(pawn.position)
-	var has_steps : bool = false
-	var tween : Tween = create_tween()
-
-	for step_coord : Vector2i in path_world_coords:
-		if step_coord == prev_coord:
-			continue
-		var step_dir : Vector2i = WorldModule._to_cardinal_dir(step_coord - prev_coord)
-		if step_dir != Vector2i.ZERO:
-			tween.tween_callback(pawn.set_dir.bind(step_dir))
-		tween.tween_property(pawn, "position", world_to_local_pos(step_coord), 0.32)
-		prev_coord = step_coord
-		has_steps = true
-
-	if not has_steps:
-		tween.kill()
+	if not is_instance_valid(pawn):
 		return
 
+	var current_coord : Vector2i = local_pos_to_world(pawn.position)
+	var delta : Vector2i = target_world_coord - current_coord
+	if delta == Vector2i.ZERO:
+		return
+
+	var cardinal_dir : Vector2i = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+	pawn.set_dir(cardinal_dir)
 	pawn.moving = true
-	tween.tween_callback(func() -> void: pawn.moving = false)
+
+	var tween : Tween = create_tween()
+	tween.tween_property(pawn, "position", world_to_local_pos(target_world_coord), 0.32)
+	await tween.finished
+
+	if is_instance_valid(pawn):
+		pawn.moving = false
+
+# Recomputes line_of_sight_targets for every living crew member across both ships
+func refresh_all_line_of_sight() -> void:
+	var all_units : Array[CrewData] = own_crew + other_crew
+	for observer : CrewData in all_units:
+		observer.line_of_sight_targets.clear()
+		if not is_instance_valid(observer) or observer.current_state == CrewData.CrewState.DEAD or observer.current_cell == null:
+			continue
+		var observer_is_own : bool = own_crew.has(observer)
+		for target : CrewData in all_units:
+			if target == observer or not is_instance_valid(target) or target.current_state == CrewData.CrewState.DEAD or target.current_cell == null:
+				continue
+			if own_crew.has(target) == observer_is_own:
+				continue
+			if has_line_of_sight(observer.current_cell.world_coords, target.current_cell.world_coords):
+				observer.line_of_sight_targets.append(target)
+# TODO review this
+# Bresenham grid raycast across world_cell_map (walls and vacuum block LOS; floors & doors allow LOS)
+func has_line_of_sight(from_coord : Vector2i, to_coord : Vector2i) -> bool:
+	if from_coord == to_coord:
+		return true
+
+	var x0 : int = from_coord.x
+	var y0 : int = from_coord.y
+	var x1 : int = to_coord.x
+	var y1 : int = to_coord.y
+
+	var dx : int = absi(x1 - x0)
+	var dy : int = absi(y1 - y0)
+	var sx : int = 1 if x0 < x1 else -1
+	var sy : int = 1 if y0 < y1 else -1
+	var err : int = dx - dy
+
+	while true:
+		var current := Vector2i(x0, y0)
+		if current != from_coord and current != to_coord:
+			var cell : CellData = get_world_cell(current)
+			# Empty void between ships or solid walls block sightlines
+			if cell == null or cell.structure_type == CellData.StructureType.WALL:
+				return false
+		if x0 == x1 and y0 == y1:
+			break
+		var e2 : int = 2 * err
+		if e2 > -dy:
+			err -= dy
+			x0 += sx
+		if e2 < dx:
+			err += dx
+			y0 += sy
+
+	return true
 
 
 func set_pawn_seated(seated: bool, pawn : Pawn, cell : CellData) -> void:

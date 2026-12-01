@@ -9,7 +9,9 @@ enum TurnState {
 	ACTION,
 	RESOLUTION,
 }
-
+#TODO eventually hover over enemy primes shoot if in LOS and overwatch if not, 
+#otherwise move if over floor, hunker if over wall, 
+#and repair, man station, strap in, unstrap, or interact if hover over self
 const G_WALL_IMPACT_DAMAGE : float = 8.0
 
 var turn_state : TurnState = TurnState.NONE
@@ -18,7 +20,6 @@ var primed_action : CrewData.ActionType = CrewData.ActionType.MOVE
 var initiative_queue : Array[CrewData] = []
 var acted_this_round : Array[CrewData] = []
 var boarding_round : int = 1
-var current_initiative_index : int = 0
 
 var match_manager_ref : MatchManager = null
 var phase_manager_ref : PhaseManager = null
@@ -30,9 +31,11 @@ func _ready() -> void:
 
 func reset() -> void:
 	turn_state = TurnState.NONE
+	primed_action = CrewData.ActionType.MOVE
 	selected_crew = null
 	initiative_queue.clear()
-	current_initiative_index = 0
+	acted_this_round.clear()
+	boarding_round = 1
 
 func initialize(match_manager : MatchManager, phase_manager : PhaseManager) -> void:
 	match_manager_ref = match_manager
@@ -40,6 +43,8 @@ func initialize(match_manager : MatchManager, phase_manager : PhaseManager) -> v
 
 # Called by HUD action buttons (Shoot, Repair, Strap In, Man System, etc.)
 func prime_action(action_type : CrewData.ActionType) -> void:
+	if turn_state in [TurnState.ACTION, TurnState.RESOLUTION]:
+		return
 	if not is_instance_valid(selected_crew):
 		return
 	primed_action = action_type
@@ -48,6 +53,10 @@ func prime_action(action_type : CrewData.ActionType) -> void:
 func handle_cell_hover(world_coord : Vector2i, _cell : CellData) -> void:
 	#var match_mgr : MatchManager = get_parent() as MatchManager
 	if not is_instance_valid(match_manager_ref) or not is_instance_valid(match_manager_ref.grid_overlay):
+		return
+
+	if turn_state in [TurnState.ACTION, TurnState.RESOLUTION]:
+		match_manager_ref.grid_overlay.set_preview_path([])
 		return
 
 	if not is_instance_valid(selected_crew) or selected_crew.current_cell == null:
@@ -61,12 +70,13 @@ func handle_cell_hover(world_coord : Vector2i, _cell : CellData) -> void:
 		match_manager_ref.grid_overlay.set_preview_path([])
 
 func handle_cell_click(world_coord : Vector2i, cell : CellData) -> void:
-	if turn_state == TurnState.RESOLUTION or cell == null:
+	if turn_state in [TurnState.ACTION, TurnState.RESOLUTION] or cell == null:
 		return
 
 	#var match_mgr : MatchManager = get_parent() as MatchManager
 	#var phase_manager : PhaseManager = match_manager_ref.phase_manager
-
+	if not is_instance_valid(match_manager_ref) or not is_instance_valid(phase_manager_ref):
+		return
 	# 1. System Phase: clicking a friendly crew member selects/switches to them
 	if phase_manager_ref.current_crew_state == PhaseManager.CrewState.SELECTED:
 		if is_instance_valid(cell.crew_member) and match_manager_ref.own_crew.has(cell.crew_member):
@@ -82,7 +92,10 @@ func handle_cell_click(world_coord : Vector2i, cell : CellData) -> void:
 	# 2. Targeted action primed (SHOOT, REPAIR, MAN_SYSTEM, STRAP_IN)
 	if primed_action != CrewData.ActionType.MOVE:
 		if match_manager_ref.grid_overlay.targetable_cells.has(world_coord):
-			execute_crew_action(selected_crew, primed_action, cell)
+			var acting_crew : CrewData = selected_crew
+			var path : Array[Vector2i] = match_manager_ref.build_path_to(acting_crew.current_cell.world_coords, world_coord)
+			execute_crew_action(acting_crew, primed_action, cell, path)
+			
 		else:
 			SignalBus.request_sfx.emit(GameManager.SFXType.INVALID)
 		return
@@ -90,8 +103,8 @@ func handle_cell_click(world_coord : Vector2i, cell : CellData) -> void:
 	# 3. Default MOVE click
 	if match_manager_ref.grid_overlay.reachable_cells.has(world_coord):
 		var path : Array[Vector2i] = match_manager_ref.build_path_to(selected_crew.current_cell.world_coords, world_coord)
-		if execute_crew_action(selected_crew, CrewData.ActionType.MOVE, cell):
-			match_manager_ref.move_pawn_along_path(active_crew, path)
+		execute_crew_action(selected_crew, CrewData.ActionType.MOVE, cell, path)
+			#match_manager_ref.step_pawn_single_tile(active_crew, path) 
 		return
 
 	# 4. Clicking empty invalid space in System Phase deselects
@@ -129,24 +142,41 @@ func _refresh_selection_overlays() -> void:
 					targets.append(enemy.current_cell.world_coords)
 			match_manager_ref.grid_overlay.set_targetable_cells(targets)
 
-		CrewData.ActionType.REPAIR, CrewData.ActionType.MAN_SYSTEM, CrewData.ActionType.STRAP_IN:
-			var valid_tiles : Array[Vector2i] = _get_adjacent_interactable_coords(selected_crew, primed_action)
+		#CrewData.ActionType.REPAIR, CrewData.ActionType.MAN_SYSTEM, CrewData.ActionType.STRAP_IN:
+		#	var valid_tiles : Array[Vector2i] = _get_adjacent_interactable_coords(selected_crew, primed_action)
+		#	match_manager_ref.grid_overlay.set_targetable_cells(valid_tiles)
+		CrewData.ActionType.UNSTRAP, CrewData.ActionType.MAN_SYSTEM, CrewData.ActionType.STRAP_IN:
+			if selected_crew.can_take_action(primed_action, selected_crew.current_cell):
+				match_manager_ref.grid_overlay.set_targetable_cells([selected_crew.current_cell.world_coords])
+
+		CrewData.ActionType.REPAIR, CrewData.ActionType.INTERACT:
+			var valid_tiles : Array[Vector2i] = _get_orthogonal_interactable_coords(selected_crew, primed_action)
 			match_manager_ref.grid_overlay.set_targetable_cells(valid_tiles)
 
-func _get_adjacent_interactable_coords(crew : CrewData, action : CrewData.ActionType) -> Array[Vector2i]:
+func _get_orthogonal_interactable_coords(crew : CrewData, action : CrewData.ActionType) -> Array[Vector2i]:
 	var results : Array[Vector2i] = []
 	var origin : Vector2i = crew.current_cell.world_coords
 	for offset : Vector2i in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
 		var check_coord : Vector2i = origin + offset
 		var cell : CellData = match_manager_ref.get_world_cell(check_coord)
-		if cell == null:
-			continue
-		if action == CrewData.ActionType.REPAIR and ShipData.CELL_TO_SYSTEM_TYPE.has(cell.cell_type):
+		if cell != null and crew.can_take_action(action, cell):
 			results.append(check_coord)
-		elif action in [CrewData.ActionType.MAN_SYSTEM, CrewData.ActionType.STRAP_IN] and cell.has_restraint():
-			if cell.crew_member == null or cell.crew_member == crew:
-				results.append(check_coord)
 	return results
+
+#func _get_adjacent_interactable_coords(crew : CrewData, action : CrewData.ActionType) -> Array[Vector2i]:
+#	var results : Array[Vector2i] = []
+#	var origin : Vector2i = crew.current_cell.world_coords
+#	for offset : Vector2i in [Vector2i.ZERO, Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+#		var check_coord : Vector2i = origin + offset
+#		var cell : CellData = match_manager_ref.get_world_cell(check_coord)
+#		if cell == null:
+#			continue
+#		if action == CrewData.ActionType.REPAIR and ShipData.CELL_TO_SYSTEM_TYPE.has(cell.cell_type):
+#			results.append(check_coord)
+#		elif action in [CrewData.ActionType.MAN_SYSTEM, CrewData.ActionType.STRAP_IN] and cell.has_restraint():
+#			if cell.crew_member == null or cell.crew_member == crew:
+#				results.append(check_coord)
+#	return results
 
 
 # ==============================================================================
@@ -158,68 +188,221 @@ func _get_adjacent_interactable_coords(crew : CrewData, action : CrewData.Action
 
 func begin_system_phase_turn(own_crew : Array[CrewData]) -> void:
 	selected_crew = null
+	primed_action = CrewData.ActionType.MOVE
 	for crew : CrewData in own_crew:
 		if crew.current_state != CrewData.CrewState.DEAD:
 			crew.current_action_points = CrewData.MAX_ACTION_POINTS
 			crew.current_action = CrewData.ActionType.PASS
-			SignalBus.crew_state_changed.emit(crew)
+			#SignalBus.crew_state_changed.emit(crew)
 	turn_state = TurnState.READY
+	_refresh_selection_overlays()
 
 func _on_select_crew(crew : CrewData) -> void:
 	#var phase_manager : PhaseManager = get_parent().phase_manager
 	if not is_instance_valid(phase_manager_ref):
 		return
-	#if phase_manager_ref.current_crew_state != PhaseManager.CrewState.INITIATIVE_ORDER:
-	#	return
+	if phase_manager_ref.current_crew_state == PhaseManager.CrewState.INITIATIVE_ORDER:
+		if crew != selected_crew:
+			return
+		_refresh_selection_overlays()
+		return
+
 	if phase_manager_ref.current_crew_state != PhaseManager.CrewState.SELECTED:
 		return
-	if not is_instance_valid(selected_crew) or crew.current_state == CrewData.CrewState.DEAD:
+
+	if not is_instance_valid(crew):
+		selected_crew = null
+		primed_action = CrewData.ActionType.MOVE
 		turn_state = TurnState.READY
+		_refresh_selection_overlays()
+		return
+	if crew.current_state == CrewData.CrewState.DEAD:
 		return
 	selected_crew = crew
-	if selected_crew.can_take_action(CrewData.ActionType.MOVE, null):
-		primed_action = CrewData.ActionType.MOVE
-	elif selected_crew.can_take_action(CrewData.ActionType.UNSTRAP, null):
-		primed_action = CrewData.ActionType.UNSTRAP
-	else:
-		if OS.is_debug_build():
-			print("Crew can't take expected action")
-	turn_state = TurnState.ACTION
+	#if selected_crew.can_take_action(CrewData.ActionType.MOVE, null):
+	primed_action = _get_default_action_for_crew(crew)
+	#if selected_crew.can_take_action(CrewData.ActionType.UNSTRAP, null):
+	#	primed_action = CrewData.ActionType.UNSTRAP # or always move even if it isn't a valid move?
+	#else:
+	#	if OS.is_debug_build():
+	#		print("Crew can't take expected action")
+	turn_state = TurnState.READY
 	_refresh_selection_overlays()
 
-func execute_crew_action(crew : CrewData, action_type : CrewData.ActionType, target_cell : CellData) -> bool:
+# ==============================================================================
+# ACTION EXECUTION & INTERRUPTIBLE OVERWATCH CHAINS
+# ==============================================================================
+
+func execute_crew_action(crew : CrewData, action_type : CrewData.ActionType, target_cell : CellData, move_path : Array[Vector2i] = []) -> bool:
 	if not is_instance_valid(crew) or not crew.can_take_action(action_type, target_cell):
 		return false
 
+	if not is_instance_valid(match_manager_ref) or not is_instance_valid(match_manager_ref.grid_overlay):
+		return false
+
 	turn_state = TurnState.ACTION
+	match_manager_ref.grid_overlay.clear_overlays()
+
 	crew.take_action(action_type, target_cell)
 
-	# Execute immediate spatial/state changes
-	match action_type:
-		CrewData.ActionType.MOVE:
-			_move_crew_to_cell(crew, target_cell)
-		CrewData.ActionType.UNSTRAP:
-			crew.current_state = CrewData.CrewState.IDLE
-		CrewData.ActionType.STRAP_IN, CrewData.ActionType.MAN_SYSTEM:
-			if target_cell != null and target_cell != crew.current_cell:
+	if CrewData._provokes_overwatch(action_type):
+		if action_type == CrewData.ActionType.MOVE:
+			await _execute_interruptible_move(crew, move_path)
+		else:
+			await _trigger_overwatch_chain(crew, crew.current_cell)
+		if crew.current_state == CrewData.CrewState.ACTING:
+			if action_type in [CrewData.ActionType.STRAP_IN, CrewData.ActionType.MAN_SYSTEM] and target_cell != null and target_cell != crew.current_cell:
 				_move_crew_to_cell(crew, target_cell)
-		CrewData.ActionType.RELOAD:
-			crew.reload_weapon()
-
-	crew.resolve_action(action_type, target_cell if target_cell != null else crew.current_cell)
-	SignalBus.crew_state_changed.emit()
-
+				await match_manager_ref.step_pawn_single_tile(crew, target_cell.world_coords)
+			await _apply_action_world_effects(crew, action_type, target_cell)
+			if crew.current_state == CrewData.CrewState.ACTING:
+				crew.resolve_action(action_type, target_cell)
+		elif crew.current_state != CrewData.CrewState.DEAD:
+			SignalBus.add_to_log.emit("%s's %s was interrupted by enemy fire!" % [crew.crew_name, CrewData._action_string(action_type)])
+	match_manager_ref.refresh_all_line_of_sight()
+	
+	#SignalBus.crew_state_changed.emit()
+	primed_action = _get_default_action_for_crew(crew)
+	var activation_ended : bool = false
+	if crew.current_state == CrewData.CrewState.DEAD or crew.current_action_points <= 0 or CrewData.ends_unit_activation(action_type):
+		activation_ended = true
+	
 	# In boarding mode, advance initiative queue automatically once AP is spent or turn-ending action taken
 	#var phase_manager : PhaseManager = get_parent().phase_manager
 	if is_instance_valid(phase_manager_ref) and phase_manager_ref.current_crew_state == PhaseManager.CrewState.INITIATIVE_ORDER:
 		if crew.current_action_points <= 0 or action_type in [CrewData.ActionType.PASS, CrewData.ActionType.HUNKER, CrewData.ActionType.SET_OVERWATCH]:
 			advance_boarding_turn()
 		else:
+			turn_state = TurnState.READY
 			_refresh_selection_overlays()
 	else:
 		turn_state = TurnState.READY
+		if activation_ended:
+			SignalBus.select_crew.emit(null)
+		else:
+			_refresh_selection_overlays()
 
 	return true
+
+func _execute_interruptible_move(crew : CrewData, move_path : Array[Vector2i]) -> void:
+	for i : int in range(1, move_path.size()):
+		if crew.current_state != CrewData.CrewState.ACTING:
+			break
+		var step_coord : Vector2i = move_path[i]
+		var step_cell : CellData = match_manager_ref.get_world_cell(step_coord)
+		if step_cell == null or not step_cell.is_walkable() or step_cell.crew_member != null:
+			break
+
+		_move_crew_to_cell(crew, step_cell)
+		await match_manager_ref.step_pawn_single_tile(crew, step_coord)
+		match_manager_ref.refresh_all_line_of_sight()
+
+		var hit_on_step : bool = await _trigger_overwatch_chain(crew, step_cell)
+		if hit_on_step or crew.current_state != CrewData.CrewState.ACTING:
+			if i < move_path.size() - 1 and crew.current_state != CrewData.CrewState.DEAD:
+				SignalBus.add_to_log.emit("%s was hit and stopped mid-move!" % crew.crew_name)
+			break
+
+# Resolves all overwatch reactions watching `trigger_cell` from OLDEST to NEWEST.
+# Each watcher's shot attempt recursively checks counter-overwatch before firing.
+func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData) -> bool:
+	if not is_instance_valid(subject) or subject.current_state == CrewData.CrewState.DEAD or trigger_cell == null:
+		return false
+
+	var watchers : Array[CrewData] = _get_sorted_overwatchers_for_cell(subject, trigger_cell)
+	if watchers.is_empty():
+		return false
+
+	var subject_hit : bool = false
+
+	for watcher : CrewData in watchers:
+		if not is_instance_valid(watcher) or watcher.current_state != CrewData.CrewState.OVERWATCH:
+			continue
+		if subject.current_state == CrewData.CrewState.DEAD:
+			break
+
+		# Consume overwatch immediately as watcher commits to the reaction shot (prevents loops)
+		watcher.current_state = CrewData.CrewState.IDLE
+		watcher.overwatch_order_id = -1
+		#SignalBus.crew_state_changed.emit(watcher)
+		SignalBus.add_to_log.emit("%s triggers overwatch on %s!" % [watcher.crew_name, subject.crew_name])
+
+		# Attempting an overwatch shot provokes counter-overwatch on the watcher's tile
+		var watcher_interrupted : bool = await _trigger_overwatch_chain(watcher, watcher.current_cell)
+		if watcher_interrupted or watcher.current_state == CrewData.CrewState.DEAD:
+			SignalBus.add_to_log.emit("%s was hit and their overwatch shot was interrupted!" % watcher.crew_name)
+			continue
+
+		var did_hit : bool = await _resolve_ranged_shot(watcher, subject, true)
+		if did_hit:
+			subject_hit = true
+
+	return subject_hit
+
+func _get_sorted_overwatchers_for_cell(subject : CrewData, trigger_cell : CellData) -> Array[CrewData]:
+	var subject_is_own : bool = match_manager_ref.own_crew.has(subject)
+	var candidates : Array[CrewData] = match_manager_ref.other_crew if subject_is_own else match_manager_ref.own_crew
+	var valid_watchers : Array[CrewData] = []
+
+	for unit : CrewData in candidates:
+		if not is_instance_valid(unit) or unit.current_state != CrewData.CrewState.OVERWATCH:
+			continue
+		if unit.current_ammo <= 0 or unit.current_cell == null:
+			continue
+		if match_manager_ref.has_line_of_sight(unit.current_cell.world_coords, trigger_cell.world_coords):
+			valid_watchers.append(unit)
+
+	# Oldest overwatch (lowest overwatch_order_id) triggers first
+	valid_watchers.sort_custom(func(a : CrewData, b : CrewData) -> bool:
+		return a.overwatch_order_id < b.overwatch_order_id
+	)
+	return valid_watchers
+
+func _apply_action_world_effects(crew : CrewData, action_type : CrewData.ActionType, target_cell : CellData) -> void:
+	if target_cell == null:
+		return
+	match action_type:
+		CrewData.ActionType.SHOOT:
+			if is_instance_valid(target_cell.crew_member):
+				await _resolve_ranged_shot(crew, target_cell.crew_member, false)
+		CrewData.ActionType.REPAIR:
+			var target_ship : ShipData = match_manager_ref.own_ship if match_manager_ref.own_crew.has(crew) else match_manager_ref.other_ship
+			execute_system_repair(crew, target_ship, target_cell)
+		CrewData.ActionType.INTERACT:
+			execute_objective_interaction(crew, target_cell)
+
+func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : bool = false) -> bool:
+	# Overwatch reaction shots consume ammo here; voluntary SHOOT consumes ammo in CrewData.resolve_action()
+	if is_overwatch:
+		shooter.current_ammo = maxi(0, shooter.current_ammo - 1)
+
+	var shooter_pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(shooter, null)
+	if is_instance_valid(shooter_pawn) and shooter.current_cell != null and target.current_cell != null:
+		var delta : Vector2i = target.current_cell.world_coords - shooter.current_cell.world_coords
+		var face_dir : Vector2i = Vector2i(signi(delta.x), 0) if absi(delta.x) >= absi(delta.y) else Vector2i(0, signi(delta.y))
+		shooter_pawn.set_dir(face_dir)
+
+	await get_tree().create_timer(0.22).timeout
+
+	var hit_chance : float = 0.55 + (shooter.stats[GameData.StatType.MARKSMANSHIP] * 0.004)
+	if is_overwatch:
+		hit_chance -= 0.10
+	if target.current_state == CrewData.CrewState.HUNKERED_DOWN:
+		hit_chance -= 0.25
+
+	if randf() > clampf(hit_chance, 0.10, 0.95):
+		SignalBus.add_to_log.emit("%s's shot missed %s." % [shooter.crew_name, target.crew_name])
+		return false
+
+	var damage : float = 18.0 + (shooter.stats[GameData.StatType.MARKSMANSHIP] * 0.15)
+	var died : bool = target.apply_damage(damage)
+	#SignalBus.crew_state_changed.emit(target)
+	if not died:
+		SignalBus.add_to_log.emit("%s hit %s for %.0f damage!" % [shooter.crew_name, target.crew_name, damage])
+	else:
+		SignalBus.add_to_log.emit("%s killed %s!" % [shooter.crew_name, target.crew_name])
+	return true
+
 
 func _move_crew_to_cell(crew : CrewData, target_cell : CellData) -> void:
 	if crew.current_cell != null:
@@ -260,19 +443,22 @@ func apply_g_force_displacement(ship : ShipData, crew_list : Array[CrewData], g_
 		# Braced rule: only take impact damage if displaced into a wall/obstacle
 		if hit_bulkhead and tiles_slid > 0:
 			var slam_damage : float = float(tiles_slid) * G_WALL_IMPACT_DAMAGE
-			crew.resolve_action(CrewData.ActionType.TAKE_DAMAGE, crew.current_cell, {"damage": slam_damage})
+			crew.apply_damage(slam_damage)
 			SignalBus.add_to_log.emit("%s slammed into bulkhead for %.0f G-force damage!" % [crew.crew_name, slam_damage])
 
 func _is_crew_restrained(crew : CrewData) -> bool:
-	if crew.current_cell != null and crew.current_cell.has_restraint():
-		return true
-	return crew.current_state in [
-		CrewData.CrewState.RESTRAINED,
-		CrewData.CrewState.HELM,
-		CrewData.CrewState.SHIP_WEAPONS,
-		CrewData.CrewState.SENSORS,
-		CrewData.CrewState.GENERATOR,
-	]
+	if not is_instance_valid(crew):
+		return false
+	return CrewData.is_restrained_state(crew.current_state)
+	#if crew.current_cell != null and crew.current_cell.has_restraint():
+	#	return true
+	#return crew.current_state in [
+	#	CrewData.CrewState.RESTRAINED,
+	#	CrewData.CrewState.HELM,
+	#	CrewData.CrewState.SHIP_WEAPONS,
+	#	CrewData.CrewState.SENSORS,
+	#	CrewData.CrewState.GENERATOR,
+	#]
 
 # ==============================================================================
 # BOARDING PHASE (Initiative Order Queue)
@@ -323,13 +509,15 @@ func advance_boarding_turn() -> void:
 		return
 
 	selected_crew = next_unit
-	primed_action = CrewData.ActionType.MOVE
+	primed_action = _get_default_action_for_crew(selected_crew)
 	next_unit.current_action_points = CrewData.MAX_ACTION_POINTS
 	if next_unit.current_state in [CrewData.CrewState.OVERWATCH, CrewData.CrewState.HUNKERED_DOWN]:
 		next_unit.current_state = CrewData.CrewState.IDLE
+		next_unit.overwatch_order_id = -1
 
 	turn_state = TurnState.READY
 	initiative_order_updated.emit()
+
 	if match_manager_ref.own_crew.has(next_unit):
 		_refresh_selection_overlays()
 		await get_tree().create_timer(0.1).timeout
@@ -359,11 +547,17 @@ func get_global_turn_number(crew : CrewData) -> int:
 func has_unit_acted_this_round(crew : CrewData) -> bool:
 	return acted_this_round.has(crew)
 
+
+# ==============================================================================
+# SYSTEM REPAIRS & OBJECTIVE INTERACTION
+# ==============================================================================
+
 # Repairs the system station the crew member is standing on (or orthogonally adjacent to)
 func execute_system_repair(crew : CrewData, ship : ShipData, target_cell : CellData) -> bool:
-	if not ShipData.CELL_TO_SYSTEM_TYPE.has(target_cell.cell_type):
+	if ship == null or not ShipData.CELL_TO_SYSTEM_TYPE.has(target_cell.cell_type):
 		return false
-	if crew.current_cell.coords.distance_to(target_cell.coords) > 1.5:
+	var delta : Vector2i = (target_cell.world_coords - crew.current_cell.world_coords).abs()
+	if (delta.x + delta.y) > 1:
 		return false
 
 	var sys_type : ShipData.SystemType = ShipData.CELL_TO_SYSTEM_TYPE[target_cell.cell_type]
@@ -382,9 +576,6 @@ func execute_system_repair(crew : CrewData, ship : ShipData, target_cell : CellD
 	var repair_amount : float = 12.0 + (mech_skill * 0.35) + (sys_skill * 0.35)
 
 	var restored : float = ship.repair_system(sys_type, repair_amount)
-	crew.take_action(CrewData.ActionType.REPAIR, target_cell)
-	crew.resolve_action(CrewData.ActionType.REPAIR, target_cell)
-
 	SignalBus.add_to_log.emit("%s repaired %s (+%.1f HP)." % [crew.crew_name, ShipData.SystemType.keys()[sys_type], restored])
 	return true
 
@@ -393,11 +584,10 @@ func execute_system_repair(crew : CrewData, ship : ShipData, target_cell : CellD
 func execute_objective_interaction(crew : CrewData, target_cell : CellData) -> bool:
 	if target_cell.cell_type != CellData.CellType.OBJECTIVE:
 		return false
-	if crew.current_cell.coords.distance_to(target_cell.coords) > 1.5:
+	var delta : Vector2i = (target_cell.world_coords - crew.current_cell.world_coords).abs()
+	if (delta.x + delta.y) > 1:
 		return false
 
-	#var match_mgr : MatchManager = get_parent() as MatchManager
-	#var phase_manager : PhaseManager = match_mgr.phase_manager
 	var is_player_crew : bool = match_manager_ref.own_crew.has(crew)
 
 	# Only the non-disabled (attacking) team wins by interacting with the objective
@@ -412,11 +602,8 @@ func execute_objective_interaction(crew : CrewData, target_cell : CellData) -> b
 
 	return false
 
-
 # Call this each time the initiative queue completes a full round during Boarding
 func _on_boarding_round_completed() -> void:
-	#var match_mgr : MatchManager = get_parent() as MatchManager
-	#var phase_manager : PhaseManager = match_mgr.phase_manager
 	phase_manager_ref.boarding_turns_remaining -= 1
 
 	if phase_manager_ref.boarding_turns_remaining <= 0:
@@ -425,8 +612,14 @@ func _on_boarding_round_completed() -> void:
 	else:
 		SignalBus.add_to_log.emit("Backup arrives in %d turns." % phase_manager_ref.boarding_turns_remaining)
 
-
 func _execute_ai_boarding_turn(next_unit : CrewData) -> void:
-	var success : bool = execute_crew_action(next_unit, CrewData.ActionType.PASS, next_unit.current_cell)
+	var success : bool = await execute_crew_action(next_unit, CrewData.ActionType.PASS, next_unit.current_cell)
 	if not success and OS.is_debug_build():
 		printerr("AI failed to pass turn.")
+
+func _get_default_action_for_crew(crew : CrewData) -> CrewData.ActionType:
+	if not is_instance_valid(crew):
+		return CrewData.ActionType.MOVE
+	if crew.can_take_action(CrewData.ActionType.UNSTRAP, null):
+		return CrewData.ActionType.UNSTRAP
+	return CrewData.ActionType.MOVE
