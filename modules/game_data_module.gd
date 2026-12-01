@@ -27,6 +27,8 @@ enum ItemAttribute {
 	AMMO_TYPE,
 	BULK,
 	ICON,
+	BURST_COUNT,
+	SFX_TYPE,
 }
 
 const STRING_TO_ITEM_ATTRIBUTE: Dictionary[String, ItemAttribute] = {
@@ -40,6 +42,8 @@ const STRING_TO_ITEM_ATTRIBUTE: Dictionary[String, ItemAttribute] = {
 	"Ammo Type" : ItemAttribute.AMMO_TYPE,
 	"Bulk" : ItemAttribute.BULK,
 	"Icon" : ItemAttribute.ICON,
+	"Burst Count" : ItemAttribute.BURST_COUNT,
+	"SFX Type" : ItemAttribute.SFX_TYPE,
 }
 
 enum ItemType {
@@ -80,7 +84,9 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.ACCURACY_MOD		: 0.0,
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.0,
-		ItemAttribute.ICON				: null
+		ItemAttribute.ICON				: null,
+		ItemAttribute.BURST_COUNT		: 0,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.NONE,
 	},
 	ItemType.PISTOL					: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -92,6 +98,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_PISTOL,
 		ItemAttribute.BULK				: 5.0,
 		ItemAttribute.ICON				: preload("res://ui/equipment/pistol.png"),
+		ItemAttribute.BURST_COUNT		: 1,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.PDC_SHORT,
 	},
 	ItemType.AMMO_PISTOL			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -103,6 +111,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.1,
 		ItemAttribute.ICON				: preload("res://ui/equipment/pistol_ammo.png"),
+		ItemAttribute.BURST_COUNT		: 0,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.NONE,
 	},
 	ItemType.SMG					: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -114,6 +124,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SMG,
 		ItemAttribute.BULK				: 15.0,
 		ItemAttribute.ICON				: preload("res://ui/equipment/smg.png"),
+		ItemAttribute.BURST_COUNT		: 3,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.PDC_LONG,
 	},
 	ItemType.AMMO_SMG				: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -125,6 +137,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.05,
 		ItemAttribute.ICON				: preload("res://ui/equipment/smg_ammo.png"),
+		ItemAttribute.BURST_COUNT		: 0,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.NONE,
 	},
 	ItemType.SHOTGUN				: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -136,6 +150,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_SHOTGUN,
 		ItemAttribute.BULK				: 35.0,
 		ItemAttribute.ICON				: preload("res://ui/equipment/shotgun.png"),
+		ItemAttribute.BURST_COUNT		: 1,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.PDC_SHORT,
 	},
 	ItemType.AMMO_SHOTGUN			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -147,6 +163,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.15,
 		ItemAttribute.ICON				: preload("res://ui/equipment/shotgun_ammo.png"),
+		ItemAttribute.BURST_COUNT		: 0,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.NONE,
 	},
 	ItemType.CARBINE				: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -158,6 +176,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_CARBINE,
 		ItemAttribute.BULK				: 25.0,
 		ItemAttribute.ICON				: preload("res://ui/equipment/carbine.png"),
+		ItemAttribute.BURST_COUNT		: 2,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.PDC_SHORT,
 	},
 	ItemType.AMMO_CARBINE			: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -169,6 +189,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.07,
 		ItemAttribute.ICON				: preload("res://ui/equipment/carbine_ammo.png"),
+		ItemAttribute.BURST_COUNT		: 0,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.NONE,
 	},
 	ItemType.BATTLE_RIFLE			: {
 		ItemAttribute.CLASS				: ItemClass.WEAPON,
@@ -180,6 +202,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.AMMO_BATTLE_RIFLE,
 		ItemAttribute.BULK				: 45.0,
 		ItemAttribute.ICON				: preload("res://ui/equipment/battle_rifle.png"),
+		ItemAttribute.BURST_COUNT		: 1,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.PDC_SHORT,
 	},
 	ItemType.AMMO_BATTLE_RIFLE		: {
 		ItemAttribute.CLASS				: ItemClass.AMMO,
@@ -191,6 +215,8 @@ static var ITEM_DATA : Dictionary[ItemType, Dictionary] = {
 		ItemAttribute.AMMO_TYPE			: ItemType.NO_ITEM,
 		ItemAttribute.BULK				: 0.8,
 		ItemAttribute.ICON				: preload("res://ui/equipment/battle_rifle_ammo.png"),
+		ItemAttribute.BURST_COUNT		: 0,
+		ItemAttribute.SFX_TYPE			: GameManager.SFXType.NONE,
 	},
 }
 
@@ -421,7 +447,7 @@ const SHIP_SUFFIX_SPACED : Array = [
 ]
 
 const BASE_ENCUMBERANCE_CAP : float = 100.0
-const BASE_XP_TO_LEVEL : float = 100.0
+#const BASE_XP_TO_LEVEL : float = 100.0
 const MAX_CREW : int = 8
 
 
@@ -538,5 +564,5 @@ static func generate_ship_name() -> String:
 	return SHIP_PREFIX.pick_random() + SHIP_SUFFIX_SPACED.pick_random()
 
 
-static func xp_to_level_up(level : int) -> float:
-	return (BASE_XP_TO_LEVEL * (pow(float(level), 2)))
+#static func xp_to_level_up(level : int) -> float:
+#	return (BASE_XP_TO_LEVEL * (pow(float(level), 2)))

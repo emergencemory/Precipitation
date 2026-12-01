@@ -4,6 +4,7 @@ class_name MatchManager
 const BLUE_SHIP_SCENE : PackedScene = preload("res://map/map_blue_ship.tscn")
 const GREEN_SHIP_SCENE : PackedScene = preload("res://map/map_green_ship.tscn")
 const PAWN_SCENE : PackedScene = preload("res://actor/pawn.tscn")
+const SPACE_BACKDROP_SCENE : PackedScene = preload("res://game/space_backdrop.tscn")
 const TILE_SIZE : float = 60.0
 
 
@@ -43,6 +44,8 @@ var crew_pawn_lookup : Dictionary[CrewData, Pawn] = {}
 var world_cell_lookup : Dictionary[Vector2i, CellData] = {}
 
 var current_match_state : MatchState = MatchState.NONE
+
+var space_parallax : SpaceParallax = null
 
 func _ready() -> void:
 	var err : Error = Error.OK
@@ -94,6 +97,14 @@ func reset_match_state() -> void:
 	if is_instance_valid(grid_overlay):
 		grid_overlay.queue_free()
 		grid_overlay = null
+	#if is_instance_valid(space_backdrop):
+	#	space_backdrop.queue_free()
+	#space_backdrop = SPACE_BACKDROP_SCENE.instantiate()
+#
+	#add_child(space_backdrop)
+	#space_backdrop.name = "SpaceBackDrop"
+		#space_backdrop.set_anchors_preset(Control.PRESET_FULL_RECT)
+
 
 
 func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> void :
@@ -128,6 +139,7 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 			add_child(own_ship_map_instance)
 			own_ship_map_instance.name = "OwnShipMap"
 			own_ship_map_instance.initialize(own_ship)
+			space_parallax = own_ship_map_instance.space_parallax
 			_rebuild_world_cell_map(false)
 			_spawn_pawns(own_crew, true)
 			 # start phase / turn manager / generate opponent crew / ship
@@ -228,8 +240,43 @@ func refresh_all_line_of_sight() -> void:
 			if has_line_of_sight(observer.current_cell.world_coords, target.current_cell.world_coords):
 				observer.line_of_sight_targets.append(target)
 # TODO review this
-# Bresenham grid raycast across world_cell_map (walls and vacuum block LOS; floors & doors allow LOS)
-func has_line_of_sight(from_coord : Vector2i, to_coord : Vector2i) -> bool:
+
+func has_line_of_sight(from_coord : Vector2i, to_coord : Vector2i, allow_target_peek : bool = false) -> bool:
+	var origin_candidates : Array[Vector2i] = _get_corner_peek_coords(from_coord)
+	var target_candidates : Array[Vector2i] = [to_coord]
+	if allow_target_peek:
+		target_candidates = _get_corner_peek_coords(to_coord)
+
+	for origin : Vector2i in origin_candidates:
+		for target : Vector2i in target_candidates:
+			if _has_direct_los(origin, target):
+				return true
+	return false
+
+
+# Returns `coord` plus any walkable cardinal neighbor if `coord` is hugging a wall/high-cover corner.
+func _get_corner_peek_coords(coord : Vector2i) -> Array[Vector2i]:
+	var coords : Array[Vector2i] = [coord]
+	var hugs_cover : bool = false
+	var walkable_neighbors : Array[Vector2i] = []
+
+	for dir : Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		var adj_coord : Vector2i = coord + dir
+		var adj_cell : CellData = get_world_cell(adj_coord)
+		if adj_cell == null:
+			continue
+		if adj_cell.blocks_los():
+			hugs_cover = true
+		elif adj_cell.is_walkable():
+			walkable_neighbors.append(adj_coord)
+
+	if hugs_cover:
+		coords.append_array(walkable_neighbors)
+	return coords
+
+
+# Symmetric grid raycast (Bresenham) checking intermediate tiles for WALL / HIGH_COVER
+func _has_direct_los(from_coord : Vector2i, to_coord : Vector2i) -> bool:
 	if from_coord == to_coord:
 		return true
 
@@ -248,12 +295,20 @@ func has_line_of_sight(from_coord : Vector2i, to_coord : Vector2i) -> bool:
 		var current := Vector2i(x0, y0)
 		if current != from_coord and current != to_coord:
 			var cell : CellData = get_world_cell(current)
-			# Empty void between ships or solid walls block sightlines
-			if cell == null or cell.structure_type == CellData.StructureType.WALL:
+			if cell == null or cell.blocks_los():
 				return false
+
 		if x0 == x1 and y0 == y1:
 			break
+
 		var e2 : int = 2 * err
+		# Prevent diagonal rays from squeezing between two touching diagonal walls
+		if e2 > -dy and e2 < dx:
+			var step_x_cell : CellData = get_world_cell(Vector2i(x0 + sx, y0))
+			var step_y_cell : CellData = get_world_cell(Vector2i(x0, y0 + sy))
+			if (step_x_cell == null or step_x_cell.blocks_los()) and (step_y_cell == null or step_y_cell.blocks_los()):
+				return false
+
 		if e2 > -dy:
 			err -= dy
 			x0 += sx
@@ -409,3 +464,178 @@ func find_path_towards_target(start_coord : Vector2i, goal_coord : Vector2i, all
 		step = parents[step]
 	path.push_front(start_coord)
 	return path
+
+func get_peek_world_coord(from_coord : Vector2i, to_coord : Vector2i) -> Vector2i:
+	for origin : Vector2i in _get_corner_peek_coords(from_coord):
+		for target : Vector2i in _get_corner_peek_coords(to_coord):
+			if _has_direct_los(origin, target):
+				return origin
+	return from_coord
+
+# Add to MatchManager.gd
+
+func spawn_shot_vfx(from_global : Vector2, to_global : Vector2, did_hit : bool) -> void:
+	var dir : Vector2 = (to_global - from_global).normalized()
+	var end_pos : Vector2 = to_global if did_hit else (to_global + dir * 28.0 + Vector2(randf_range(-14.0, 14.0), randf_range(-14.0, 14.0)))
+
+	# 1. Tracer streak
+	var tracer := Line2D.new()
+	tracer.width = 2.5
+	tracer.default_color = Color(1.0, 0.92, 0.45, 1.0)
+	tracer.z_index = 20
+	var tail_pos : Vector2 = from_global.lerp(end_pos, 0.65)
+	tracer.points = PackedVector2Array([from_global, tail_pos])
+	add_child(tracer)
+
+	var tween : Tween = create_tween()
+	tween.tween_method(func(t : float) -> void:
+		if is_instance_valid(tracer):
+			var head : Vector2 = from_global.lerp(end_pos, t)
+			var tail : Vector2 = from_global.lerp(end_pos, maxf(0.0, t - 0.35))
+			tracer.points = PackedVector2Array([tail, head])
+	, 0.0, 1.0, 0.08)
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(tracer):
+			tracer.queue_free()
+		_spawn_impact_burst(end_pos, did_hit)
+	)
+
+func _spawn_impact_burst(pos : Vector2, did_hit : bool) -> void:
+	var spark_color : Color = Color(1.0, 0.35, 0.15, 1.0) if did_hit else Color(0.75, 0.85, 1.0, 0.9)
+	var count : int = 7 if did_hit else 4
+	for i : int in range(count):
+		var spark := Line2D.new()
+		spark.width = 2.0
+		spark.default_color = spark_color
+		spark.z_index = 21
+		var angle : float = (TAU / float(count)) * float(i) + randf_range(-0.3, 0.3)
+		var ray : Vector2 = Vector2.from_angle(angle) * randf_range(10.0, 22.0)
+		spark.points = PackedVector2Array([pos, pos + ray * 0.25])
+		add_child(spark)
+
+		var t : Tween = create_tween()
+		t.set_parallel(true)
+		t.tween_method(func(p : float) -> void:
+			if is_instance_valid(spark):
+				spark.points = PackedVector2Array([pos + ray * (p * 0.4), pos + ray * p])
+		, 0.1, 1.0, 0.16)
+		t.tween_property(spark, "modulate:a", 0.0, 0.16)
+		t.chain().tween_callback(spark.queue_free)
+
+#var _camera_tween : Tween = null
+
+func focus_camera_on_world_pos(pos_a : Vector2, pos_b : Vector2 = Vector2.INF, duration : float = 0.22) -> void:
+	if not is_instance_valid(own_ship_map_instance) or not is_instance_valid(own_ship_map_instance.camera_2d):
+		return
+	var camera : Camera2D = own_ship_map_instance.camera_2d
+	var target_pos : Vector2 = pos_a if pos_b == Vector2.INF else pos_a.lerp(pos_b, 0.5)
+	#if is_instance_valid(_camera_tween):
+	#	_camera_tween.kill()
+	camera.position = target_pos
+	#_camera_tween = create_tween()
+	#_camera_tween.tween_property(camera, "global_position", target_pos, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+#func cancel_camera_focus() -> void:
+#	if is_instance_valid(_camera_tween):
+#		_camera_tween.kill()
+
+# Add to MatchManager.gd
+
+func spawn_ship_weapon_vfx(
+	weapon_type : ShipData.ShipWeaponType,
+	from_player : bool,
+	target_cell : CellData,
+	did_hit : bool
+) -> void:
+	if not is_instance_valid(own_ship):
+		return
+
+	# Resolve origin on own_ship's Weapons Station (or ship center)
+	var player_origin : Vector2 = _get_ship_weapon_origin(own_ship)
+	# Enemy ship sits off-screen above the player's ship during System Phase
+	var enemy_origin : Vector2 = player_origin + Vector2(randf_range(-180.0, 180.0), -650.0)
+
+	var start_pos : Vector2 = player_origin if from_player else enemy_origin
+	var end_pos : Vector2 = enemy_origin
+
+	if not from_player:
+		if target_cell != null:
+			end_pos = world_to_local_pos(target_cell.world_coords)
+		else:
+			end_pos = player_origin + Vector2(randf_range(-96.0, 96.0), randf_range(-96.0, 96.0))
+
+	if not did_hit:
+		var miss_dir : Vector2 = (end_pos - start_pos).normalized().rotated(PI * 0.5)
+		end_pos += miss_dir * randf_range(75.0, 140.0) * (-1.0 if randf() < 0.5 else 1.0)
+
+	match weapon_type:
+		ShipData.ShipWeaponType.PDC:
+			_spawn_ship_pdc_burst(start_pos, end_pos, did_hit)
+		ShipData.ShipWeaponType.RAILGUN:
+			_spawn_ship_railgun_slug(start_pos, end_pos, did_hit)
+		ShipData.ShipWeaponType.TORPEDO:
+			_spawn_ship_torpedo(start_pos, end_pos, did_hit)
+
+
+func _get_ship_weapon_origin(ship : ShipData) -> Vector2:
+	for cell : CellData in ship.cells:
+		if cell.cell_type == CellData.CellType.WEAPONS_STATION:
+			return world_to_local_pos(cell.world_coords)
+	if not ship.cells.is_empty():
+		return world_to_local_pos(ship.cells[0].world_coords)
+	return Vector2.ZERO
+
+
+func _spawn_ship_pdc_burst(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
+	SignalBus.request_sfx.emit(GameManager.SFXType.PDC_LONG)
+	for i : int in range(6):
+		var spread := Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
+		spawn_shot_vfx(from_pos + spread * 0.4, to_pos + spread, did_hit and i % 2 == 0)
+		await get_tree().create_timer(0.05).timeout
+
+
+func _spawn_ship_railgun_slug(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
+	SignalBus.request_sfx.emit(GameManager.SFXType.SYMBOL_CRASH_1)
+	var beam := Line2D.new()
+	beam.width = 5.0
+	beam.default_color = Color(0.45, 0.92, 1.0, 1.0)
+	beam.z_index = 25
+	beam.points = PackedVector2Array([from_pos, to_pos])
+	add_child(beam)
+
+	var tween : Tween = create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(beam, "width", 0.5, 0.24)
+	tween.tween_property(beam, "modulate:a", 0.0, 0.24)
+	tween.chain().tween_callback(beam.queue_free)
+
+	if did_hit:
+		SignalBus.request_sfx.emit(GameManager.SFXType.EXPLOSION)
+		_spawn_impact_burst(to_pos, true)
+
+
+func _spawn_ship_torpedo(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
+	SignalBus.request_sfx.emit(GameManager.SFXType.MISSILE)
+	var missile := Line2D.new()
+	missile.width = 4.0
+	missile.default_color = Color(1.0, 0.65, 0.2, 1.0)
+	missile.z_index = 24
+	missile.points = PackedVector2Array([from_pos, from_pos])
+	add_child(missile)
+
+	var tween : Tween = create_tween()
+	tween.tween_method(func(t : float) -> void:
+		if is_instance_valid(missile):
+			var head : Vector2 = from_pos.lerp(to_pos, t)
+			var tail : Vector2 = from_pos.lerp(to_pos, maxf(0.0, t - 0.18))
+			missile.points = PackedVector2Array([tail, head])
+	, 0.0, 1.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(missile):
+			missile.queue_free()
+		if did_hit:
+			SignalBus.request_sfx.emit(GameManager.SFXType.EXPLOSION)
+			_spawn_impact_burst(to_pos, true)
+			_spawn_impact_burst(to_pos + Vector2(12, -10), true))
+	

@@ -38,7 +38,7 @@ func _ready() -> void:
 			printerr("PrepStation failed to connect button pressed to _on_cell_pressed.")
 
 func initialize(context : Dictionary) -> void:
-	ship_data_ref = context.get("ship_data", null)
+	ship_data_ref = context.get("own_ship", null)
 	if ship_data_ref == null:
 		if OS.is_debug_build():
 			printerr("Ship data not set in prep station before init.")

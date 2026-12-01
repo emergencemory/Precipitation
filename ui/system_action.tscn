@@ -31,14 +31,10 @@ layout_mode = 2
 text = "System Action"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=699193330]
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=585220856]
 layout_mode = 2
-text = "Option 1"
+alignment = 1
 
-[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer" unique_id=550826895]
-layout_mode = 2
-text = "Option 2"
-
-[node name="AcceptButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1875640538]
+[node name="AcceptButton" type="Button" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1875640538]
 layout_mode = 2
 text = "Confirm and End Turn"

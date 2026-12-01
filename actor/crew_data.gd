@@ -93,25 +93,36 @@ enum ActionCostTier {
 const BASE_HEALTH : float = 50.0
 const BASE_SKILL_POINTS : float = 160.0
 const MAX_ACTION_POINTS : int = 2
+const BASE_XP_TO_LEVEL : float = 100.0
+
+static func xp_to_level_up(level : int) -> float:
+	return BASE_XP_TO_LEVEL * pow(float(maxi(1, level)), 2)
+
 const ACTION_POINT_COST : Dictionary[ActionType, int] = {
 	ActionType.PASS: 0,
 	ActionType.UNSTRAP: 1,
-	ActionType.MAN_SYSTEM: 2,
-	ActionType.REPAIR: 2,
+	ActionType.MAN_SYSTEM: 1,
+	ActionType.REPAIR: 1,
 	ActionType.STRAP_IN: 1,
-	ActionType.INTERACT: 2,
+	ActionType.INTERACT: 1,
 	ActionType.MOVE: 1,
-	ActionType.HUNKER: 2,
-	ActionType.SET_OVERWATCH : 0,
-	ActionType.SHOOT: 2,
-	ActionType.RELOAD : 2,
-	ActionType.TAKE_DAMAGE: 2,
-	ActionType.DIE: 2,
+	ActionType.HUNKER: 1,
+	ActionType.SET_OVERWATCH: 0,
+	ActionType.SHOOT: 1,
+	ActionType.RELOAD: 1,
+	ActionType.TAKE_DAMAGE: 0,
+	ActionType.DIE: 0,
 }
+
 const ENDS_ACTIVATION : Array[ActionType] = [
 	ActionType.PASS,
 	ActionType.SET_OVERWATCH,
 	ActionType.HUNKER,
+	ActionType.SHOOT,
+	ActionType.STRAP_IN,
+	ActionType.MAN_SYSTEM,
+	ActionType.INTERACT,
+	ActionType.REPAIR,
 ]
 
 static func ends_unit_activation(action_type : ActionType) -> bool:
@@ -156,6 +167,7 @@ var current_item : GameData.ItemType = GameData.ItemType.NO_ITEM
 var current_ammo : int = 0
 var has_objective : bool = false
 var current_kills : Array[CrewData] = []
+var xp_earned_this_match : float = 0.0
 #var current_encumberance : float = 0.0
 
 var stats : Dictionary[GameData.StatType, float] = {
@@ -281,43 +293,91 @@ func reset_state() -> void:
 
 	current_state =  CrewState.IDLE
 	current_action  = ActionType.PASS
-
+	xp_earned_this_match = 0.0
 	current_action_points = 2
 	current_cell = null
 	has_objective = false
 	current_kills = []
+# Inside CrewData.gd
 
-func can_take_action(action_type : ActionType, target_cell : CellData) -> bool:
-	if current_state == CrewState.DEAD or not is_instance_valid(current_cell):# or not is_instance_valid(target_cell):
+func can_prime_action(action_type : ActionType, adjacent_cells : Array[CellData] = [], ship : ShipData = null) -> bool:
+	if current_state == CrewState.DEAD or not is_instance_valid(current_cell):
 		return false
-	if action_type in [ActionType.PASS, ActionType.TAKE_DAMAGE, ActionType.DIE]:
+	if action_type == ActionType.PASS:
 		return true
-	if (current_state == CrewState.ACTING or current_action_points <= 0):
+	if current_state == CrewState.ACTING or current_action_points <= 0:
 		return false
-	if action_type in [ActionType.STRAP_IN, ActionType.MAN_SYSTEM]:
-		return not CrewData.is_restrained_state(current_state)
-	if action_type == ActionType.UNSTRAP:
-		return CrewData.is_restrained_state(current_state)
-	if action_type == ActionType.RELOAD:
-		return can_reload_current_item()
+
+	var restrained : bool = CrewData.is_restrained_state(current_state)
+	if restrained and action_type != ActionType.UNSTRAP:
+		return false
+	if not restrained and action_type == ActionType.UNSTRAP:
+		return false
+
+	match action_type:
+		ActionType.UNSTRAP:
+			return true
+		ActionType.STRAP_IN:
+			return current_cell.cell_type == CellData.CellType.AUX_SEAT
+		ActionType.MAN_SYSTEM:
+			return current_cell.is_system()
+		ActionType.RELOAD:
+			return can_reload_current_item()
+		ActionType.SHOOT:
+			return current_ammo > 0 and not line_of_sight_targets.is_empty()
+		ActionType.REPAIR:
+			if current_state == CrewState.REPAIRING:
+				return false
+			for cell : CellData in [current_cell] + adjacent_cells:
+				if is_damaged_system_cell(cell, ship):
+					return true
+			return false
+			#for cell : CellData in [current_cell] + adjacent_cells:
+			#	if is_damaged_system_cell(cell, ship):
+			#		return true
+			#return false
+		ActionType.INTERACT:
+			for cell : CellData in [current_cell] + adjacent_cells:
+				if is_instance_valid(cell) and cell.cell_type == CellData.CellType.OBJECTIVE:
+					return true
+			return false
+		ActionType.MOVE, ActionType.HUNKER, ActionType.SET_OVERWATCH:
+			return true
+
+	return false
+
+
+func can_execute_action(action_type : ActionType, target_cell : CellData, ship : ShipData = null) -> bool:
 	if not is_instance_valid(target_cell):
 		return false
-	var is_adjacent_or_same : bool = current_cell.world_coords.distance_to(target_cell.world_coords) <= 1.5
+	if not can_prime_action(action_type, [target_cell], ship):
+		return false
+
 	match action_type:
 		ActionType.MOVE:
-			return target_cell != current_cell and not is_instance_valid(target_cell.crew_member) and target_cell.is_walkable()
+			return target_cell != current_cell and not target_cell.has_living_crew() and target_cell.is_walkable()
 		ActionType.SHOOT:
-			return current_ammo > 0 and is_instance_valid(target_cell.crew_member) and line_of_sight_targets.has(target_cell.crew_member) and target_cell.crew_member != self
+			return target_cell.has_living_crew() and line_of_sight_targets.has(target_cell.crew_member) and target_cell.crew_member != self
 		ActionType.REPAIR:
-			return is_adjacent_or_same and ShipData.CELL_TO_SYSTEM_TYPE.has(target_cell.cell_type)
-		ActionType.STRAP_IN, ActionType.MAN_SYSTEM:
-			return is_adjacent_or_same and target_cell.has_restraint() and (target_cell.crew_member == null or target_cell.crew_member == self)
+			return _is_on_or_orthogonal(target_cell) and is_damaged_system_cell(target_cell, ship)
 		ActionType.INTERACT:
-			return is_adjacent_or_same and target_cell.cell_type == CellData.CellType.OBJECTIVE
+			return _is_on_or_orthogonal(target_cell) and target_cell.cell_type == CellData.CellType.OBJECTIVE
+		ActionType.STRAP_IN, ActionType.MAN_SYSTEM, ActionType.UNSTRAP:
+			return target_cell == current_cell
+		ActionType.RELOAD, ActionType.HUNKER, ActionType.SET_OVERWATCH, ActionType.PASS:
+			return true
 
-	return true
+	return false
 
-#TODO use this
+
+func is_damaged_system_cell(cell : CellData, ship : ShipData) -> bool:
+	if not is_instance_valid(cell) or not ShipData.CELL_TO_SYSTEM_TYPE.has(cell.cell_type):
+		return false
+	if ship == null:
+		return true
+	var sys_type : ShipData.SystemType = ShipData.CELL_TO_SYSTEM_TYPE[cell.cell_type]
+	return ship.system_hp[sys_type] < ShipData.MAX_SYSTEM_HP
+	
 func _is_on_or_orthogonal(target_cell : CellData) -> bool:
 	var delta : Vector2i = (target_cell.world_coords - current_cell.world_coords).abs()
 	return (delta.x + delta.y) <= 1
@@ -382,9 +442,10 @@ func resolve_action(action_type : ActionType, target_cell : CellData, context : 
 			reload_current_item()
 			current_state = CrewState.IDLE
 		ActionType.SHOOT:
-			current_ammo = maxi(0, current_ammo - 1)
+			#current_ammo = maxi(0, current_ammo - 1)
+			# Ammo is deducted per round fired inside TurnManager._resolve_ranged_shot()
 			current_state = CrewState.IDLE
-			overwatch_order_id = -1 # redundant?
+			overwatch_order_id = -1
 		ActionType.UNSTRAP, ActionType.INTERACT, ActionType.MOVE:
 			current_state = CrewState.IDLE
 		ActionType.REPAIR:
@@ -398,29 +459,41 @@ func resolve_action(action_type : ActionType, target_cell : CellData, context : 
 func apply_damage(amount : float) -> bool:
 	current_health = maxf(0.0, current_health - amount)
 	damaged.emit(amount)
-	if current_state == CrewState.ACTING:
+	if current_state == CrewState.ACTING or current_state == CrewState.OVERWATCH:
 		current_action = ActionType.PASS
 		current_state = CrewState.IDLE
-		# reset overwatch id here too?
-
+	overwatch_order_id = -1
 	if current_health <= 0.0:
 		current_action = ActionType.PASS
 		current_state = CrewState.DEAD
+		if current_cell != null and current_cell.crew_member == self:
+			current_cell.crew_member = null
 		died.emit()
-		overwatch_order_id = -1
+		
 		return true
 	return false
 
 	#calc_encumberance()
-func get_action_cost_tier(action_type : ActionType, target_cell : CellData = null) -> ActionCostTier:
+func get_action_cost_tier(
+	action_type : ActionType,
+	target_cell : CellData = null,
+	adjacent_cells : Array[CellData] = [],
+	ship : ShipData = null
+) -> ActionCostTier:
 	if current_state == CrewState.DEAD or current_action_points <= 0:
 		return ActionCostTier.UNAVAILABLE
 	var cost : int = ACTION_POINT_COST.get(action_type, 0)
 	if current_action_points < cost:
 		return ActionCostTier.UNAVAILABLE
-	if target_cell != null and not can_take_action(action_type, target_cell):
-		return ActionCostTier.UNAVAILABLE
-	if action_type == ActionType.PASS or (current_action_points - cost) <= 0:
+
+	if target_cell != null:
+		if not can_execute_action(action_type, target_cell, ship):
+			return ActionCostTier.UNAVAILABLE
+	else:
+		if not can_prime_action(action_type, adjacent_cells, ship):
+			return ActionCostTier.UNAVAILABLE
+
+	if is_turn_ending_action(action_type) or (current_action_points - cost) <= 0:
 		return ActionCostTier.ENDS_TURN
 	return ActionCostTier.REMAINS_AP
 #func calc_encumberance() -> void:
@@ -487,9 +560,35 @@ func can_reload_current_item() -> bool:
 func initialize_health() -> void:
 	max_health = stats[GameData.StatType.HEALTH] + BASE_HEALTH
 	current_health = max_health
-	
 
+func get_level_up_stat_rolls() -> Dictionary[GameData.StatType, int]:
+	var rolls : Dictionary[GameData.StatType, int] = {}
+	for stat_type : GameData.StatType in stats.keys():
+		var seed_key : String = "%s_lvl_%d_stat_%d" % [id, level, int(stat_type)]
+		rolls[stat_type] = HelperModule.deterministic_randi(2, 5, seed_key)
+	return rolls
 
+func apply_level_up(chosen_stats : Array[GameData.StatType]) -> bool:
+	if not can_level_up() or chosen_stats.size() != 3:
+		return false
+
+	var rolls : Dictionary[GameData.StatType, int] = get_level_up_stat_rolls()
+	for stat_type : GameData.StatType in chosen_stats:
+		var bonus : float = float(rolls.get(stat_type, 2))
+		stats[stat_type] += bonus
+		if stat_type == GameData.StatType.HEALTH:
+			max_health += bonus
+			current_health += bonus
+
+	xp -= get_xp_for_next_level()
+	level += 1
+	return true
+
+func get_xp_for_next_level() -> float:
+	return CrewData.xp_to_level_up(level)
+
+func can_level_up() -> bool:
+	return current_state != CrewState.DEAD and xp >= get_xp_for_next_level()
 #var health : float = 0.0 
 #var agility : float = 0.0 
 #var marksmanship : float = 0.0 

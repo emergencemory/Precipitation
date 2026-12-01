@@ -31,6 +31,13 @@ signal resolve_phase_requested
 signal active_boarding_unit_changed(crew_data : CrewData)
 #signal crew_state_changed()
 signal bind_turn_manager(turn_manager : TurnManager)
+signal execute_crew_action_requested(action_type : CrewData.ActionType)
+signal prime_crew_action_requested(action_type : CrewData.ActionType)
+signal request_zoom(out : bool)
+signal debug_disable_self
+signal debug_disable_other
+signal debug_lose
+signal debug_win
 
 
 func _init_signals() -> void:
@@ -64,3 +71,10 @@ func _init_signals() -> void:
 	active_boarding_unit_changed.emit(null)
 	#crew_state_changed.emit(null)
 	bind_turn_manager.emit(null)
+	execute_crew_action_requested.emit(CrewData.ActionType.PASS)
+	prime_crew_action_requested.emit(CrewData.ActionType.PASS)
+	request_zoom.emit(false)
+	debug_disable_self.emit()
+	debug_disable_other.emit()
+	debug_lose.emit()
+	debug_win.emit()          

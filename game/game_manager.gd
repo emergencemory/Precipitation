@@ -147,28 +147,32 @@ func _on_request_game_state(state: GameState) -> void:
 		return
 	if OS.is_debug_build():
 		print("Game state changed from " + _state_string(current_game_state) + " to " + _state_string(state) + ".")
-	var context : Dictionary = {"profile_data" : current_profile}
+
 	match state:
 		GameState.READY:
 			reset_game_state()
-			ui_manager._on_request_ui_state(UIManager.UIState.MENU, context)
-			ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
+			var ready_ctx : Dictionary = _build_match_context()
+			ui_manager._on_request_ui_state(UIManager.UIState.MENU, ready_ctx)
+			ui_manager._on_request_overlay(UIManager.OverlayType.NONE, ready_ctx)
 			ProfileModule.save_profile(current_profile)
-			match_manager._on_request_match_state(MatchManager.MatchState.NONE, context)
+			match_manager._on_request_match_state(MatchManager.MatchState.NONE, ready_ctx)
 		GameState.IN_GAME:
 			if not is_instance_valid(ui_manager) or not is_instance_valid(match_manager):
 				reset_game_state()
-			# Build ships, cells, crew assignments
-			match_manager._on_request_match_state(MatchManager.MatchState.PREP, context)
+			# 1. Build ships, cells, and crew assignments first
+			var init_ctx : Dictionary = _build_match_context()
+			match_manager._on_request_match_state(MatchManager.MatchState.PREP, init_ctx)
 			_init_crew_positions(true)
 			_init_crew_positions(false)
-			context["ship_data"] = match_manager.own_ship
+			ui_manager.clear_log()
+
+			# 2. Snapshot context AFTER own_ship, other_ship, and crew are populated
+			var context : Dictionary = _build_match_context()
 			ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
 			ui_manager._on_request_overlay(UIManager.OverlayType.PREP, context)
-			
-			
+
 	current_game_state = state
-	ui_manager.game_state_changed(state, context)
+	ui_manager.game_state_changed(state, _build_match_context())
 	
 func _on_request_sfx(sfx_type: SFXType = SFXType.NONE) -> void:
 	if sfx_type == SFXType.NONE:
@@ -206,24 +210,82 @@ func _on_request_delete_profile(profile_id : String) -> void:
 
 
 func _on_request_accept_prep() -> void:
-	var context : Dictionary = {"profile_data" : current_profile}
+	var context : Dictionary = _build_match_context()
 	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
 	await get_tree().create_timer(0.1).timeout
 	match_manager._on_request_match_state(MatchManager.MatchState.SYSTEM_PHASE, context)
+	await get_tree().create_timer(0.1).timeout
+	context = _build_match_context()
 	ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
 	_on_request_music_track(MusicTrack.PRECIPICE)
 	
 
 func _on_ship_disabled() -> void:
-	var context : Dictionary = {"profile_data" : current_profile}
+	var context : Dictionary = _build_match_context()
 	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
 	await get_tree().create_timer(0.1).timeout
 	match_manager._on_request_match_state(MatchManager.MatchState.BOARDING_PHASE, context)
+	await get_tree().create_timer(0.1).timeout
+	context = _build_match_context()
 	ui_manager._on_request_ui_state(UIManager.UIState.BOARDING_PHASE_HUD, context)
 
 
+# Replace _on_match_over() in GameManager.gd
+
 func _on_match_over() -> void:
-	var context : Dictionary = {"profile_data" : current_profile}
+	var own_alive : Array[CrewData] = []
+	for c : CrewData in match_manager.own_crew:
+		if is_instance_valid(c) and c.current_state != CrewData.CrewState.DEAD:
+			own_alive.append(c)
+
+	var enemy_alive : bool = match_manager.other_crew.any(func(c : CrewData) -> bool:
+		return is_instance_valid(c) and c.current_state != CrewData.CrewState.DEAD
+	)
+
+	var outcome : String = "DRAW"
+	if own_alive.is_empty():
+		outcome = "DEFEAT"
+	elif not enemy_alive or match_manager.phase_manager.disabled_ship == match_manager.other_ship:
+		outcome = "VICTORY"
+	elif match_manager.phase_manager.disabled_ship == match_manager.own_ship and match_manager.phase_manager.boarding_turns_remaining > 0:
+		outcome = "DEFEAT"
+
+	# Award +100 victory XP to each surviving player crew member
+	if outcome == "VICTORY":
+		for survivor : CrewData in own_alive:
+			survivor.xp += 100.0
+			survivor.xp_earned_this_match += 100.0
+
+	# Move dead crew off persistent roster and serialize survivors
+	var updated_roster : Array[Dictionary] = []
+	var survivor_summaries : Array[Dictionary] = []
+	for survivor : CrewData in own_alive:
+		updated_roster.append(survivor.serialize())
+		survivor_summaries.append({
+			"crew": survivor,
+			"name": survivor.crew_name,
+			"kills": survivor.current_kills.size(),
+			"xp_gained": int(survivor.xp_earned_this_match),
+			"leveled_up": survivor.can_level_up(),
+		})
+	current_profile["roster"] = updated_roster
+
+	# Grant loot pool on Victory or Draw
+	var awarded_loot : Array[GameData.ItemType] = []
+	if outcome != "DEFEAT":
+		awarded_loot = match_manager.turn_manager.loot_pool.duplicate()
+		var stash : Array = current_profile.get("loot_stash", [])
+		stash.append_array(awarded_loot)
+		current_profile["loot_stash"] = stash
+
+	var context : Dictionary = {
+		"profile_data": current_profile,
+		"outcome": outcome,
+		"survivors": survivor_summaries,
+		"fallen": match_manager.turn_manager.fallen_crew_names.duplicate(),
+		"loot_gained": awarded_loot,
+	}
+
 	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, context)
 	await get_tree().create_timer(0.1).timeout
 	match_manager._on_request_match_state(MatchManager.MatchState.SUMMARY, context)
@@ -387,3 +449,17 @@ func _on_prep_crew_reposition(crew_data : CrewData, target_coords : Vector2i) ->
 
 	_on_request_sfx(SFXType.CLICK_TAP_2)
 	SignalBus.prep_crew_position_changed.emit()
+
+func _build_match_context() -> Dictionary:
+	var ctx : Dictionary = {
+		"profile_data": current_profile,
+		"match_manager": match_manager,
+	}
+	if is_instance_valid(match_manager):
+		ctx["phase_manager"] = match_manager.phase_manager
+		ctx["own_ship"] = match_manager.own_ship
+		ctx["other_ship"] = match_manager.other_ship
+		ctx["ship_data"] = match_manager.own_ship
+		ctx["own_crew"] = match_manager.own_crew
+		ctx["other_crew"] = match_manager.other_crew
+	return ctx

@@ -62,3 +62,6 @@ func provides_cover() -> bool:
 		StructureType.HIGH_COVER, 
 		StructureType.WALL
 	]
+
+func has_living_crew() -> bool:
+	return is_instance_valid(crew_member) and crew_member.current_state != CrewData.CrewState.DEAD

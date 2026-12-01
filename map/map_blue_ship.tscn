@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://1kvry675gh50" path="res://map/map.gd" id="2_uqbmn"]
 [ext_resource type="Texture2D" uid="uid://doqh23ypti8ks" path="res://ui/assets/blue_ship_right.png" id="3_6nm6m"]
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="3_s5gqg"]
+[ext_resource type="Script" uid="uid://tvqa7g1ox7un" path="res://map/space_parallax_2d.gd" id="3_uqbmn"]
 [ext_resource type="Texture2D" uid="uid://7kwe0lth67k8" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A1.png" id="5_4yuh0"]
 [ext_resource type="Texture2D" uid="uid://bo28o2e36hlf2" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Godot_Spacestation_Inside_A2.png" id="6_txrng"]
 [ext_resource type="Texture2D" uid="uid://d0olsw0lapanb" path="res://map/assets/Spaceship textures- Other Engines/Spaceship textures- Other Engines/Spaceship_walls.png" id="7_12lwa"]
@@ -175,12 +176,15 @@ tile_map_data = PackedByteArray("AAAAAAQAAAABAAIAAAAIAAEAAAACAAEAAAAKAAIAAAABAAI
 tile_set = SubResource("TileSet_v0d41")
 script = ExtResource("2_uqbmn")
 
-[node name="Stars" type="Parallax2D" parent="." unique_id=146392874]
+[node name="SpaceParallax" type="Parallax2D" parent="." unique_id=146392874]
 z_index = -2
+scroll_scale = Vector2(0.5, 0.5)
 repeat_size = Vector2(2048, 2048)
 repeat_times = 6
+script = ExtResource("3_uqbmn")
 
-[node name="Sprite2D" type="Sprite2D" parent="Stars" unique_id=56425161]
+[node name="Sprite2D" type="Sprite2D" parent="SpaceParallax" unique_id=56425161]
+z_index = -100
 texture_repeat = 2
 texture = ExtResource("3_s5gqg")
 centered = false
@@ -524,7 +528,10 @@ region_rect = Rect2(288.36, 26.262066, 47.59665, 42.577663)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1447734772]
 position = Vector2(627, 315)
+offset = Vector2(0, 128)
 zoom = Vector2(0.5, 0.5)
+position_smoothing_enabled = true
+position_smoothing_speed = 2.0
 
 [node name="GridContainer" type="GridContainer" parent="." unique_id=1454128879]
 visible = false

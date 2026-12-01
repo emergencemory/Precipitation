@@ -59,6 +59,7 @@ const WEAPON_RANGE_EFFICIENCY : Dictionary[ShipData.ShipWeaponType, Array] = {
 	ShipData.ShipWeaponType.RAILGUN: [0.50, 1.35, 0.45],
 	ShipData.ShipWeaponType.TORPEDO: [0.15, 0.70, 1.30],
 }
+const MAX_BOARDING_TURNS : int = 20
 
 var current_system_state : SystemState = SystemState.NONE:
 	set(value):
@@ -85,15 +86,75 @@ var current_crew_state : CrewState = CrewState.NONE:
 
 var engagement_distance : float = 55.0  # 0..33 = CLOSE, 34..66 = MID, 67..100 = FAR
 var nav_advantage : float = 0.0         # + favors Player, - favors Opponent (-50 to +50)
-var boarding_turns_remaining : int = 10
+var boarding_turns_remaining : int = MAX_BOARDING_TURNS
 var disabled_ship : ShipData = null
 
 var match_manager_ref : MatchManager = null
 var turn_manager_ref : TurnManager = null
+var _resolving_system_phase : bool = false
+
 
 func _ready() -> void:
 	SignalBus.resolve_phase_requested.connect(_on_resolve_phase_requested) 
-	#TODO set this to emit from clicking UI accept
+	if OS.is_debug_build():
+		SignalBus.debug_disable_self.connect(_on_debug_disable_self)
+		SignalBus.debug_disable_other.connect(_on_debug_disable_other)
+		SignalBus.debug_win.connect(_on_debug_win)
+		SignalBus.debug_lose.connect(_on_debug_lose)
+
+func _on_debug_disable_self() -> void:
+	if current_system_state == SystemState.BOARDING or not is_instance_valid(match_manager_ref):
+		return
+	for sys : ShipData.SystemType in match_manager_ref.own_ship.system_hp.keys():
+		match_manager_ref.own_ship.system_hp[sys] = 0.0
+	if _check_combat_transitions(match_manager_ref):
+		return
+
+
+func is_resolving_system_phase() -> bool:
+	return (
+		_resolving_system_phase
+		and current_system_state != SystemState.NONE
+		and current_system_state != SystemState.BOARDING
+	)
+	
+func _on_debug_disable_other() -> void:
+	if current_system_state == SystemState.BOARDING or not is_instance_valid(match_manager_ref):
+		return
+	for sys : ShipData.SystemType in match_manager_ref.other_ship.system_hp.keys():
+		match_manager_ref.other_ship.system_hp[sys] = 0.0
+	if _check_combat_transitions(match_manager_ref):
+		return
+
+
+func _on_debug_win() -> void:
+	if not is_instance_valid(match_manager_ref):
+		return
+	if disabled_ship == match_manager_ref.own_ship:
+		# Defending own ship: running out the clock triggers a Draw (surviving crew keep loot & kill XP)
+		boarding_turns_remaining = 0
+		SignalBus.add_to_log.emit("[DEBUG] Reinforcements arrived! Boarding ended in a Draw.")
+		SignalBus.match_over.emit()
+	else:
+		# Attacking enemy ship: secures objective for a full Victory (+100 XP & loot)
+		disabled_ship = match_manager_ref.other_ship
+		SignalBus.add_to_log.emit("[DEBUG] Enemy objective secured! Victory!")
+		SignalBus.match_over.emit()
+
+
+func _on_debug_lose() -> void:
+	if not is_instance_valid(match_manager_ref):
+		return
+	if disabled_ship == match_manager_ref.own_ship:
+		# Defending own ship with turns remaining triggers Defeat
+		boarding_turns_remaining = maxi(1, boarding_turns_remaining)
+		SignalBus.add_to_log.emit("[DEBUG] Enemy captured our objective! Defeat!")
+		SignalBus.match_over.emit()
+	else:
+		# Attacking enemy ship: running out the 10-turn clock triggers a Draw
+		boarding_turns_remaining = 0
+		SignalBus.add_to_log.emit("[DEBUG] Enemy reinforcements arrived! Boarding ended in a Draw.")
+		SignalBus.match_over.emit()
 
 func initialize(match_manager : MatchManager, turn_manager : TurnManager) -> void:
 	match_manager_ref = match_manager
@@ -113,31 +174,38 @@ func _on_request_system_state(state : SystemState) -> void:
 
 		SystemState.GENERATOR, SystemState.SENSORS, SystemState.HELM, SystemState.WEAPONS:
 			current_crew_state = CrewState.SELECTED
-			if is_instance_valid(turn_manager_ref):
+			if is_instance_valid(match_manager_ref) and is_instance_valid(turn_manager_ref):
 				turn_manager_ref.begin_system_phase_turn(match_manager_ref.own_crew)
-			# UI reads `system` so it only unlocks controls for the active phase's system
+
+			var own_ops : Dictionary = _snapshot_operators(match_manager_ref.own_ship)
+			var gen_skill : float = _get_op_skill(own_ops, ShipData.SystemType.GENERATOR, GameData.StatType.GENERATORS)
+			var helm_skill : float = _get_op_skill(own_ops, ShipData.SystemType.HELM, GameData.StatType.HELMESMANSHIP)
+
 			SignalBus.request_overlay.emit(UIManager.OverlayType.SYSTEM_ACTION, {
 				"system": state,
 				"own_ship": match_manager_ref.own_ship,
-				"other_ship": match_manager_ref.other_ship,
+				"gen_skill": gen_skill,
 				"range_band": get_current_range_band(),
 				"nav_advantage": nav_advantage,
+				"predicted_ranges": predict_upcoming_ranges(match_manager_ref.own_ship, gen_skill, helm_skill),
 			})
 
 		SystemState.BOARDING:
 			current_crew_state = CrewState.INITIATIVE_ORDER
-			boarding_turns_remaining = 10
+			boarding_turns_remaining = MAX_BOARDING_TURNS
 			if is_instance_valid(turn_manager_ref):
 				turn_manager_ref.begin_boarding_combat(match_manager_ref.own_crew, match_manager_ref.other_crew)
 			#SignalBus.request_overlay.emit(UIManager.OverlayType.BOARDING_ACTION, {"system": state})
-
 func _on_resolve_phase_requested() -> void:
-	if current_system_state not in SYSTEM_CYCLE:
+	if _resolving_system_phase or current_system_state == SystemState.BOARDING:
 		return
 
-	#var match_manager_ref : MatchManager = get_parent() as MatchManager
 	if not is_instance_valid(match_manager_ref):
 		return
+
+	_resolving_system_phase = true
+	if is_instance_valid(match_manager_ref.space_parallax):
+		match_manager_ref.space_parallax.set_maneuver_resolution(true)
 
 	# Refresh AI opponent orders for the matching system phase
 	_update_ai_orders_for_phase(match_manager_ref.other_ship, current_system_state)
@@ -146,22 +214,29 @@ func _on_resolve_phase_requested() -> void:
 	var own_ops : Dictionary = _snapshot_operators(match_manager_ref.own_ship)
 	var enemy_ops : Dictionary = _snapshot_operators(match_manager_ref.other_ship)
 
-	# 2. Resolve Generator power distribution
+	# 2. Resolve Generator power distribution & ongoing crew repairs
 	var own_power : Dictionary = match_manager_ref.own_ship.get_effective_system_power(_get_op_skill(own_ops, ShipData.SystemType.GENERATOR, GameData.StatType.GENERATORS))
 	var enemy_power : Dictionary = match_manager_ref.other_ship.get_effective_system_power(_get_op_skill(enemy_ops, ShipData.SystemType.GENERATOR, GameData.StatType.GENERATORS))
+	_process_ongoing_repairs(match_manager_ref.own_ship, match_manager_ref.own_crew)
+	_process_ongoing_repairs(match_manager_ref.other_ship, match_manager_ref.other_crew)
 
 	# 3. Resolve Sensors & Helm (updates engagement_distance and nav_advantage)
 	_resolve_maneuver_and_sensors(match_manager_ref.own_ship, match_manager_ref.other_ship, own_ops, enemy_ops, own_power, enemy_power)
+	await get_tree().create_timer(0.45).timeout
 
 	# 4. Resolve Weapons & Incoming Damage (systems + crew hits)
 	_resolve_ship_combat(match_manager_ref.own_ship, match_manager_ref.other_ship, match_manager_ref.own_crew, match_manager_ref.other_crew, own_ops, enemy_ops, own_power, enemy_power)
 
-	# 5. Apply G-Forces to unrestrained crew (skipped if Helm stance is HOLD_STEADY)
+	# 5. Apply G-Forces to unrestrained crew on both ships (skipped if Helm stance is HOLD_STEADY)
 	var own_g : Vector2i = _get_phase_g_vector(match_manager_ref.own_ship, own_ops)
 	if own_g != Vector2i.ZERO:
-		turn_manager_ref.apply_g_force_displacement(match_manager_ref.own_ship, match_manager_ref.own_crew, own_g)
+		await turn_manager_ref.apply_g_force_displacement(match_manager_ref.own_ship, match_manager_ref.own_crew, own_g)
 
-	#!SignalBus.crew_positions_updated.emit()
+	var enemy_g : Vector2i = _get_phase_g_vector(match_manager_ref.other_ship, enemy_ops)
+	if enemy_g != Vector2i.ZERO:
+		await turn_manager_ref.apply_g_force_displacement(match_manager_ref.other_ship, match_manager_ref.other_crew, enemy_g)
+
+	_end_system_resolution_visuals()
 
 	# 6. Check for Boarding transition or Total Crew Wipe
 	if _check_combat_transitions(match_manager_ref):
@@ -170,6 +245,12 @@ func _on_resolve_phase_requested() -> void:
 	# 7. Advance to next phase in the 4-beat loop
 	var next_idx : int = (SYSTEM_CYCLE.find(current_system_state) + 1) % SYSTEM_CYCLE.size()
 	_on_request_system_state(SYSTEM_CYCLE[next_idx])
+
+
+func _end_system_resolution_visuals() -> void:
+	_resolving_system_phase = false
+	if is_instance_valid(match_manager_ref) and is_instance_valid(match_manager_ref.space_parallax):
+		match_manager_ref.space_parallax.set_maneuver_resolution(false)
 
 
 func get_current_range_band() -> ShipData.RangeBand:
@@ -397,3 +478,43 @@ func _check_combat_transitions(match_manager_ref : MatchManager) -> bool:
 		return true
 
 	return false
+
+func _process_ongoing_repairs(ship : ShipData, roster : Array[CrewData]) -> void:
+	if not is_instance_valid(ship) or not is_instance_valid(match_manager_ref):
+		return
+
+	for crew : CrewData in roster:
+		if not is_instance_valid(crew) or crew.current_state != CrewData.CrewState.REPAIRING or crew.current_cell == null:
+			continue
+
+		var adj_cells : Array[CellData] = match_manager_ref.get_adjacent_cells(crew.current_cell)
+		var target_sys_cell : CellData = null
+		for candidate : CellData in [crew.current_cell] + adj_cells:
+			if crew.is_damaged_system_cell(candidate, ship):
+				target_sys_cell = candidate
+				break
+
+		# No damaged system left in reach (fully repaired or destroyed): return crew to IDLE
+		if target_sys_cell == null:
+			crew.current_state = CrewData.CrewState.IDLE
+			SignalBus.add_to_log.emit("%s finished repairs." % crew.crew_name)
+			continue
+
+		# Apply this round's automatic repair tick
+		var sys_type : ShipData.SystemType = ShipData.CELL_TO_SYSTEM_TYPE[target_sys_cell.cell_type]
+		var repair_amount : float = 12.0 + (crew.stats[GameData.StatType.GENERATORS] * 0.20)
+		ship.repair_system(sys_type, repair_amount)
+		var new_hp : int = int(ship.system_hp[sys_type])
+		SignalBus.add_to_log.emit("%s repaired %s to %d%%." % [
+			crew.crew_name,
+			ShipData.SystemType.keys()[sys_type].capitalize(),
+			new_hp,
+		])
+
+		# If topped off to 100%, immediately free the crew member for next turn's orders
+		if ship.system_hp[sys_type] >= 100.0:
+			crew.current_state = CrewData.CrewState.IDLE
+			SignalBus.add_to_log.emit("%s fully restored %s!" % [
+				crew.crew_name,
+				ShipData.SystemType.keys()[sys_type].capitalize(),
+			])

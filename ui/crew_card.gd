@@ -3,6 +3,7 @@ class_name CrewCard
 
 const AP_AVAIL_TEXTURE : Texture2D = preload("res://ui/assets/tick_full_2.png")
 const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
+const LEVEL_UP_PICKS_PER_LEVEL : int = 3
 
 
 # Display
@@ -27,12 +28,6 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 @onready var sensors: Label = $HBoxContainer/StatCard/VBoxContainer/Sensors/Value
 @onready var helmsmanship: Label = $HBoxContainer/StatCard/VBoxContainer/Helmsmanship/Value
 @onready var ship_weapons: Label = $HBoxContainer/StatCard/VBoxContainer/ShipWeapons/Value
-
-# Inventory
-#@onready var inventory_item_1: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer1/InventoryIcon
-#@onready var inventory_item_2: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer2/InventoryIcon
-#@onready var inventory_item_3: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer3/InventoryIcon
-#@onready var inventory_item_4: InventoryIcon = $HBoxContainer/Inventory/VBoxContainer/InventoryContainer4/InventoryIcon
 
 # Game State
 @onready var init_label: Label = $HBoxContainer/OverviewContainer/VBoxContainer/PortraitContainer/Portrait/InitLabel
@@ -61,107 +56,125 @@ const AP_SPENT_TEXTURE : Texture2D = preload("res://ui/assets/tick_empty_2.png")
 @onready var add_ship_weapons: Label = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Value
 @onready var level_ship_weapons: Button = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Button
 
-var crew_data_ref : CrewData = null#:
-	#set(value):
-	#	crew_data_ref = value
-
-	#	if select_button.pressed.is_connected(_on_selected):
-	#		select_button.pressed.disconnect(_on_selected)
-	#	var	err : Error = select_button.pressed.connect(_on_selected.bind(crew_data_ref)) as Error
-	#	if not err == Error.OK and OS.is_debug_build():
-	#		printerr("CrewCard failed to connect select button.")
-	#	if not is_instance_valid(crew_data_ref):
-	#	if OS.is_debug_build():
-		#	printerr("Crew data assigned to crew card: ", value)
+var crew_data_ref : CrewData = null
 var turn_manager_ref : TurnManager = null
+var _current_match_state : MatchManager.MatchState = MatchManager.MatchState.NONE
+var _level_up_rolls : Dictionary[GameData.StatType, int] = {}
+var _selected_level_stats : Array[GameData.StatType] = []
+
 
 func _ready() -> void:
 	var err : Error = SignalBus.bind_turn_manager.connect(_on_bind_turn_manager) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect bind_turn_manager from signal bus.")
-	#err = SignalBus.crew_state_changed.connect(_update_overlay) as Error
-	#if not err == Error.OK and OS.is_debug_build():
-	#	printerr("CrewCard failed to connect crew_state_changed from signal bus.")
+
+	_bind_level_up_buttons()
+
+
+func _get_level_up_controls() -> Dictionary[GameData.StatType, Dictionary]:
+	return {
+		GameData.StatType.HEALTH: {
+			"button": level_max_health,
+			"add_label": add_max_health,
+			"stat_label": max_health,
+		},
+		GameData.StatType.AGILITY: {
+			"button": level_agility,
+			"add_label": add_agility,
+			"stat_label": agility,
+		},
+		GameData.StatType.MARKSMANSHIP: {
+			"button": level_marksmanship,
+			"add_label": add_marksmanship,
+			"stat_label": marksmanship,
+		},
+		GameData.StatType.MECHANICAL: {
+			"button": level_mechanical,
+			"add_label": add_mechanical,
+			"stat_label": mechanical,
+		},
+		GameData.StatType.GENERATORS: {
+			"button": level_generators,
+			"add_label": add_generators,
+			"stat_label": generators,
+		},
+		GameData.StatType.SENSORS: {
+			"button": level_sensors,
+			"add_label": add_sensors,
+			"stat_label": sensors,
+		},
+		GameData.StatType.HELMESMANSHIP: {
+			"button": level_helmsmanship,
+			"add_label": add_helmsmanship,
+			"stat_label": helmsmanship,
+		},
+		GameData.StatType.SHIP_WEAPONS: {
+			"button": level_ship_weapons,
+			"add_label": add_ship_weapons,
+			"stat_label": ship_weapons,
+		},
+	}
+
+
+func _bind_level_up_buttons() -> void:
+	var controls : Dictionary[GameData.StatType, Dictionary] = _get_level_up_controls()
+	for stat_type : GameData.StatType in controls.keys():
+		var btn : Button = controls[stat_type]["button"]
+		if is_instance_valid(btn):
+			btn.toggle_mode = true
+			if not btn.pressed.is_connected(_on_level_up_stat_pressed):
+				btn.pressed.connect(_on_level_up_stat_pressed.bind(stat_type))
+
 
 func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
 	if OS.is_debug_build():
 		print("Loading crew member: " + crew_data.crew_name)
-	var err : Error = Error.OK
-	err = SignalBus.inventory_changed.connect(set_inventory) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect inventory changed from signal bus.")
-	err = equip_button.get_popup().id_pressed.connect(_request_equip) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect equip popup.")
-	err = SignalBus.select_crew.connect(_on_select_crew) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect select from SignalBus.")
+
+	_current_match_state = match_state
+	_unbind_crew_data_signals()
+
+	if not SignalBus.inventory_changed.is_connected(set_inventory):
+		SignalBus.inventory_changed.connect(set_inventory)
+	if not equip_button.get_popup().id_pressed.is_connected(_request_equip):
+		equip_button.get_popup().id_pressed.connect(_request_equip)
+	if not SignalBus.select_crew.is_connected(_on_select_crew):
+		SignalBus.select_crew.connect(_on_select_crew)
+	if not SignalBus.prep_crew_position_changed.is_connected(_on_crew_position_changed):
+		SignalBus.prep_crew_position_changed.connect(_on_crew_position_changed)
+
 	if match_state != MatchManager.MatchState.BOARDING_PHASE:
-		err = select_button.pressed.connect(_on_selected) as Error
-		if not err == Error.OK and OS.is_debug_build():
-			printerr("CrewCard failed to connect select button.")
+		if not select_button.pressed.is_connected(_on_selected):
+			select_button.pressed.connect(_on_selected)
+	elif select_button.pressed.is_connected(_on_selected):
+		select_button.pressed.disconnect(_on_selected)
+
 	crew_data_ref = crew_data
-	err = SignalBus.prep_crew_position_changed.connect(_on_crew_position_changed) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect prep crew position changed from signal bus.")
-	err = crew_data_ref.state_changed.connect(_update_overlay) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect state changed from crew data.")
-	err = crew_data.ap_changed.connect(_on_ap_changed) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect ap changed from crew data.")
-	err = crew_data.ammo_changed.connect(_on_ammo_changed) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect ammo changed from crew data.")
-	err = crew_data.damaged.connect(_on_damaged) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect damaged from crew data.")
-	err = crew_data.died.connect(_on_died) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("CrewCard failed to connect died from crew data.")
-	
-	#_clear_inventory()
-	#for item_type : GameData.ItemType in crew_data.inventory:
-	#	if item_type == crew_data.current_item:
-	equipped_item.set_item(crew_data.current_item)
-	equipped_item.set_ammo(crew_data.current_ammo)
-	#	else:
-	#		if inventory_item_1.item_type == GameData.ItemType.NO_ITEM:
-	#			inventory_item_1.set_item(item_type, crew_data.inventory[item_type])
-	#		elif inventory_item_2.item_type == GameData.ItemType.NO_ITEM:
-	#			inventory_item_2.set_item(item_type, crew_data.inventory[item_type])
-	#		elif inventory_item_3.item_type == GameData.ItemType.NO_ITEM:
-	#			inventory_item_3.set_item(item_type, crew_data.inventory[item_type])
-	#		elif inventory_item_4.item_type == GameData.ItemType.NO_ITEM:
-	#			inventory_item_4.set_item(item_type, crew_data.inventory[item_type])
-	#		else:
-	#			if OS.is_debug_build():
-	#				printerr("Too many items in inventory")
-	#			break
+	crew_data_ref.state_changed.connect(_update_overlay)
+	crew_data_ref.ap_changed.connect(_on_ap_changed)
+	crew_data_ref.ammo_changed.connect(_on_ammo_changed)
+	crew_data_ref.damaged.connect(_on_damaged)
+	crew_data_ref.died.connect(_on_died)
+
 	equip_button.visible = false
+	select_button.visible = true
 	match match_state:
-		MatchManager.MatchState.NONE, MatchManager.MatchState.PREP, MatchManager.MatchState.SUMMARY: 
+		MatchManager.MatchState.NONE, MatchManager.MatchState.PREP, MatchManager.MatchState.SUMMARY:
 			ap_container.visible = false
 			init_label.visible = false
 			overlay.visible = false
-			if crew_data.xp >= GameData.xp_to_level_up(crew_data.level):
-				level_up.visible = true
-			else:
-				level_up.visible = false
 			if match_state == MatchManager.MatchState.PREP:
 				equip_button.visible = true
 				overlay.visible = true
 			_expand()
-		MatchManager.MatchState.SYSTEM_PHASE, MatchManager.MatchState.BOARDING_PHASE: 
+		MatchManager.MatchState.SYSTEM_PHASE, MatchManager.MatchState.BOARDING_PHASE:
 			ap_container.visible = true
 			init_label.visible = true
 			overlay.visible = true
-			level_up.visible = false
 			if match_state == MatchManager.MatchState.BOARDING_PHASE:
 				select_button.visible = false
 			_collapse()
-	#encumberance.value = crew_data.current_encumberance
-	#_color_encumberance()
+
+	_setup_level_up_panel()
 	_update_ap(crew_data.current_action_points)
 	_update_overlay(crew_data.current_state)
 	_update_stats(crew_data)
@@ -169,19 +182,103 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 	name_label.text = crew_data.crew_name
 	portrait.texture = load(GameData.PORTRAIT_ARRAY[crew_data.portrait_index])
 
-#func _color_encumberance() -> void:
-#	var fill_stylebox : StyleBoxFlat = encumberance.get_theme_stylebox("fill").duplicate()
-#	if encumberance.value < 25.0:
-#		fill_stylebox.bg_color = Color.html("a2d269d8")
-#	elif encumberance.value > 75.0:
-#		fill_stylebox.bg_color = Color.html("c2592cd8")
-#	else:
-#		fill_stylebox.bg_color = Color.html("a28a00d8")
-#	encumberance.add_theme_stylebox_override("fill", fill_stylebox)
+
+func _unbind_crew_data_signals() -> void:
+	if not is_instance_valid(crew_data_ref):
+		return
+	if crew_data_ref.state_changed.is_connected(_update_overlay):
+		crew_data_ref.state_changed.disconnect(_update_overlay)
+	if crew_data_ref.ap_changed.is_connected(_on_ap_changed):
+		crew_data_ref.ap_changed.disconnect(_on_ap_changed)
+	if crew_data_ref.ammo_changed.is_connected(_on_ammo_changed):
+		crew_data_ref.ammo_changed.disconnect(_on_ammo_changed)
+	if crew_data_ref.damaged.is_connected(_on_damaged):
+		crew_data_ref.damaged.disconnect(_on_damaged)
+	if crew_data_ref.died.is_connected(_on_died):
+		crew_data_ref.died.disconnect(_on_died)
+
+
+func _setup_level_up_panel() -> void:
+	_selected_level_stats.clear()
+	_level_up_rolls.clear()
+
+	var allow_level_up : bool = (
+		is_instance_valid(crew_data_ref)
+		and _current_match_state in [MatchManager.MatchState.PREP, MatchManager.MatchState.NONE]
+		and crew_data_ref.can_level_up()
+	)
+
+	if not allow_level_up:
+		level_up.visible = false
+		_update_stats(crew_data_ref)
+		return
+
+	level_up.visible = true
+	_level_up_rolls = crew_data_ref.get_level_up_stat_rolls()
+	points_avail.text = str(LEVEL_UP_PICKS_PER_LEVEL)
+
+	var controls : Dictionary[GameData.StatType, Dictionary] = _get_level_up_controls()
+	for stat_type : GameData.StatType in controls.keys():
+		var btn : Button = controls[stat_type]["button"]
+		var add_lbl : Label = controls[stat_type]["add_label"]
+		var roll_bonus : int = _level_up_rolls.get(stat_type, 2)
+
+		if is_instance_valid(add_lbl):
+			add_lbl.text = "+%d" % roll_bonus
+			add_lbl.modulate = Color.WHITE
+		if is_instance_valid(btn):
+			btn.disabled = false
+			btn.set_pressed_no_signal(false)
+
+	_update_stats(crew_data_ref)
+
+
+func _on_level_up_stat_pressed(stat_type : GameData.StatType) -> void:
+	if not is_instance_valid(crew_data_ref) or not crew_data_ref.can_level_up():
+		_setup_level_up_panel()
+		return
+
+	if _selected_level_stats.has(stat_type):
+		# Allow deselecting pick 1 or 2 before committing the 3rd point
+		_selected_level_stats.erase(stat_type)
+		SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_2)
+	else:
+		if _selected_level_stats.size() >= LEVEL_UP_PICKS_PER_LEVEL:
+			return
+		_selected_level_stats.append(stat_type)
+		SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
+
+	var remaining : int = LEVEL_UP_PICKS_PER_LEVEL - _selected_level_stats.size()
+	points_avail.text = str(remaining)
+
+	# Commit immediately once all 3 picks are chosen
+	if remaining <= 0:
+		if crew_data_ref.apply_level_up(_selected_level_stats):
+			SignalBus.request_sfx.emit(GameManager.SFXType.WURBLE)
+			stat_card.modulate = Color(0.6, 1.35, 0.75, 1.0)
+			var flash_tween : Tween = create_tween()
+			flash_tween.tween_property(stat_card, "modulate", Color.WHITE, 0.35)
+		_setup_level_up_panel()
+		return
+
+	# Refresh toggle states and preview selected stat gains on StatCard
+	var controls : Dictionary[GameData.StatType, Dictionary] = _get_level_up_controls()
+	for s_type : GameData.StatType in controls.keys():
+		var btn : Button = controls[s_type]["button"]
+		var add_lbl : Label = controls[s_type]["add_label"]
+		var is_picked : bool = _selected_level_stats.has(s_type)
+		var roll_bonus : int = _level_up_rolls.get(s_type, 2)
+
+		if is_instance_valid(btn):
+			btn.set_pressed_no_signal(is_picked)
+		if is_instance_valid(add_lbl):
+			add_lbl.text = "+%d ✓" % roll_bonus if is_picked else "+%d" % roll_bonus
+			add_lbl.modulate = Color(0.45, 1.0, 0.55) if is_picked else Color.WHITE
+
+	_update_stats(crew_data_ref)
+
 
 func _on_bind_turn_manager(turn_manager : TurnManager) -> void:
-	#if OS.is_debug_build():
-	#	print("Crew card bind turn manager called: ", get_parent().get_parent().get_parent().name)
 	if is_instance_valid(turn_manager_ref) and turn_manager_ref.initiative_order_updated.is_connected(_refresh_initiative_badge):
 		turn_manager_ref.initiative_order_updated.disconnect(_refresh_initiative_badge)
 	turn_manager_ref = turn_manager
@@ -189,14 +286,10 @@ func _on_bind_turn_manager(turn_manager : TurnManager) -> void:
 		turn_manager_ref.initiative_order_updated.connect(_refresh_initiative_badge)
 	_refresh_initiative_badge()
 
+
 func _refresh_initiative_badge() -> void:
-	#if OS.is_debug_build():
-	#	print("Crew card refresh init called: ", get_parent().get_parent().get_parent().name)
 	init_label.text = "Test"
-	if crew_data_ref == null: 
-		#if OS.is_debug_build():
-		#	printerr("Invalid crew card crew_data_ref: ", crew_data_ref)
-		
+	if crew_data_ref == null:
 		return
 	if not is_instance_valid(turn_manager_ref):
 		if OS.is_debug_build():
@@ -210,8 +303,6 @@ func _refresh_initiative_badge() -> void:
 	var turn_num : int = turn_manager_ref.get_global_turn_number(crew_data_ref)
 	if turn_num <= 0:
 		init_label.text = "Select"
-		#if OS.is_debug_build():
-		#	printerr("Crew card turn num 0")
 		return
 
 	if turn_manager_ref.selected_crew == crew_data_ref:
@@ -224,23 +315,21 @@ func _refresh_initiative_badge() -> void:
 		init_label.text = "#%d" % turn_num
 		init_label.modulate = Color.WHITE
 
+
 func _collapse() -> void:
 	inventory.visible = false
 	encumberance.visible = false
 	stat_card.visible = false
 	level_up.visible = false
 
+
 func _expand() -> void:
-	#inventory.visible = true
-	#encumberance.visible = true
 	stat_card.visible = true
+
 
 func _clear_inventory() -> void:
 	equipped_item.set_item()
-	#inventory_item_1.set_item()
-	#inventory_item_2.set_item()
-	#inventory_item_3.set_item()
-	#inventory_item_4.set_item()
+
 
 func _update_ap(ap_remaining : int = 2) -> void:
 	if ap_remaining <= 0:
@@ -256,46 +345,47 @@ func _update_ap(ap_remaining : int = 2) -> void:
 
 func _on_crew_position_changed() -> void:
 	if not is_instance_valid(crew_data_ref):
-		#if OS.is_debug_build():
-		#	printerr("CrewData is invalid")
 		return
 	_update_overlay(crew_data_ref.current_state)
+
 
 func _on_ap_changed(_ap : int) -> void:
 	if not is_instance_valid(crew_data_ref):
 		return
 	_update_overlay(crew_data_ref.current_state)
 
+
 func _on_ammo_changed(_ammo : int) -> void:
 	if not is_instance_valid(crew_data_ref):
 		return
 	_update_overlay(crew_data_ref.current_state)
 
+
 func _on_damaged(_damage_taken : float) -> void:
 	portrait.modulate = Color(15, 15, 15, 15)
-	var new_tween : Tween = create_tween()
-	var _property_tweener : PropertyTweener = new_tween.tween_property(portrait, "modulate", Color(1, 1, 1, 1), 0.5)
+	var portrait_tween : Tween = create_tween()
+	portrait_tween.tween_property(portrait, "modulate", Color.WHITE, 0.5)
+
+	modulate = Color(2.5, 0.35, 0.35, 1.0)
+	var card_tween : Tween = create_tween()
+	card_tween.tween_property(self, "modulate", Color.WHITE, 0.28).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 	if not is_instance_valid(crew_data_ref):
 		return
 	_update_overlay(crew_data_ref.current_state)
+
 
 func _on_died() -> void:
 	overlay.texture = UIManager.SKULL_ICON
+	modulate = Color(0.45, 0.45, 0.45, 0.75)
 	if not is_instance_valid(crew_data_ref):
 		return
 	_update_overlay(crew_data_ref.current_state)
 
+
 func _update_overlay(current_state : CrewData.CrewState) -> void:
-	#if not is_instance_valid(crew_data):
-	#	if OS.is_debug_build():
-	#		printerr("CrewData is invalid")
-	#	return
 	if not is_instance_valid(crew_data_ref):
-		#if OS.is_debug_build():
-		#	printerr("CrewData is invalid")
 		return
-	#if not crew_data.id == crew_data_ref.id:
-	#	return
 	var crew_state : CrewData.CrewState = crew_data_ref.current_state
 	if crew_state != current_state:
 		if OS.is_debug_build():
@@ -353,7 +443,7 @@ func _update_overlay(current_state : CrewData.CrewState) -> void:
 				CrewData.ActionType.TAKE_DAMAGE:
 					portrait.modulate = Color(15, 15, 15, 15)
 					var new_tween : Tween = create_tween()
-					var _property_tweener : PropertyTweener = new_tween.tween_property(portrait, "modulate", Color(1, 1, 1, 1), 0.5)
+					new_tween.tween_property(portrait, "modulate", Color(1, 1, 1, 1), 0.5)
 				CrewData.ActionType.REPAIR:
 					overlay.texture = UIManager.GEAR_ICON
 				CrewData.ActionType.STRAP_IN:
@@ -372,26 +462,31 @@ func _update_overlay(current_state : CrewData.CrewState) -> void:
 			overlay.texture = UIManager.SKULL_ICON
 			return
 	_update_ap(crew_data_ref.current_action_points)
-	health_bar.value = crew_data_ref.current_health
 	health_bar.max_value = crew_data_ref.max_health
-
+	health_bar.value = crew_data_ref.current_health
+	equipped_item.set_ammo(crew_data_ref.current_ammo)
 
 
 func _update_stats(crew_data : CrewData = null) -> void:
 	if not is_instance_valid(crew_data):
-		#if OS.is_debug_build():
-		#	printerr("CrewData is invalid")
 		return
 	level.text = str(crew_data.level)
-	xp.text = str(crew_data.xp).pad_decimals(1) + " / " + str(GameData.xp_to_level_up(crew_data.level)).pad_decimals(1)
-	max_health.text = str(crew_data.max_health).pad_decimals(1) #
-	agility.text = str(crew_data.stats[GameData.StatType.AGILITY]).pad_decimals(1)
-	marksmanship.text = str(crew_data.stats[GameData.StatType.MARKSMANSHIP]).pad_decimals(1)
-	mechanical.text = str(crew_data.stats[GameData.StatType.MECHANICAL]).pad_decimals(1)
-	generators.text = str(crew_data.stats[GameData.StatType.GENERATORS]).pad_decimals(1)
-	sensors.text = str(crew_data.stats[GameData.StatType.SENSORS]).pad_decimals(1)
-	helmsmanship.text = str(crew_data.stats[GameData.StatType.HELMESMANSHIP]).pad_decimals(1)
-	ship_weapons.text = str(crew_data.stats[GameData.StatType.SHIP_WEAPONS]).pad_decimals(1)
+	xp.text = str(crew_data.xp).pad_decimals(1) + " / " + str(crew_data.get_xp_for_next_level()).pad_decimals(1)
+
+	var controls : Dictionary[GameData.StatType, Dictionary] = _get_level_up_controls()
+	for stat_type : GameData.StatType in controls.keys():
+		var stat_lbl : Label = controls[stat_type]["stat_label"]
+		if not is_instance_valid(stat_lbl):
+			continue
+		var base_val : float = crew_data.max_health if stat_type == GameData.StatType.HEALTH else crew_data.stats[stat_type]
+		if _selected_level_stats.has(stat_type):
+			var bonus : float = float(_level_up_rolls.get(stat_type, 2))
+			stat_lbl.text = "%s (+%d)" % [str(base_val + bonus).pad_decimals(1), int(bonus)]
+			stat_lbl.modulate = Color(0.45, 1.0, 0.55)
+		else:
+			stat_lbl.text = str(base_val).pad_decimals(1)
+			stat_lbl.modulate = Color.WHITE
+
 
 func set_inventory(current_profile : Dictionary) -> void:
 	for _crew_data : Variant in current_profile.get("crew", []):
@@ -416,6 +511,7 @@ func set_inventory(current_profile : Dictionary) -> void:
 	equip_button.get_popup().set_item_text(4, "(" + str(profile_inventory.get(GameData.ItemType.BATTLE_RIFLE, 0)) + " avail)")
 	equip_button.get_popup().set_item_disabled(4, equipped_item.item_type == GameData.ItemType.BATTLE_RIFLE or profile_inventory.get(GameData.ItemType.BATTLE_RIFLE, 0) <= 0)
 
+
 func _request_equip(id : int) -> void:
 	var item_type : GameData.ItemType = GameData.ItemType.NO_ITEM
 	match id:
@@ -435,27 +531,20 @@ func _request_equip(id : int) -> void:
 			return
 	SignalBus.request_equip.emit(crew_data_ref, item_type, true)
 
-#TODO disable in boarding phase when not this member's turn
+
 func _on_selected() -> void:
 	if not is_instance_valid(crew_data_ref):
-		#if OS.is_debug_build():
-		#	printerr("Crewcard on selected: Referenced CrewData is invalid")
 		select_button.set_pressed_no_signal(false)
 		return
 	SignalBus.select_crew.emit(crew_data_ref)
-	#if OS.is_debug_build():
-	#	print("Emitting select crew from CrewCard through Signalbus")
+
 
 func _on_select_crew(crew_data : CrewData) -> void:
 	if not is_instance_valid(crew_data):
 		select_button.set_pressed_no_signal(false)
-		#if OS.is_debug_build():
-		#	printerr("Crewcard on select crew: Selected CrewData is invalid")
 		return
 	if not is_instance_valid(crew_data_ref):
 		select_button.set_pressed_no_signal(false)
-		#if OS.is_debug_build():
-		#	printerr("Crewcard on select crew: Referenced CrewData is invalid: ", self.get_parent().get_parent().get_parent().name)
 		return
 	if crew_data.id != crew_data_ref.id:
 		select_button.set_pressed_no_signal(false)
@@ -464,6 +553,3 @@ func _on_select_crew(crew_data : CrewData) -> void:
 		return
 	select_button.set_pressed_no_signal(true)
 	_expand()
-	
-	#if OS.is_debug_build():
-	#	print("Crewcard on select crew: Crew member selected: " + crew_data_ref.crew_name)

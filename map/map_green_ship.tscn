@@ -20,6 +20,8 @@
 [ext_resource type="Texture2D" uid="uid://dm8ptc6est1xa" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Consoles.png" id="16_kb5w5"]
 [ext_resource type="Texture2D" uid="uid://bnundbpk7f6i5" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_chest2.png" id="17_rqrn2"]
 [ext_resource type="Texture2D" uid="uid://dgbbd78ld8gdn" path="res://map/assets/Spaceship tileset/Spaceship tileset/Spaceship Tileset/characters/!Spaceship_computer.png" id="18_7ho10"]
+[ext_resource type="Script" uid="uid://tvqa7g1ox7un" path="res://map/space_parallax_2d.gd" id="21_xih1u"]
+[ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="22_oka18"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_a0dt8"]
 texture = ExtResource("1_sjjp3")
@@ -1906,3 +1908,18 @@ custom_minimum_size = Vector2(60, 60)
 custom_maximum_size = Vector2(60, 60)
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_4gv14")
+
+[node name="Stars" type="Parallax2D" parent="." unique_id=1876999901]
+visible = false
+z_index = -2
+scroll_scale = Vector2(0.5, 0.5)
+repeat_size = Vector2(2048, 2048)
+repeat_times = 6
+script = ExtResource("21_xih1u")
+
+[node name="Sprite2D" type="Sprite2D" parent="Stars" unique_id=1641536358]
+texture_repeat = 2
+texture = ExtResource("22_oka18")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 2048, 2048)

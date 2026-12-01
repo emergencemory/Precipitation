@@ -4,6 +4,9 @@
 [ext_resource type="Script" uid="uid://ukf34dbvbg7e" path="res://ui/system_hud.gd" id="1_uy2t7"]
 [ext_resource type="PackedScene" uid="uid://bg7dp5t2rnxfw" path="res://ui/crew_container.tscn" id="2_h4338"]
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="2_x7h84"]
+[ext_resource type="Script" uid="uid://dmtklwl5x0vp0" path="res://ui/radar.gd" id="5_665yc"]
+[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="6_3n0j5"]
+[ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="7_d1mij"]
 
 [node name="SystemHud" type="Control" unique_id=688471067]
 layout_mode = 3
@@ -31,3 +34,72 @@ stretch_mode = 1
 [node name="CrewContainer" parent="." unique_id=1656482026 instance=ExtResource("2_h4338")]
 layout_mode = 1
 offset_top = -121.0
+
+[node name="RightSidebar" type="MarginContainer" parent="." unique_id=1784518621]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="RightSidebar" unique_id=916167405]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RightSidebar/PanelContainer" unique_id=702072687]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="RightSidebar/PanelContainer/VBoxContainer" unique_id=292323601]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 3.0
+
+[node name="TacticalRadar" type="Control" parent="RightSidebar/PanelContainer/VBoxContainer" unique_id=708792774]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("5_665yc")
+
+[node name="EnemyShipStatus" type="RichTextLabel" parent="RightSidebar/PanelContainer/VBoxContainer" unique_id=1171275904]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="OwnShipStatus" type="RichTextLabel" parent="RightSidebar/PanelContainer/VBoxContainer" unique_id=1877959290]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+
+[node name="CombatLog" type="RichTextLabel" parent="RightSidebar/PanelContainer/VBoxContainer" unique_id=1259540553]
+custom_minimum_size = Vector2(128, 0)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_force_pass_scroll_events = false
+theme_override_font_sizes/normal_font_size = 10
+bbcode_enabled = true
+scroll_following = true
+
+[node name="Panel" type="Panel" parent="RightSidebar" unique_id=1809460976]
+show_behind_parent = true
+material = ExtResource("6_3n0j5")
+layout_mode = 2
+mouse_filter = 2
+
+[node name="EnemyBorderIndicator" type="TextureRect" parent="." unique_id=118004679]
+z_index = 1
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("7_d1mij")
+expand_mode = 1
+stretch_mode = 5

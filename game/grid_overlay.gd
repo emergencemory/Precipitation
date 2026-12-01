@@ -44,11 +44,17 @@ func _unhandled_input(event : InputEvent) -> void:
 			cell_hovered.emit(hovered_coord, cell)
 			queue_redraw()
 
-	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var cell : CellData = match_manager.get_world_cell(hovered_coord)
-		#if cell != null:
-		cell_clicked.emit(hovered_coord, cell)
-		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var cell : CellData = match_manager.get_world_cell(hovered_coord)
+			#if cell != null:
+			cell_clicked.emit(hovered_coord, cell)
+			get_viewport().set_input_as_handled()
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			SignalBus.request_zoom.emit(false)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			SignalBus.request_zoom.emit(true)
+
 
 
 
@@ -111,7 +117,7 @@ func _draw() -> void:
 	var hovered_cell : CellData = match_manager.get_world_cell(hovered_coord)
 	if hovered_cell != null and hovered_cell.structure_type != CellData.StructureType.EMPTY:
 		var rect : Rect2 = _get_tile_rect(hovered_coord)
-		var bracket_color : Color = HOVER_COLOR if hovered_cell.is_walkable() else INVALID_HOVER_COLOR
+		var bracket_color : Color = HOVER_COLOR if hovered_cell.is_walkable()  else INVALID_HOVER_COLOR #and not hovered_cell.has_living_crew()
 		_draw_corner_reticle(rect.grow(-2.0), bracket_color, 12.0, 2.5)
 
 func _get_tile_rect(world_coord : Vector2i) -> Rect2:

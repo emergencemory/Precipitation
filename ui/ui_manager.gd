@@ -135,7 +135,6 @@ func _free_visible_overlays() -> bool:
 	return found
 
 func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context : Dictionary = {}) -> void:
-	var overlay_instance : Control = null
 	if overlay_type == OverlayType.NONE:
 		var visible_overlay : bool = _free_visible_overlays()
 		if not visible_overlay and OS.is_debug_build():
@@ -144,21 +143,14 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 	if not OVERLAY_SCENES[overlay_type] is PackedScene:
 		printerr("No overlay scene found for overlay type: " + _overlay_string(overlay_type))
 		return
-	overlay_instance = OVERLAY_SCENES[overlay_type].instantiate()
-	for overlay : Control in overlays:
-		if typeof(overlay_instance) == typeof(overlay):
-			_on_request_free_overlay(overlay_type)
-	
 
+	# Free any existing instance of the same overlay type before creating the replacement
+	_on_request_free_overlay(overlay_type)
+	var overlay_instance : Control = OVERLAY_SCENES[overlay_type].instantiate()
 
 	match overlay_type:
 		OverlayType.CREDITS, OverlayType.OPTIONS, OverlayType.PROFILE_SELECT:
-			overlay_instance = OVERLAY_SCENES[overlay_type].instantiate()
 			main_menu_instance.add_child(overlay_instance)
-			#if overlay_instance is ProfileSelect and context.get("current_profile", null) is String and overlay_instance.has_method("initialize"):
-			#	var profile_select : ProfileSelect = overlay_instance
-			#	var current_profile : String = context["current_profile"]
-			#	profile_select.initialize(current_profile)
 
 		OverlayType.PREP, OverlayType.SYSTEM_ACTION, OverlayType.BOARDING_ACTION, OverlayType.SUMMARY:
 			if current_ui_state == UIState.SYSTEM_PHASE_HUD or fallback_ui_state == UIState.SYSTEM_PHASE_HUD:
@@ -166,29 +158,19 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 			elif current_ui_state == UIState.BOARDING_PHASE_HUD or fallback_ui_state == UIState.BOARDING_PHASE_HUD:
 				boarding_hud_instance.add_child(overlay_instance)
 
-
-		#OverlayType.BOARDING_ACTION, OverlayType.SUMMARY:
-		#	boarding_hud_instance.add_child(overlay_instance)
-
 	if is_instance_valid(overlay_instance):
 		overlay_instance.name = "Overlay_" + _overlay_string(overlay_type)
 		if OS.is_debug_build():
 			print("Showing overlay: " + overlay_instance.name)
 		if overlay_instance.has_method("initialize"):
-			#if context.get("profile_data", null) is Dictionary or  context.get("ship_data", null) is ShipData:
-			#	var profile_data : Dictionary = context["profile_data"]
 			overlay_instance.initialize(context)
-		#	if
-		#		var ship_data : ShipData
 		overlay_instance.set_meta("overlay_type", overlay_type)
 		overlays.append(overlay_instance)
 
-
 func _on_request_ui_state(state: UIState = UIState.MENU, context : Dictionary = {}) -> void:
-	if state == current_ui_state:
-		if OS.is_debug_build():
-			printerr("UI state is already set to " + str(state))
+	if state == current_ui_state and context.is_empty():
 		return
+
 	main_menu_instance.visible = false
 	system_hud_instance.visible = false
 	boarding_hud_instance.visible = false
@@ -196,18 +178,22 @@ func _on_request_ui_state(state: UIState = UIState.MENU, context : Dictionary = 
 	match state:
 		UIState.MENU:
 			current_ui_instance = main_menu_instance
-			fallback_ui_state = current_ui_state
+			if current_ui_state != UIState.MENU:
+				fallback_ui_state = current_ui_state
 		UIState.SYSTEM_PHASE_HUD:
 			current_ui_instance = system_hud_instance
 			fallback_ui_state = UIState.MENU
 		UIState.BOARDING_PHASE_HUD:
 			current_ui_instance = boarding_hud_instance
 			fallback_ui_state = UIState.MENU
+
+	var hud_context : Dictionary = context.duplicate()
+	hud_context["message_log"] = message_log
+
 	current_ui_instance.visible = true
 	if current_ui_instance.has_method("initialize"):
-		current_ui_instance.initialize(context)
-	
-	
+		current_ui_instance.initialize(hud_context)
+
 	current_ui_state = state
 
 
@@ -216,20 +202,27 @@ func game_state_changed(game_state : GameManager.GameState, _context : Dictionar
 		main_menu_instance.game_state_changed(game_state)
 
 func _on_request_free_overlay(overlay_type : UIManager.OverlayType) -> void:
-	for overlay : Control in overlays:
+	for i : int in range(overlays.size() - 1, -1, -1):
+		var overlay : Control = overlays[i]
+		if not is_instance_valid(overlay) or overlay.is_queued_for_deletion():
+			overlays.remove_at(i)
+			continue
 		var _meta_type : Variant = overlay.get_meta("overlay_type", OverlayType.NONE)
 		if not _meta_type is int or _meta_type < 0:
 			if OS.is_debug_build():
 				printerr("⛔ERROR: Value is not an int or is negative for enum conversion: " + str(_meta_type))
 				print_stack()
-			
-			return
-		var meta_type : OverlayType = _meta_type
-		if overlay_type == meta_type:	
+			continue
+		if overlay_type == (_meta_type as OverlayType):
 			overlay.queue_free()
-			overlays.erase(overlay)
+			overlays.remove_at(i)
 			
-
+func clear_log() -> void:
+	message_log = ""
+	if is_instance_valid(system_hud_instance) and is_instance_valid(system_hud_instance.combat_log):
+		system_hud_instance.combat_log.clear()
+	if is_instance_valid(boarding_hud_instance) and is_instance_valid(boarding_hud_instance.combat_log):
+		boarding_hud_instance.combat_log.clear()
 
 func _on_add_to_log(message: String) -> void:
 	message_log +=  message + "\n"

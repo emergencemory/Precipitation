@@ -34,11 +34,14 @@ layout_mode = 2
 text = "Match Summary"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=2134936123]
+[node name="OutcomeLabel" type="Label" parent="PanelContainer/VBoxContainer" unique_id=2134936123]
 layout_mode = 2
 text = "Win/Lose:"
 
-[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1436682752]
+[node name="CrewList" type="VBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=236923183]
+layout_mode = 2
+
+[node name="LootLabel" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1436682752]
 layout_mode = 2
 text = "Crew Results/Stats:"
 
