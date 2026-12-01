@@ -1,6 +1,7 @@
 extends MarginContainer
 class_name Options
 
+
 @onready var music_slider: HSlider = $PanelContainer/VBoxContainer/MusicSlider
 @onready var music_mute_check_box: CheckBox = $PanelContainer/VBoxContainer/MusicMuteCheckBox
 @onready var sfxslider: HSlider = $PanelContainer/VBoxContainer/SFXSlider

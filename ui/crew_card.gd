@@ -107,10 +107,10 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 	err = crew_data_ref.state_changed.connect(_update_overlay) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect state changed from crew data.")
-	err = crew_data.ap_changed.connect(_update_overlay) as Error
+	err = crew_data.ap_changed.connect(_on_ap_changed) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect ap changed from crew data.")
-	err = crew_data.ammo_changed.connect(_update_overlay) as Error
+	err = crew_data.ammo_changed.connect(_on_ammo_changed) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect ammo changed from crew data.")
 	err = crew_data.damaged.connect(_on_damaged) as Error
@@ -261,6 +261,30 @@ func _on_crew_position_changed() -> void:
 		return
 	_update_overlay(crew_data_ref.current_state)
 
+func _on_ap_changed(_ap : int) -> void:
+	if not is_instance_valid(crew_data_ref):
+		return
+	_update_overlay(crew_data_ref.current_state)
+
+func _on_ammo_changed(_ammo : int) -> void:
+	if not is_instance_valid(crew_data_ref):
+		return
+	_update_overlay(crew_data_ref.current_state)
+
+func _on_damaged(_damage_taken : float) -> void:
+	portrait.modulate = Color(15, 15, 15, 15)
+	var new_tween : Tween = create_tween()
+	var _property_tweener : PropertyTweener = new_tween.tween_property(portrait, "modulate", Color(1, 1, 1, 1), 0.5)
+	if not is_instance_valid(crew_data_ref):
+		return
+	_update_overlay(crew_data_ref.current_state)
+
+func _on_died() -> void:
+	overlay.texture = UIManager.SKULL_ICON
+	if not is_instance_valid(crew_data_ref):
+		return
+	_update_overlay(crew_data_ref.current_state)
+
 func _update_overlay(current_state : CrewData.CrewState) -> void:
 	#if not is_instance_valid(crew_data):
 	#	if OS.is_debug_build():
@@ -275,7 +299,7 @@ func _update_overlay(current_state : CrewData.CrewState) -> void:
 	var crew_state : CrewData.CrewState = crew_data_ref.current_state
 	if crew_state != current_state:
 		if OS.is_debug_build():
-			printerr("Crew state disagreement, crew_data_ref: ", CrewData._state_string(crew_state), "crew_data: ", CrewData._state_string(crew_state))
+			printerr("Crew state disagreement, crew_data_ref: ", CrewData._state_string(crew_state), " received: ", CrewData._state_string(current_state))
 	match crew_state:
 		CrewData.CrewState.IDLE:
 			overlay.texture = null
@@ -349,14 +373,9 @@ func _update_overlay(current_state : CrewData.CrewState) -> void:
 			return
 	_update_ap(crew_data_ref.current_action_points)
 	health_bar.value = crew_data_ref.current_health
+	health_bar.max_value = crew_data_ref.max_health
 
-func _on_damaged(damage_taken : float) -> void:
-	portrait.modulate = Color(15, 15, 15, 15)
-	var new_tween : Tween = create_tween()
-	var _property_tweener : PropertyTweener = new_tween.tween_property(portrait, "modulate", Color(1, 1, 1, 1), 0.5)
 
-func _on_died() -> void:
-	overlay.texture = UIManager.SKULL_ICON
 
 func _update_stats(crew_data : CrewData = null) -> void:
 	if not is_instance_valid(crew_data):
@@ -365,7 +384,7 @@ func _update_stats(crew_data : CrewData = null) -> void:
 		return
 	level.text = str(crew_data.level)
 	xp.text = str(crew_data.xp).pad_decimals(1) + " / " + str(GameData.xp_to_level_up(crew_data.level)).pad_decimals(1)
-	max_health.text = str(crew_data.stats[GameData.StatType.HEALTH]).pad_decimals(1)
+	max_health.text = str(crew_data.max_health).pad_decimals(1) #
 	agility.text = str(crew_data.stats[GameData.StatType.AGILITY]).pad_decimals(1)
 	marksmanship.text = str(crew_data.stats[GameData.StatType.MARKSMANSHIP]).pad_decimals(1)
 	mechanical.text = str(crew_data.stats[GameData.StatType.MECHANICAL]).pad_decimals(1)

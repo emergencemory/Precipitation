@@ -362,3 +362,50 @@ func build_path_to(start_coord : Vector2i, target_coord : Vector2i) -> Array[Vec
 		step = bfs_parents[step]
 	path.push_front(start_coord)
 	return path
+
+# Finds the shortest walkable path from start_coord to goal_coord (or an orthogonally adjacent tile
+# if goal_coord itself is occupied or non-walkable, such as an Objective console or manned station).
+func find_path_towards_target(start_coord : Vector2i, goal_coord : Vector2i, allow_adjacent_goal : bool = true) -> Array[Vector2i]:
+	var empty_path : Array[Vector2i] = []
+	if start_coord == goal_coord:
+		return [start_coord]
+
+	var frontier : Array[Vector2i] = [start_coord]
+	var parents : Dictionary[Vector2i, Vector2i] = {start_coord: start_coord}
+	var found_dest : Vector2i = WorldModule.INVALID_POS
+
+	while not frontier.is_empty():
+		var current : Vector2i = frontier.pop_front()
+
+		if current == goal_coord:
+			found_dest = current
+			break
+		if allow_adjacent_goal:
+			var delta : Vector2i = (goal_coord - current).abs()
+			if (delta.x + delta.y) == 1:
+				found_dest = current
+				break
+
+		for dir : Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var next_coord : Vector2i = current + dir
+			if parents.has(next_coord):
+				continue
+			var next_cell : CellData = get_world_cell(next_coord)
+			if next_cell == null or not next_cell.is_walkable():
+				continue
+			# Allow stepping onto goal_coord if empty, otherwise skip occupied tiles
+			if next_cell.crew_member != null and next_coord != goal_coord:
+				continue
+			parents[next_coord] = current
+			frontier.append(next_coord)
+
+	if found_dest == WorldModule.INVALID_POS:
+		return empty_path
+
+	var path : Array[Vector2i] = []
+	var step : Vector2i = found_dest
+	while step != start_coord:
+		path.push_front(step)
+		step = parents[step]
+	path.push_front(start_coord)
+	return path

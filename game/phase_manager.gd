@@ -129,7 +129,7 @@ func _on_request_system_state(state : SystemState) -> void:
 			boarding_turns_remaining = 10
 			if is_instance_valid(turn_manager_ref):
 				turn_manager_ref.begin_boarding_combat(match_manager_ref.own_crew, match_manager_ref.other_crew)
-			SignalBus.request_overlay.emit(UIManager.OverlayType.BOARDING_ACTION, {"system": state})
+			#SignalBus.request_overlay.emit(UIManager.OverlayType.BOARDING_ACTION, {"system": state})
 
 func _on_resolve_phase_requested() -> void:
 	if current_system_state not in SYSTEM_CYCLE:
@@ -343,18 +343,38 @@ func _get_phase_g_vector(ship : ShipData, ops : Dictionary) -> Vector2i:
 			return Vector2i(-1, 0) if ship.weapon_order == ShipData.ShipWeaponType.RAILGUN else Vector2i.ZERO
 	return Vector2i.ZERO
 
+
 func _update_ai_orders_for_phase(ai_ship : ShipData, phase : SystemState) -> void:
 	if ai_ship == null:
 		return
+
 	match phase:
-		SystemState.HELM:
-			ai_ship.helm_range_order = [ShipData.RangeBand.CLOSE, ShipData.RangeBand.MID, ShipData.RangeBand.FAR].pick_random()
-			ai_ship.helm_stance_order = ShipData.HelmStance.OFFENSIVE if nav_advantage < 0.0 else ShipData.HelmStance.DEFENSIVE_JINK
+		SystemState.GENERATOR:
+			ai_ship.power_orders[ShipData.SystemType.HELM] = ShipData.PowerMode.BOOST
+			ai_ship.power_orders[ShipData.SystemType.SENSORS] = ShipData.PowerMode.MAINTAIN
+			ai_ship.power_orders[ShipData.SystemType.WEAPONS] = ShipData.PowerMode.MAINTAIN
+
 		SystemState.SENSORS:
-			ai_ship.sensor_order = ShipData.SensorMode.DEFENSIVE_ECM if ai_ship.system_hp[ShipData.SystemType.GENERATOR] < 50.0 else ShipData.SensorMode.WEAPONS_LOCK
+			ai_ship.sensor_order = ShipData.SensorMode.WEAPONS_LOCK
+
+		SystemState.HELM:
+			# nav_advantage < 0 favors the opponent; >= 0 favors the player
+			if nav_advantage < 0.0:
+				ai_ship.helm_range_order = ShipData.RangeBand.CLOSE
+			else:
+				ai_ship.helm_range_order = ShipData.RangeBand.FAR
+			ai_ship.helm_stance_order = ShipData.HelmStance.HOLD_STEADY
+
 		SystemState.WEAPONS:
 			var band : ShipData.RangeBand = get_current_range_band()
-			ai_ship.weapon_order = ShipData.ShipWeaponType.PDC if band == ShipData.RangeBand.CLOSE else (ShipData.ShipWeaponType.RAILGUN if band == ShipData.RangeBand.MID else ShipData.ShipWeaponType.TORPEDO)
+			match band:
+				ShipData.RangeBand.CLOSE:
+					ai_ship.weapon_order = ShipData.ShipWeaponType.PDC
+				ShipData.RangeBand.MID:
+					ai_ship.weapon_order = ShipData.ShipWeaponType.RAILGUN
+				ShipData.RangeBand.FAR:
+					ai_ship.weapon_order = ShipData.ShipWeaponType.TORPEDO
+
 
 func _check_combat_transitions(match_manager_ref : MatchManager) -> bool:
 	var own_alive : bool = match_manager_ref.own_crew.any(func(c : CrewData) -> bool: return c.current_state != CrewData.CrewState.DEAD)

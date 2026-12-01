@@ -1,6 +1,7 @@
 extends MarginContainer
 class_name ProfileSelect
 
+
 const DELETE_ICON : Texture2D = preload("res://ui/assets/trash.png")
 
 @onready var load_button: Button = $PanelContainer/MenuContainer/LoadButton

@@ -353,7 +353,7 @@ func take_action(action_type : ActionType, _target_cell : CellData) -> void:
 			current_state = CrewState.OVERWATCH
 			overwatch_order_id = _next_overwatch_order_id
 			_next_overwatch_order_id += 1
-			
+
 #from turn manager
 func interrupt_action() -> void:
 	current_action = ActionType.PASS
@@ -487,6 +487,7 @@ func can_reload_current_item() -> bool:
 func initialize_health() -> void:
 	max_health = stats[GameData.StatType.HEALTH] + BASE_HEALTH
 	current_health = max_health
+	
 
 
 #var health : float = 0.0 

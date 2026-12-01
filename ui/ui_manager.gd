@@ -72,6 +72,7 @@ var main_menu_instance : Menu = null
 var system_hud_instance : SystemHUD = null
 var boarding_hud_instance : BoardingHud = null
 
+
 var message_log : String = ""
 
 func _ready() -> void:
@@ -82,6 +83,9 @@ func _ready() -> void:
 	err = SignalBus.request_overlay.connect(_on_request_overlay) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request overlay signal.")
+	err = SignalBus.request_free_overlay.connect(_on_request_free_overlay) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("UIManager failed to connect request_free_overlay signal.")
 	err = SignalBus.request_resume.connect(_on_request_resume) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request resume signal.")
@@ -143,9 +147,7 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 	overlay_instance = OVERLAY_SCENES[overlay_type].instantiate()
 	for overlay : Control in overlays:
 		if typeof(overlay_instance) == typeof(overlay):
-			overlay.queue_free()
-			overlays.erase(overlay)
-			break
+			_on_request_free_overlay(overlay_type)
 	
 
 
@@ -158,12 +160,15 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 			#	var current_profile : String = context["current_profile"]
 			#	profile_select.initialize(current_profile)
 
-		OverlayType.PREP, OverlayType.SYSTEM_ACTION:
-			system_hud_instance.add_child(overlay_instance)
+		OverlayType.PREP, OverlayType.SYSTEM_ACTION, OverlayType.BOARDING_ACTION, OverlayType.SUMMARY:
+			if current_ui_state == UIState.SYSTEM_PHASE_HUD or fallback_ui_state == UIState.SYSTEM_PHASE_HUD:
+				system_hud_instance.add_child(overlay_instance)
+			elif current_ui_state == UIState.BOARDING_PHASE_HUD or fallback_ui_state == UIState.BOARDING_PHASE_HUD:
+				boarding_hud_instance.add_child(overlay_instance)
 
 
-		OverlayType.BOARDING_ACTION, OverlayType.SUMMARY:
-			boarding_hud_instance.add_child(overlay_instance)
+		#OverlayType.BOARDING_ACTION, OverlayType.SUMMARY:
+		#	boarding_hud_instance.add_child(overlay_instance)
 
 	if is_instance_valid(overlay_instance):
 		overlay_instance.name = "Overlay_" + _overlay_string(overlay_type)
@@ -175,7 +180,7 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 			overlay_instance.initialize(context)
 		#	if
 		#		var ship_data : ShipData
-				
+		overlay_instance.set_meta("overlay_type", overlay_type)
 		overlays.append(overlay_instance)
 
 
@@ -210,19 +215,20 @@ func game_state_changed(game_state : GameManager.GameState, _context : Dictionar
 	if is_instance_valid(main_menu_instance):
 		main_menu_instance.game_state_changed(game_state)
 
-#func match_state_changed(match_state : MatchManager.MatchState, context : Dictionary = {}) -> void:
-#	if is_instance_valid(system_hud_instance) and is_instance_valid(boarding_hud_instance):
-#		if context.get("profile_data", null) is Dictionary:
-#			var current_profile : Dictionary = context["profile_data"]
-#			match match_state:
-#				MatchManager.MatchState.PREP:
-#					pass
-#				MatchManager.MatchState.SYSTEM_PHASE:
-#					system_hud_instance.initialize(current_profile)
-#				MatchManager.MatchState.BOARDING_PHASE:
-#					boarding_hud_instance.initialize(current_profile)
-#				MatchManager.MatchState.SUMMARY:
-#					pass
+func _on_request_free_overlay(overlay_type : UIManager.OverlayType) -> void:
+	for overlay : Control in overlays:
+		var _meta_type : Variant = overlay.get_meta("overlay_type", OverlayType.NONE)
+		if not _meta_type is int or _meta_type < 0:
+			if OS.is_debug_build():
+				printerr("⛔ERROR: Value is not an int or is negative for enum conversion: " + str(_meta_type))
+				print_stack()
+			
+			return
+		var meta_type : OverlayType = _meta_type
+		if overlay_type == meta_type:	
+			overlay.queue_free()
+			overlays.erase(overlay)
+			
 
 
 func _on_add_to_log(message: String) -> void:

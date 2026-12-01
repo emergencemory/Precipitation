@@ -1,6 +1,8 @@
 extends MarginContainer
 class_name  Summary
 
+
+
 @onready var accept_button: Button = $PanelContainer/VBoxContainer/AcceptButton
 
 func _ready() -> void:

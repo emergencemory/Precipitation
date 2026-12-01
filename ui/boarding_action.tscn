@@ -5,6 +5,7 @@
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_xwj75"]
 [ext_resource type="Texture2D" uid="uid://b406yyexu6tib" path="res://ui/assets/crosshair.png" id="4_whosr"]
 [ext_resource type="Texture2D" uid="uid://blrhvly34icqf" path="res://ui/assets/down.png" id="5_4t8ui"]
+[ext_resource type="Texture2D" uid="uid://cyklsaaq4bxov" path="res://ui/assets/star.png" id="5_fcye0"]
 [ext_resource type="Texture2D" uid="uid://b4cav5t1efmdr" path="res://ui/assets/gear.png" id="6_btui3"]
 [ext_resource type="Texture2D" uid="uid://c16buvycthlkh" path="res://ui/assets/reload.png" id="7_2dneh"]
 [ext_resource type="Texture2D" uid="uid://uefw3t15bv2" path="res://ui/assets/skip.png" id="8_x7g7h"]
@@ -27,6 +28,7 @@ grow_horizontal = 2
 grow_vertical = 0
 size_flags_horizontal = 4
 size_flags_vertical = 8
+mouse_filter = 2
 theme = ExtResource("1_1vkdj")
 theme_override_constants/margin_left = 2
 theme_override_constants/margin_top = 2
@@ -74,6 +76,39 @@ Restraints"
 horizontal_alignment = 1
 
 [node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Unbuckle" unique_id=980242474]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 9
+text = "AP: 1"
+horizontal_alignment = 1
+
+[node name="Objective" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=33352980]
+visible = false
+layout_mode = 2
+icon = ExtResource("5_fcye0")
+autowrap_mode = 1
+icon_alignment = 1
+
+[node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Objective" unique_id=1382077655]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 11
+text = "Objective"
+horizontal_alignment = 1
+
+[node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Objective" unique_id=1828170204]
 visible = false
 layout_mode = 1
 anchors_preset = 12

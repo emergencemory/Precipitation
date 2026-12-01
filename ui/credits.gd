@@ -1,6 +1,8 @@
 extends MarginContainer
 class_name Credits
 
+
+
 @onready var close_button: Button = $PanelContainer/VBoxContainer/CloseButton
 
 func _ready() -> void:
