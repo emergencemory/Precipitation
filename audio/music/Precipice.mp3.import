@@ -12,7 +12,7 @@ dest_files=["res://.godot/imported/Precipice.mp3-f20d199e2babe4bc2f20efa6808f9a6
 
 [params]
 
-loop=false
+loop=true
 loop_offset=0
 bpm=0
 beat_count=0
