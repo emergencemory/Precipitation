@@ -333,11 +333,18 @@ texture = ExtResource("11_a5xqp")
 region_enabled = true
 region_rect = Rect2(47.8497, 220.03831, 96.51459, 67.41518)
 
-[node name="SpacestationInsideE" type="Sprite2D" parent="." unique_id=1115421240]
-position = Vector2(241, 277.49997)
+[node name="SpacestationInsideE2" type="Sprite2D" parent="." unique_id=1098518039]
+position = Vector2(242.5, 340)
 texture = ExtResource("13_chlex")
 region_enabled = true
-region_rect = Rect2(404.07776, 0, 199.70325, 278.44946)
+region_rect = Rect2(404.07776, 125.411194, 199.70325, 153.03827)
+
+[node name="SpacestationInsideE3" type="Sprite2D" parent="." unique_id=227163569]
+z_index = 3
+position = Vector2(242.5, 204)
+texture = ExtResource("13_chlex")
+region_enabled = true
+region_rect = Rect2(404.07776, 0, 199.70325, 130.12701)
 
 [node name="!$consolesMain" type="Sprite2D" parent="." unique_id=1955612584]
 position = Vector2(1118, 160.49997)

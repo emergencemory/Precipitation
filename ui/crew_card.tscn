@@ -596,6 +596,14 @@ theme_override_font_sizes/font_size = 12
 text = "Stats"
 horizontal_alignment = 1
 
+[node name="RerollButton" type="Button" parent="HBoxContainer/StatCard/VBoxContainer/Title" unique_id=1809173834]
+visible = false
+modulate = Color(0.65882355, 1, 0.6117647, 1)
+layout_mode = 0
+theme_override_font_sizes/font_size = 7
+text = "Reroll for 1000
+"
+
 [node name="Level" type="HBoxContainer" parent="HBoxContainer/StatCard/VBoxContainer" unique_id=1826002582]
 layout_mode = 2
 theme_override_constants/separation = 0

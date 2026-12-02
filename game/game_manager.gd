@@ -116,7 +116,12 @@ func _ready() -> void:
 	err = SignalBus.request_save_profile.connect(_on_request_save_profile) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("GameManager failed to connect request save game from signal bus.")
-
+	err = SignalBus.request_buy_item.connect(_on_request_buy_item) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request buy item from signal bus.")
+	err = SignalBus.request_reroll_crew.connect(_on_request_reroll_crew) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request reroll crew from signal bus.")
 	current_profile = ProfileModule.initialize()
 
 	#if OS.is_debug_build():
@@ -556,3 +561,50 @@ func _build_match_context() -> Dictionary:
 		ctx["own_crew"] = match_manager.own_crew
 		ctx["other_crew"] = match_manager.other_crew
 	return ctx
+
+func _on_request_buy_item(item_type : GameData.ItemType) -> void:
+	if item_type == GameData.ItemType.NO_ITEM:
+		return
+
+	var item_props : Dictionary = GameData.ITEM_DATA.get(item_type, {})
+	var cost : float = float(item_props.get(GameData.ItemAttribute.COST, 0.0))
+	if cost <= 0.0:
+		_on_request_sfx(SFXType.INVALID)
+		return
+
+	var money : float = float(current_profile.get("money", 0.0))
+	if money < cost:
+		_on_request_sfx(SFXType.INVALID)
+		return
+
+	current_profile["money"] = money - cost
+	var inventory : Dictionary = current_profile.get("inventory", {})
+	inventory[item_type] = int(inventory.get(item_type, 0)) + 1
+	current_profile["inventory"] = inventory
+
+	_on_request_sfx(SFXType.WURBLE)
+	ProfileModule.save_profile(current_profile)
+	SignalBus.inventory_changed.emit(current_profile)
+
+
+func _on_request_reroll_crew(crew_data : CrewData) -> void:
+	if not is_instance_valid(crew_data) or crew_data.level != 1:
+		_on_request_sfx(SFXType.INVALID)
+		return
+
+	var money : float = float(current_profile.get("money", 0.0))
+	if money < GameData.REROLL_CREW_COST:
+		_on_request_sfx(SFXType.INVALID)
+		return
+
+	current_profile["money"] = money - GameData.REROLL_CREW_COST
+
+	# Reroll base stats and max HP while preserving name, portrait, gear, and ship station
+	var rolled : CrewData = CrewData.generate(1)
+	crew_data.max_health = rolled.max_health
+	crew_data.current_health = rolled.max_health
+	crew_data.stats = rolled.stats.duplicate(true)
+
+	_on_request_sfx(SFXType.WURBLE)
+	ProfileModule.save_profile(current_profile)
+	SignalBus.inventory_changed.emit(current_profile)

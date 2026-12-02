@@ -464,6 +464,8 @@ const BASE_ENCUMBERANCE_CAP : float = 100.0
 const MAX_CREW : int = 8
 const BASE_MONEY_REWARD : float = 10000.0
 const BASE_XP_REWARD : float = 100.0
+const REROLL_CREW_COST : float = 1000.0
+
 
 static func generate_crew_name() -> String: 
 	var first_name : String = CREW_FIRST_NAMES.pick_random()

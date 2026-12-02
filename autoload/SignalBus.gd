@@ -44,7 +44,6 @@ signal debug_disable_other
 signal debug_lose
 signal debug_win
 signal request_save_profile
-
 signal tactical_kinematics_updated(
 	enemy_bearing_rad : float, 
 	nav_advantage : float, 
@@ -72,6 +71,8 @@ signal weapon_cooldown_updated(
 	enemy_weapon : ShipData.ShipWeaponType
 )
 signal request_boarding_withdraw
+signal request_buy_item(item_type : GameData.ItemType)
+signal request_reroll_crew(crew_data : CrewData)
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -120,3 +121,5 @@ func _init_signals() -> void:
 	radar_torpedoes_updated.emit([])
 	weapon_cooldown_updated.emit(0.0, false, ShipData.ShipWeaponType.NONE, 0.0, false, ShipData.ShipWeaponType.NONE)
 	request_boarding_withdraw.emit()
+	request_buy_item.emit(GameData.ItemType.NO_ITEM)
+	request_reroll_crew.emit(null)

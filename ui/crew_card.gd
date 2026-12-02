@@ -55,6 +55,7 @@ const LEVEL_UP_PICKS_PER_LEVEL : int = 3
 @onready var level_helmsmanship: Button = $HBoxContainer/LevelUp/VBoxContainer/Helmsmanship/Button
 @onready var add_ship_weapons: Label = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Value
 @onready var level_ship_weapons: Button = $HBoxContainer/LevelUp/VBoxContainer/ShipWeapons/Button
+@onready var reroll_button: Button = $HBoxContainer/StatCard/VBoxContainer/Title/RerollButton
 
 var crew_data_ref : CrewData = null
 var turn_manager_ref : TurnManager = null
@@ -64,11 +65,16 @@ var _selected_level_stats : Array[GameData.StatType] = []
 
 
 func _ready() -> void:
-	var err : Error = SignalBus.bind_turn_manager.connect(_on_bind_turn_manager) as Error
-	if not err == Error.OK and OS.is_debug_build():
+	var _err : Error = SignalBus.bind_turn_manager.connect(_on_bind_turn_manager) as Error
+	if not _err == Error.OK and OS.is_debug_build():
 		printerr("CrewCard failed to connect bind_turn_manager from signal bus.")
-
+	_err = reroll_button.pressed.connect(_on_reroll_pressed) as Error
+	reroll_button.tooltip_text = "Reroll base stats for a Level 1 recruit (%d credits)." % int(GameData.REROLL_CREW_COST)
 	_bind_level_up_buttons()
+	var overview_vbox : VBoxContainer = $HBoxContainer/OverviewContainer/VBoxContainer
+
+	
+
 
 
 func _get_level_up_controls() -> Dictionary[GameData.StatType, Dictionary]:
@@ -175,6 +181,7 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 			_collapse()
 
 	_setup_level_up_panel()
+	_refresh_reroll_button(0.0)
 	_update_ap(crew_data.current_action_points)
 	_update_overlay(crew_data.current_state)
 	_update_stats(crew_data)
@@ -489,9 +496,13 @@ func _update_stats(crew_data : CrewData = null) -> void:
 		else:
 			stat_lbl.text = str(base_val).pad_decimals(1)
 			stat_lbl.modulate = Color.WHITE
+	#_refresh_reroll_button(crew_data.money)
 
 
-func set_inventory(current_profile : Dictionary) -> void:
+func set_inventory(context : Dictionary) -> void:
+	var current_profile : Dictionary = context.get("profile_data", context)
+	if OS.is_debug_build():
+		print("Prep stash init with ship: ", current_profile.get("ship_name", "Invalid"))
 	for _crew_data : Variant in current_profile.get("crew", []):
 		if not _crew_data is CrewData:
 			if OS.is_debug_build():
@@ -514,6 +525,10 @@ func set_inventory(current_profile : Dictionary) -> void:
 	equip_button.get_popup().set_item_text(4, "(" + str(profile_inventory.get(GameData.ItemType.BATTLE_RIFLE, 0)) + " avail)")
 	equip_button.get_popup().set_item_disabled(4, equipped_item.item_type == GameData.ItemType.BATTLE_RIFLE or profile_inventory.get(GameData.ItemType.BATTLE_RIFLE, 0) <= 0)
 
+	var money : float = float(current_profile.get("money", 0.0))
+	_refresh_reroll_button(money)
+	if is_instance_valid(crew_data_ref):
+		_update_stats(crew_data_ref)
 
 func _request_equip(id : int) -> void:
 	var item_type : GameData.ItemType = GameData.ItemType.NO_ITEM
@@ -556,3 +571,24 @@ func _on_select_crew(crew_data : CrewData) -> void:
 		return
 	select_button.set_pressed_no_signal(true)
 	_expand()
+
+func _on_reroll_pressed() -> void:
+	if not is_instance_valid(crew_data_ref):
+		return
+	SignalBus.request_reroll_crew.emit(crew_data_ref)
+	stat_card.modulate = Color(0.55, 1.25, 1.45, 1.0)
+	var flash_tween : Tween = create_tween()
+	flash_tween.tween_property(stat_card, "modulate", Color.WHITE, 0.35)
+
+
+func _refresh_reroll_button(money : float) -> void:
+	if not is_instance_valid(reroll_button):
+		return
+	var show_reroll : bool = (
+		_current_match_state == MatchManager.MatchState.PREP
+		and is_instance_valid(crew_data_ref)
+		and crew_data_ref.level == 1
+	)
+	reroll_button.visible = show_reroll
+	if show_reroll:
+		reroll_button.disabled = money < GameData.REROLL_CREW_COST

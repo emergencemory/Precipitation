@@ -62,7 +62,7 @@ shader_parameter/outline_thickness = 1.0
 size_flags_horizontal = 0
 size_flags_vertical = 8
 theme = ExtResource("1_qhdi3")
-theme_override_constants/margin_left = 96
+theme_override_constants/margin_left = 64
 theme_override_constants/margin_bottom = 128
 script = ExtResource("2_h2032")
 
@@ -92,7 +92,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 8
-columns = 6
+columns = 7
 
 [node name="InventoryContainer0" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1078472285]
 custom_minimum_size = Vector2(48, 24)
@@ -106,26 +106,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer0" unique_id=458816658]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer0" unique_id=875380508]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer0/InventoryEmpty" unique_id=1326217154]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer0/InventoryEmpty" unique_id=875380508]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "Weapon"
 horizontal_alignment = 1
@@ -142,26 +124,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer1" unique_id=1351403934]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer1" unique_id=563333953]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer1/InventoryEmpty" unique_id=95445687]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer1/InventoryEmpty" unique_id=563333953]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "Ammo"
 horizontal_alignment = 1
@@ -178,26 +142,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer2" unique_id=488092139]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer2" unique_id=1876483585]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer2/InventoryEmpty" unique_id=1451614059]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer2/InventoryEmpty" unique_id=1876483585]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "# Avail"
 horizontal_alignment = 1
@@ -214,28 +160,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer3" unique_id=1774391244]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer3" unique_id=1517977375]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer3/InventoryEmpty" unique_id=139924051]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer3/InventoryEmpty" unique_id=1517977375]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 6
 text = "Base
 Damage"
@@ -253,28 +179,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer4" unique_id=1071211069]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer4" unique_id=269165605]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer4/InventoryEmpty" unique_id=553195023]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer4/InventoryEmpty" unique_id=269165605]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 6
 text = "Base
 Penetration"
@@ -292,31 +198,29 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer5" unique_id=1460191371]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer5" unique_id=1348012473]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer5/InventoryEmpty" unique_id=1079932953]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer5/InventoryEmpty" unique_id=1348012473]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
 theme_override_font_sizes/font_size = 6
 text = "Accuracy
 Modifier"
+horizontal_alignment = 1
+
+[node name="InventoryContainer55" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1069526529]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
+
+[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer55" unique_id=1542006336]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
+
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer55" unique_id=1492065206]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Purchase"
 horizontal_alignment = 1
 
 [node name="InventoryContainer6" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=509113140]
@@ -331,13 +235,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer6" unique_id=460607876]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer6" unique_id=460607876]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("4_y8224")
 stretch_mode = 3
 
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer6/InventoryEmpty" unique_id=1376890295]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer6/InventoryIcon" unique_id=1376890295]
 layout_mode = 0
 offset_left = 42.0
 offset_top = 13.0
@@ -347,7 +251,7 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 6
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer6/InventoryEmpty" unique_id=1562812334]
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer6/InventoryIcon" unique_id=1562812334]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -375,13 +279,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer7" unique_id=1245867540]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer7" unique_id=1245867540]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("5_h2032")
 stretch_mode = 3
 
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer7/InventoryEmpty" unique_id=120664122]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer7/InventoryIcon" unique_id=120664122]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -395,14 +299,6 @@ text = "7/7"
 horizontal_alignment = 2
 vertical_alignment = 2
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer7/InventoryEmpty" unique_id=1272084975]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer8" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=191817514]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -415,26 +311,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer8" unique_id=2040892224]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer8" unique_id=4530042]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer8/InventoryEmpty" unique_id=1870026680]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer8/InventoryEmpty" unique_id=4530042]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "99"
 horizontal_alignment = 1
@@ -451,26 +329,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer9" unique_id=535915217]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer9" unique_id=337191679]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer9/InventoryEmpty" unique_id=59104480]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer9/InventoryEmpty" unique_id=337191679]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "25.0"
 horizontal_alignment = 1
@@ -487,26 +347,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer10" unique_id=1049350749]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer10" unique_id=445193582]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer10/InventoryEmpty" unique_id=343094072]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer10/InventoryEmpty" unique_id=445193582]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "30.0"
 horizontal_alignment = 1
@@ -523,29 +365,30 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer11" unique_id=667761236]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer11" unique_id=1385910355]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer11/InventoryEmpty" unique_id=1955022505]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer11/InventoryEmpty" unique_id=1385910355]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "60%"
 horizontal_alignment = 1
+
+[node name="InventoryContainer54" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=503629535]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
+
+[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer54" unique_id=420622866]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
+
+[node name="PurchaseButton" type="Button" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer54" unique_id=103303725]
+modulate = Color(0.65882355, 1, 0.6117647, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+text = "Buy for:
+"
 
 [node name="InventoryContainer12" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=102140778]
 custom_minimum_size = Vector2(48, 24)
@@ -559,13 +402,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer12" unique_id=176444008]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer12" unique_id=176444008]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("6_0un0e")
 stretch_mode = 3
 
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer12/InventoryEmpty" unique_id=626262467]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer12/InventoryIcon" unique_id=626262467]
 layout_mode = 0
 offset_left = 42.0
 offset_top = 13.0
@@ -575,7 +418,7 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 6
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer12/InventoryEmpty" unique_id=1265588748]
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer12/InventoryIcon" unique_id=1265588748]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -610,14 +453,6 @@ texture = ExtResource("7_i4bsy")
 stretch_mode = 3
 flip_h = true
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer13/InventoryEmpty" unique_id=1531572434]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer13/InventoryEmpty" unique_id=1449596432]
 layout_mode = 1
 anchors_preset = 15
@@ -644,26 +479,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer14" unique_id=1235328613]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer14" unique_id=395431438]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer14/InventoryEmpty" unique_id=158756993]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer14/InventoryEmpty" unique_id=395431438]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "3"
 horizontal_alignment = 1
@@ -680,26 +497,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer15" unique_id=314769917]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer15" unique_id=1511803653]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer15/InventoryEmpty" unique_id=1875914115]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer15/InventoryEmpty" unique_id=1511803653]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "17.0"
 horizontal_alignment = 1
@@ -716,26 +515,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer16" unique_id=182827091]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer16" unique_id=1351882399]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer16/InventoryEmpty" unique_id=15233716]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer16/InventoryEmpty" unique_id=1351882399]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "15.0"
 horizontal_alignment = 1
@@ -752,29 +533,30 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer17" unique_id=1861597348]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer17" unique_id=461768402]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer17/InventoryEmpty" unique_id=860785900]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer17/InventoryEmpty" unique_id=461768402]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "40%"
 horizontal_alignment = 1
+
+[node name="InventoryContainer56" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1211143647]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
+
+[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer56" unique_id=635162095]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
+
+[node name="PurchaseButton" type="Button" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer56" unique_id=2023891561]
+modulate = Color(0.65882355, 1, 0.6117647, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+text = "Buy for:
+"
 
 [node name="InventoryContainer18" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1483242588]
 custom_minimum_size = Vector2(48, 24)
@@ -788,13 +570,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer18" unique_id=888054121]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer18" unique_id=888054121]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("8_hoqqd")
 stretch_mode = 3
 
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer18/InventoryEmpty" unique_id=1332242159]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer18/InventoryIcon" unique_id=1332242159]
 layout_mode = 0
 offset_left = 42.0
 offset_top = 13.0
@@ -804,7 +586,7 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 6
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer18/InventoryEmpty" unique_id=789555463]
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer18/InventoryIcon" unique_id=789555463]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -832,21 +614,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer19" unique_id=651624496]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer19" unique_id=651624496]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("9_bayqi")
 stretch_mode = 3
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer19/InventoryEmpty" unique_id=1030556803]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer19/InventoryEmpty" unique_id=1467234503]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer19/InventoryIcon" unique_id=1467234503]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -872,26 +646,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer20" unique_id=1761140553]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer20" unique_id=720630601]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer20/InventoryEmpty" unique_id=1751016614]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer20/InventoryEmpty" unique_id=720630601]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "1"
 horizontal_alignment = 1
@@ -908,26 +664,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer21" unique_id=981694160]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer21" unique_id=832394085]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer21/InventoryEmpty" unique_id=1999307135]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer21/InventoryEmpty" unique_id=832394085]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "75.0"
 horizontal_alignment = 1
@@ -944,26 +682,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer22" unique_id=675952620]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer22" unique_id=1408103501]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer22/InventoryEmpty" unique_id=1227716570]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer22/InventoryEmpty" unique_id=1408103501]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "5.0"
 horizontal_alignment = 1
@@ -980,29 +700,30 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer23" unique_id=174379855]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer23" unique_id=1525756807]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer23/InventoryEmpty" unique_id=1815911784]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer23/InventoryEmpty" unique_id=1525756807]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "20%"
 horizontal_alignment = 1
+
+[node name="InventoryContainer57" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1908805223]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
+
+[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer57" unique_id=674953018]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
+
+[node name="PurchaseButton" type="Button" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer57" unique_id=1754883359]
+modulate = Color(0.65882355, 1, 0.6117647, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+text = "Buy for:
+"
 
 [node name="InventoryContainer24" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1391118644]
 custom_minimum_size = Vector2(48, 24)
@@ -1016,13 +737,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer24" unique_id=944530651]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer24" unique_id=944530651]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("10_g2k8s")
 stretch_mode = 3
 
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer24/InventoryEmpty" unique_id=904000565]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer24/InventoryIcon" unique_id=904000565]
 layout_mode = 0
 offset_left = 42.0
 offset_top = 13.0
@@ -1032,7 +753,7 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 6
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer24/InventoryEmpty" unique_id=1305560367]
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer24/InventoryIcon" unique_id=1305560367]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1056,21 +777,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer25" unique_id=480431857]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer25" unique_id=480431857]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("11_q7ecj")
 stretch_mode = 3
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer25/InventoryEmpty" unique_id=3201414]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer25/InventoryEmpty" unique_id=47201912]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer25/InventoryIcon" unique_id=47201912]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1096,26 +809,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer26" unique_id=2026073220]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer26" unique_id=1740247807]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer26/InventoryEmpty" unique_id=1922382416]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer26/InventoryEmpty" unique_id=1740247807]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "2"
 horizontal_alignment = 1
@@ -1132,26 +827,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer27" unique_id=1682295360]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer27" unique_id=269134901]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer27/InventoryEmpty" unique_id=841703360]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer27/InventoryEmpty" unique_id=269134901]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "45.0"
 horizontal_alignment = 1
@@ -1168,26 +845,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer28" unique_id=629009434]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer28" unique_id=1733008275]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer28/InventoryEmpty" unique_id=453274696]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer28/InventoryEmpty" unique_id=1733008275]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "60.0"
 horizontal_alignment = 1
@@ -1204,29 +863,30 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer29" unique_id=905537116]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer29" unique_id=1181919344]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer29/InventoryEmpty" unique_id=1393433451]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer29/InventoryEmpty" unique_id=1181919344]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "90%"
 horizontal_alignment = 1
+
+[node name="InventoryContainer58" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=666131525]
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 24)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
+
+[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer58" unique_id=1920961825]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
+
+[node name="PurchaseButton" type="Button" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer58" unique_id=336942055]
+modulate = Color(0.65882355, 1, 0.6117647, 1)
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+text = "Buy for:
+"
 
 [node name="InventoryContainer30" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1139421073]
 custom_minimum_size = Vector2(48, 24)
@@ -1240,13 +900,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer30" unique_id=1640018974]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer30" unique_id=1640018974]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("12_uwcvb")
 stretch_mode = 3
 
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer30/InventoryEmpty" unique_id=1308855287]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer30/InventoryIcon" unique_id=1308855287]
 layout_mode = 0
 offset_left = 42.0
 offset_top = 13.0
@@ -1256,7 +916,7 @@ size_flags_horizontal = 8
 size_flags_vertical = 8
 theme_override_font_sizes/font_size = 6
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer30/InventoryEmpty" unique_id=1207498624]
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer30/InventoryIcon" unique_id=1207498624]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1280,21 +940,13 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer31" unique_id=2041935032]
+[node name="InventoryIcon" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer31" unique_id=2041935032]
 material = SubResource("ShaderMaterial_11l1j")
 layout_mode = 2
 texture = ExtResource("13_wwpwd")
 stretch_mode = 3
 
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer31/InventoryEmpty" unique_id=542042180]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer31/InventoryEmpty" unique_id=502037592]
+[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer31/InventoryIcon" unique_id=502037592]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -1320,26 +972,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer32" unique_id=1930517075]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer32" unique_id=789147000]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer32/InventoryEmpty" unique_id=237384260]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer32/InventoryEmpty" unique_id=789147000]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "1"
 horizontal_alignment = 1
@@ -1356,26 +990,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer33" unique_id=292030970]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer33" unique_id=52335899]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer33/InventoryEmpty" unique_id=415779410]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer33/InventoryEmpty" unique_id=52335899]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "60.0"
 horizontal_alignment = 1
@@ -1392,26 +1008,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer34" unique_id=2002059064]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer34" unique_id=981198786]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer34/InventoryEmpty" unique_id=1320609353]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer34/InventoryEmpty" unique_id=981198786]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "80.0"
 horizontal_alignment = 1
@@ -1428,26 +1026,8 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer35" unique_id=245257440]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer35" unique_id=148871535]
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer35/InventoryEmpty" unique_id=382012720]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer35/InventoryEmpty" unique_id=148871535]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
 theme_override_font_sizes/font_size = 6
 text = "80%"
 horizontal_alignment = 1
@@ -1464,28 +1044,12 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer36" unique_id=1869228052]
-material = SubResource("ShaderMaterial_11l1j")
+[node name="PurchaseButton" type="Button" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer36" unique_id=1313886507]
+modulate = Color(0.65882355, 1, 0.6117647, 1)
 layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer36/InventoryEmpty" unique_id=424280698]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer36/InventoryEmpty" unique_id=1795025883]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 7
+text = "Buy for:
+"
 
 [node name="InventoryContainer37" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1920209412]
 custom_minimum_size = Vector2(48, 24)
@@ -1499,29 +1063,6 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer37" unique_id=900834815]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer37/InventoryEmpty" unique_id=620678058]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer37/InventoryEmpty" unique_id=1434512137]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer38" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1456874149]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -1533,29 +1074,6 @@ show_behind_parent = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer38" unique_id=2113650224]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer38/InventoryEmpty" unique_id=655376084]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer38/InventoryEmpty" unique_id=1354506936]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
 
 [node name="InventoryContainer39" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1380132073]
 custom_minimum_size = Vector2(48, 24)
@@ -1569,29 +1087,6 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer39" unique_id=902847121]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer39/InventoryEmpty" unique_id=2108056031]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer39/InventoryEmpty" unique_id=80287413]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer40" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=380351495]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -1603,29 +1098,6 @@ show_behind_parent = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer40" unique_id=297320048]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer40/InventoryEmpty" unique_id=1437761627]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer40/InventoryEmpty" unique_id=742722350]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
 
 [node name="InventoryContainer41" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=949911576]
 custom_minimum_size = Vector2(48, 24)
@@ -1639,29 +1111,6 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer41" unique_id=278206458]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer41/InventoryEmpty" unique_id=1020282452]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer41/InventoryEmpty" unique_id=848308597]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer42" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=102937449]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -1673,29 +1122,6 @@ show_behind_parent = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer42" unique_id=1982345953]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer42/InventoryEmpty" unique_id=826992589]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer42/InventoryEmpty" unique_id=684518572]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
 
 [node name="InventoryContainer43" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1839070576]
 custom_minimum_size = Vector2(48, 24)
@@ -1709,29 +1135,6 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer43" unique_id=1453324948]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer43/InventoryEmpty" unique_id=431397191]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer43/InventoryEmpty" unique_id=803725689]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer44" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1268512186]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -1743,29 +1146,6 @@ show_behind_parent = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer44" unique_id=381644279]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer44/InventoryEmpty" unique_id=584881165]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer44/InventoryEmpty" unique_id=1939739862]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
 
 [node name="InventoryContainer45" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1977770357]
 custom_minimum_size = Vector2(48, 24)
@@ -1779,29 +1159,6 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer45" unique_id=1709118059]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer45/InventoryEmpty" unique_id=848532541]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer45/InventoryEmpty" unique_id=1216278702]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer46" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=969677952]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -1813,29 +1170,6 @@ show_behind_parent = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer46" unique_id=803096941]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer46/InventoryEmpty" unique_id=1492732994]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer46/InventoryEmpty" unique_id=196064384]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
 
 [node name="InventoryContainer47" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1124317591]
 custom_minimum_size = Vector2(48, 24)
@@ -1849,29 +1183,6 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer47" unique_id=937838295]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer47/InventoryEmpty" unique_id=1942185133]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer47/InventoryEmpty" unique_id=225809552]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer48" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=129023323]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -1883,29 +1194,6 @@ show_behind_parent = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer48" unique_id=1401387248]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer48/InventoryEmpty" unique_id=1977965676]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer48/InventoryEmpty" unique_id=1781661780]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
 
 [node name="InventoryContainer49" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=598359763]
 custom_minimum_size = Vector2(48, 24)
@@ -1919,29 +1207,6 @@ layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
 
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer49" unique_id=1603811503]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer49/InventoryEmpty" unique_id=186890455]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer49/InventoryEmpty" unique_id=369638150]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
 [node name="InventoryContainer50" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=1231479247]
 custom_minimum_size = Vector2(48, 24)
 custom_maximum_size = Vector2(48, 24)
@@ -1953,131 +1218,3 @@ show_behind_parent = true
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer50" unique_id=1737958234]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer50/InventoryEmpty" unique_id=1761273810]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer50/InventoryEmpty" unique_id=1938320723]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
-[node name="InventoryContainer51" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=700579613]
-custom_minimum_size = Vector2(48, 24)
-custom_maximum_size = Vector2(48, 24)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
-
-[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer51" unique_id=1138199388]
-show_behind_parent = true
-layout_mode = 2
-mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer51" unique_id=116065444]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer51/InventoryEmpty" unique_id=1120743503]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer51/InventoryEmpty" unique_id=228669729]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
-[node name="InventoryContainer52" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=251584991]
-custom_minimum_size = Vector2(48, 24)
-custom_maximum_size = Vector2(48, 24)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
-
-[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer52" unique_id=310096284]
-show_behind_parent = true
-layout_mode = 2
-mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer52" unique_id=194906908]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer52/InventoryEmpty" unique_id=1979864619]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer52/InventoryEmpty" unique_id=2141462535]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
-
-[node name="InventoryContainer53" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=919973954]
-custom_minimum_size = Vector2(48, 24)
-custom_maximum_size = Vector2(48, 24)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_2qd07")
-
-[node name="Panel" type="Panel" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer53" unique_id=274192344]
-show_behind_parent = true
-layout_mode = 2
-mouse_filter = 1
-theme_override_styles/panel = SubResource("StyleBoxFlat_cspq1")
-
-[node name="InventoryEmpty" type="TextureRect" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer53" unique_id=906046563]
-material = SubResource("ShaderMaterial_11l1j")
-layout_mode = 2
-stretch_mode = 3
-
-[node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer53/InventoryEmpty" unique_id=1704850219]
-layout_mode = 0
-offset_left = 42.0
-offset_top = 13.0
-offset_right = 46.0
-offset_bottom = 22.0
-size_flags_horizontal = 8
-size_flags_vertical = 8
-theme_override_font_sizes/font_size = 6
-
-[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer53/InventoryEmpty" unique_id=580250486]
-layout_mode = 0
-offset_top = 6.0
-offset_right = 46.0
-offset_bottom = 15.0
-theme_override_font_sizes/font_size = 6
-horizontal_alignment = 1
