@@ -81,6 +81,7 @@ func _on_request_zoom(zoom_out : bool) -> void:
 		return
 	var amount : float = ZOOM_OUT_MAGNITUDE if zoom_out else ZOOM_IN_MAGNITUDE
 	camera_2d.zoom *= amount
+	camera_2d.zoom = Vector2(clampf(camera_2d.zoom.x, 0.1, 1.8), clampf(camera_2d.zoom.y, 0.1, 1.8))
 	if amount > 1.0:
 		reposition_camera(camera_2d.position.lerp(get_local_mouse_position(), 0.1))
 

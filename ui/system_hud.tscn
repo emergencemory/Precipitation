@@ -65,6 +65,7 @@ mouse_filter = 2
 alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="RightSidebar/PanelContainer/VBoxContainer" unique_id=292323601]
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 size_flags_stretch_ratio = 3.0
