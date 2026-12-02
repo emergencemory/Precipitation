@@ -272,7 +272,7 @@ func _on_level_up_stat_pressed(stat_type : GameData.StatType) -> void:
 		if is_instance_valid(btn):
 			btn.set_pressed_no_signal(is_picked)
 		if is_instance_valid(add_lbl):
-			add_lbl.text = "+%d ✓" % roll_bonus if is_picked else "+%d" % roll_bonus
+			add_lbl.text = "+%d *" % roll_bonus if is_picked else "+%d" % roll_bonus
 			add_lbl.modulate = Color(0.45, 1.0, 0.55) if is_picked else Color.WHITE
 
 	_update_stats(crew_data_ref)
@@ -355,7 +355,7 @@ func _on_ap_changed(_ap : int) -> void:
 	_update_overlay(crew_data_ref.current_state)
 
 
-func _on_ammo_changed(_ammo : int) -> void:
+func _on_ammo_changed(_ammo : int = 0, _max : int = 0) -> void:
 	if not is_instance_valid(crew_data_ref):
 		return
 	_update_overlay(crew_data_ref.current_state)
@@ -464,7 +464,10 @@ func _update_overlay(current_state : CrewData.CrewState) -> void:
 	_update_ap(crew_data_ref.current_action_points)
 	health_bar.max_value = crew_data_ref.max_health
 	health_bar.value = crew_data_ref.current_health
-	equipped_item.set_ammo(crew_data_ref.current_ammo)
+	if is_instance_valid(equipped_item):
+		equipped_item.set_item(crew_data_ref.current_item)
+		equipped_item.set_ammo(crew_data_ref.current_ammo)
+
 
 
 func _update_stats(crew_data : CrewData = null) -> void:

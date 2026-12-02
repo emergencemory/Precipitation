@@ -54,7 +54,10 @@ const CELL_TO_SYSTEM_TYPE : Dictionary[CellData.CellType, SystemType] = {
 	CellData.CellType.HELM_STATION: SystemType.HELM,
 	CellData.CellType.WEAPONS_STATION: SystemType.WEAPONS,
 }
-
+const CRITICAL_SYSTEMS : Array[SystemType] = [
+	SystemType.GENERATOR,
+	SystemType.HELM,
+]
 
 var cell_map : Dictionary[Vector2i, CellData] = {}
 var cells : Array[CellData] = [] # Ordered 1D view for Prep GridContainer
@@ -74,7 +77,7 @@ var sensor_order : SensorMode = SensorMode.WEAPONS_LOCK
 var helm_range_order : RangeBand = RangeBand.MID
 var helm_stance_order : HelmStance = HelmStance.OFFENSIVE
 var weapon_order : ShipWeaponType = ShipWeaponType.RAILGUN
-
+var _disable_signal_emitted : bool = false
 
 static func from_blueprint(structure_rows : Array[String], station_rows : Array[String], orientation_rows : Array[String]) -> ShipData:
 	var ship : ShipData = ShipData.new()
@@ -170,16 +173,25 @@ func get_system_health_ratio(sys : SystemType) -> float:
 
 func is_disabled() -> bool:
 	# Disabled if Generator is destroyed or total ship system integrity drops below 25%
-	if system_hp[SystemType.GENERATOR] <= 0.0:
-		return true
+	for sys : SystemType in CRITICAL_SYSTEMS:
+		if system_hp.get(sys, 0.0) <= 0.0:
+			return true
 	var total_hp : float = 0.0
 	for sys : SystemType in system_hp:
 		total_hp += system_hp[sys]
 	return (total_hp / (MAX_SYSTEM_HP * 4.0)) <= 0.25
 
+func get_disabled_critical_system() -> SystemType:
+	for sys : SystemType in CRITICAL_SYSTEMS:
+		if system_hp.get(sys, 0.0) <= 0.0:
+			return sys
+	return SystemType.GENERATOR
 
 func apply_system_damage(sys : SystemType, amount : float) -> void:
-	system_hp[sys] = maxf(0.0, system_hp[sys] - amount)
+	system_hp[sys] = maxf(0.0, system_hp.get(sys, 0.0) - amount)
+	if is_disabled() and not _disable_signal_emitted:
+		_disable_signal_emitted = true
+		SignalBus.ship_disabled.emit(self)
 
 
 func repair_system(sys : SystemType, amount : float) -> float:

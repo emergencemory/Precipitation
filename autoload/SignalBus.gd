@@ -29,6 +29,7 @@ signal prep_crew_position_changed
 signal toggle_proceed_button_disable(disable : bool)
 signal resolve_phase_requested
 signal active_boarding_unit_changed(crew_data : CrewData)
+signal request_prep_phase
 #signal crew_state_changed()
 signal bind_turn_manager(turn_manager : TurnManager)
 signal execute_crew_action_requested(action_type : CrewData.ActionType)
@@ -38,6 +39,7 @@ signal debug_disable_self
 signal debug_disable_other
 signal debug_lose
 signal debug_win
+signal request_save_profile
 
 
 func _init_signals() -> void:
@@ -69,6 +71,7 @@ func _init_signals() -> void:
 	toggle_proceed_button_disable.emit(false)
 	resolve_phase_requested.emit()
 	active_boarding_unit_changed.emit(null)
+	request_prep_phase.emit()
 	#crew_state_changed.emit(null)
 	bind_turn_manager.emit(null)
 	execute_crew_action_requested.emit(CrewData.ActionType.PASS)
@@ -77,4 +80,5 @@ func _init_signals() -> void:
 	debug_disable_self.emit()
 	debug_disable_other.emit()
 	debug_lose.emit()
-	debug_win.emit()          
+	debug_win.emit()        
+	request_save_profile.emit()  

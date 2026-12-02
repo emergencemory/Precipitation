@@ -104,7 +104,7 @@ func _draw() -> void:
 		var rect : Rect2 = _get_tile_rect(coord)
 		draw_rect(rect, ATTACK_FILL_COLOR, true)
 		draw_rect(rect.grow(-3.0), ATTACK_BORDER_COLOR, false, 2.0)
-
+		
 	# 3. Draw breadcrumb movement path preview
 	if preview_path.size() >= 2:
 		var points := PackedVector2Array()
@@ -119,6 +119,10 @@ func _draw() -> void:
 		var rect : Rect2 = _get_tile_rect(hovered_coord)
 		var bracket_color : Color = HOVER_COLOR if hovered_cell.is_walkable()  else INVALID_HOVER_COLOR #and not hovered_cell.has_living_crew()
 		_draw_corner_reticle(rect.grow(-2.0), bracket_color, 12.0, 2.5)
+	
+	# 5. Draw contextual cover shields on hovered move destination or valid SHOOT targets
+	_draw_contextual_cover_shields()
+
 
 func _get_tile_rect(world_coord : Vector2i) -> Rect2:
 	# world_to_local_pos() returns tile center via map_to_local(), so offset by HALF_TILE
@@ -151,3 +155,51 @@ func _draw_corner_reticle(rect : Rect2, color : Color, arm_len : float, width : 
 	draw_polyline(PackedVector2Array([tr + Vector2(-arm_len, 0), tr, tr + Vector2(0, arm_len)]), color, width)
 	draw_polyline(PackedVector2Array([bl + Vector2(0, -arm_len), bl, bl + Vector2(arm_len, 0)]), color, width)
 	draw_polyline(PackedVector2Array([br + Vector2(-arm_len, 0), br, br + Vector2(0, -arm_len)]), color, width)
+
+func _draw_contextual_cover_shields() -> void:
+	if not is_instance_valid(match_manager) or not is_instance_valid(match_manager.turn_manager):
+		return
+
+	var tm : TurnManager = match_manager.turn_manager
+	var active_crew : CrewData = tm.selected_crew
+	if not is_instance_valid(active_crew) or active_crew.current_cell == null:
+		return
+
+	var focus_coords : Array[Vector2i] = []
+	if tm.primed_action == CrewData.ActionType.MOVE and reachable_cells.has(hovered_coord):
+		focus_coords.append(hovered_coord)
+	elif tm.primed_action == CrewData.ActionType.SHOOT:
+		for t_coord : Vector2i in targetable_cells.keys():
+			focus_coords.append(t_coord)
+
+	for coord : Vector2i in focus_coords:
+		var center : Vector2 = match_manager.world_to_local_pos(coord)
+		for dir : Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var adj_cell : CellData = match_manager.get_world_cell(coord + dir)
+			if adj_cell == null:
+				continue
+			var is_full : bool = adj_cell.structure_type in [CellData.StructureType.HIGH_COVER, CellData.StructureType.WALL]
+			var is_half : bool = adj_cell.structure_type == CellData.StructureType.LOW_COVER
+			if not is_full and not is_half:
+				continue
+
+			var edge_pos : Vector2 = center + Vector2(dir) * (HALF_TILE.x - 5.0)
+			_draw_shield_badge(edge_pos, is_full)
+
+
+func _draw_shield_badge(pos : Vector2, full_cover : bool) -> void:
+	var r : float = 5.5
+	var pts := PackedVector2Array([
+		pos + Vector2(-r, -r * 0.8),
+		pos + Vector2(r, -r * 0.8),
+		pos + Vector2(r, r * 0.1),
+		pos + Vector2(0.0, r),
+		pos + Vector2(-r, r * 0.1),
+	])
+	var col := Color(0.35, 0.85, 1.0, 0.95) if full_cover else Color(1.0, 0.82, 0.3, 0.95)
+	if full_cover:
+		draw_colored_polygon(pts, col)
+	else:
+		draw_polyline(pts + PackedVector2Array([pts[0]]), col, 1.8)
+		# Half-fill lower triangle for half cover
+		draw_colored_polygon(PackedVector2Array([pts[2], pts[3], pts[4]]), col)

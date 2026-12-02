@@ -63,10 +63,10 @@ const MUSIC_STREAMS : Dictionary[MusicTrack, AudioStream] = {
 
 var current_game_state : GameState = GameState.READY
 var match_manager : MatchManager = null
-var input_manager : InputManager = null
 var ui_manager : UIManager = null
 var current_profile : Dictionary = {}
 var opponent_profile : Dictionary = {}
+var _match_over_handled : bool = false
 
 func _ready() -> void:
 	#if OS.is_debug_build():
@@ -75,9 +75,7 @@ func _ready() -> void:
 	#initialize game data
 	GameData.initialize_enum_to_string_array()
 	#initialize game state
-	input_manager = InputManager.new()
-	add_child(input_manager)
-	input_manager.name = "InputManager"
+
 	var err : Error = Error.OK
 	err = SignalBus.request_game_state.connect(_on_request_game_state) as Error
 	if not err == Error.OK and OS.is_debug_build():
@@ -112,6 +110,12 @@ func _ready() -> void:
 	err = SignalBus.prep_crew_reposition.connect(_on_prep_crew_reposition) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("GameManager failed to connect request prep crew reposition from signal bus.")
+	err = SignalBus.request_prep_phase.connect(_on_request_prep_phase) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request prep phase from signal bus.")
+	err = SignalBus.request_save_profile.connect(_on_request_save_profile) as Error
+	if not err == Error.OK and OS.is_debug_build():
+		printerr("GameManager failed to connect request save game from signal bus.")
 
 	current_profile = ProfileModule.initialize()
 
@@ -136,9 +140,42 @@ func reset_game_state() -> void:
 	match_manager = MatchManager.new()
 	add_child(match_manager)
 	match_manager.name = "MatchManager"
-	opponent_profile = GameData.PROFILE_TEMPLATE.duplicate(true)
+	_match_over_handled = false
+
+	#if OS.is_debug_build():
+	#	SignalBus.request_music_track(MusicTrack.SHIPYARD)
+	#opponent_profile = GameData.PROFILE_TEMPLATE.duplicate(true)
 	#ui_manager.initialize(input_manager)
+	#_on_request_music_track(MusicTrack.SHIPYARD)
+
+func _enter_prep_phase() -> void:
+	#if not is_instance_valid(ui_manager) or not is_instance_valid(match_manager):
+	reset_game_state()
+	
+	ProfileModule.save_profile(current_profile)
+	opponent_profile = _generate_opponent_profile()
+	if is_instance_valid(match_manager.turn_manager):
+		match_manager.turn_manager.loot_pool.clear()
+		match_manager.turn_manager.fallen_crew_names.clear()
+
+	# 1. Build ships, cells, and crew arrays first
+	var init_ctx : Dictionary = _build_match_context()
+	ui_manager._on_request_overlay(UIManager.OverlayType.NONE, init_ctx)
+	await match_manager._on_request_match_state(MatchManager.MatchState.PREP, init_ctx)
+	_init_crew_positions(true)
+	_init_crew_positions(false)
+	ui_manager.clear_log()
+
+	# 2. Snapshot context AFTER own_ship, other_ship, and crew positions are populated
+	var context : Dictionary = _build_match_context()
+	ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
+	ui_manager._on_request_overlay(UIManager.OverlayType.PREP, context)
+	SignalBus.inventory_changed.emit(current_profile)
 	_on_request_music_track(MusicTrack.SHIPYARD)
+
+
+func _on_request_prep_phase() -> void:
+	await _enter_prep_phase()
 
 func _on_request_game_state(state: GameState) -> void:
 	if current_game_state == state:
@@ -157,23 +194,12 @@ func _on_request_game_state(state: GameState) -> void:
 			ProfileModule.save_profile(current_profile)
 			match_manager._on_request_match_state(MatchManager.MatchState.NONE, ready_ctx)
 		GameState.IN_GAME:
-			if not is_instance_valid(ui_manager) or not is_instance_valid(match_manager):
-				reset_game_state()
-			# 1. Build ships, cells, and crew assignments first
-			var init_ctx : Dictionary = _build_match_context()
-			match_manager._on_request_match_state(MatchManager.MatchState.PREP, init_ctx)
-			_init_crew_positions(true)
-			_init_crew_positions(false)
-			ui_manager.clear_log()
-
-			# 2. Snapshot context AFTER own_ship, other_ship, and crew are populated
-			var context : Dictionary = _build_match_context()
-			ui_manager._on_request_ui_state(UIManager.UIState.SYSTEM_PHASE_HUD, context)
-			ui_manager._on_request_overlay(UIManager.OverlayType.PREP, context)
+			await _enter_prep_phase()
 
 	current_game_state = state
 	ui_manager.game_state_changed(state, _build_match_context())
-	
+
+
 func _on_request_sfx(sfx_type: SFXType = SFXType.NONE) -> void:
 	if sfx_type == SFXType.NONE:
 		sfx_audio_stream_player.stop()
@@ -208,6 +234,10 @@ func _on_request_new_profile(ship_name : String = "") -> void:
 func _on_request_delete_profile(profile_id : String) -> void:
 	ProfileModule.delete_profile(profile_id)
 
+func _on_request_save_profile() -> void:
+	ProfileModule.save_profile(current_profile)
+	if OS.is_debug_build():
+		print("Saved profile: ", current_profile.get("profile_id", "None"))
 
 func _on_request_accept_prep() -> void:
 	var context : Dictionary = _build_match_context()
@@ -230,12 +260,21 @@ func _on_ship_disabled() -> void:
 	ui_manager._on_request_ui_state(UIManager.UIState.BOARDING_PHASE_HUD, context)
 
 
-# Replace _on_match_over() in GameManager.gd
-
 func _on_match_over() -> void:
+	if _match_over_handled:
+		return
+	_match_over_handled = true
+	var original_crew : Array = current_profile.get("crew", [])
+	var roster_target_size : int = maxi(GameData.MAX_CREW, original_crew.size())
+
 	var own_alive : Array[CrewData] = []
+	var own_dead : Array[CrewData] = []
 	for c : CrewData in match_manager.own_crew:
-		if is_instance_valid(c) and c.current_state != CrewData.CrewState.DEAD:
+		if not is_instance_valid(c):
+			continue
+		if c.current_state == CrewData.CrewState.DEAD:
+			own_dead.append(c)
+		else:
 			own_alive.append(c)
 
 	var enemy_alive : bool = match_manager.other_crew.any(func(c : CrewData) -> bool:
@@ -245,10 +284,29 @@ func _on_match_over() -> void:
 	var outcome : String = "DRAW"
 	if own_alive.is_empty():
 		outcome = "DEFEAT"
-	elif not enemy_alive or match_manager.phase_manager.disabled_ship == match_manager.other_ship:
+	elif not enemy_alive:
+		outcome = "VICTORY"
+	elif match_manager.phase_manager.disabled_ship == match_manager.other_ship and match_manager.phase_manager.boarding_turns_remaining > 0:
 		outcome = "VICTORY"
 	elif match_manager.phase_manager.disabled_ship == match_manager.own_ship and match_manager.phase_manager.boarding_turns_remaining > 0:
 		outcome = "DEFEAT"
+
+	# Update profile win/loss stats and record KIA crew (deduplicated by unique CrewData.id)
+	var profile_stats : Dictionary = current_profile.get("stats", {"wins": 0, "losses": 0, "lost_crew": [], "lost_crew_ids": []})
+	if outcome == "VICTORY":
+		profile_stats["wins"] = int(profile_stats.get("wins", 0)) + 1
+	elif outcome == "DEFEAT":
+		profile_stats["losses"] = int(profile_stats.get("losses", 0)) + 1
+
+	var lost_crew_list : Array = profile_stats.get("lost_crew", [])
+	var lost_crew_ids : Array = profile_stats.get("lost_crew_ids", [])
+	for dead_member : CrewData in own_dead:
+		if not lost_crew_ids.has(dead_member.id):
+			lost_crew_ids.append(dead_member.id)
+			lost_crew_list.append(dead_member.crew_name)
+	profile_stats["lost_crew"] = lost_crew_list
+	profile_stats["lost_crew_ids"] = lost_crew_ids
+	current_profile["stats"] = profile_stats
 
 	# Award +100 victory XP to each surviving player crew member
 	if outcome == "VICTORY":
@@ -256,11 +314,10 @@ func _on_match_over() -> void:
 			survivor.xp += 100.0
 			survivor.xp_earned_this_match += 100.0
 
-	# Move dead crew off persistent roster and serialize survivors
-	var updated_roster : Array[Dictionary] = []
+	# Build summary rows for survivors before resetting transient match counters
 	var survivor_summaries : Array[Dictionary] = []
+	var updated_crew : Array[CrewData] = []
 	for survivor : CrewData in own_alive:
-		updated_roster.append(survivor.serialize())
 		survivor_summaries.append({
 			"crew": survivor,
 			"name": survivor.crew_name,
@@ -268,15 +325,27 @@ func _on_match_over() -> void:
 			"xp_gained": int(survivor.xp_earned_this_match),
 			"leveled_up": survivor.can_level_up(),
 		})
-	current_profile["roster"] = updated_roster
+		survivor.reset_state()
+		updated_crew.append(survivor)
 
-	# Grant loot pool on Victory or Draw
+	# Replace every dead crew member with a fresh Level 1 recruit
+	while updated_crew.size() < roster_target_size:
+		var recruit : CrewData = CrewData.generate(1)
+		updated_crew.append(recruit)
+
+	# Write the living + replacement CrewData array back to current_profile["crew"]
+	current_profile["crew"] = updated_crew
+
+	# Add salvaged weapons into current_profile["inventory"] on Victory or Draw
 	var awarded_loot : Array[GameData.ItemType] = []
 	if outcome != "DEFEAT":
 		awarded_loot = match_manager.turn_manager.loot_pool.duplicate()
-		var stash : Array = current_profile.get("loot_stash", [])
-		stash.append_array(awarded_loot)
-		current_profile["loot_stash"] = stash
+		var inventory : Dictionary = current_profile.get("inventory", {})
+		for item : GameData.ItemType in awarded_loot:
+			inventory[item] = int(inventory.get(item, 0)) + 1
+		current_profile["inventory"] = inventory
+
+	ProfileModule.save_profile(current_profile)
 
 	var context : Dictionary = {
 		"profile_data": current_profile,
@@ -290,6 +359,19 @@ func _on_match_over() -> void:
 	await get_tree().create_timer(0.1).timeout
 	match_manager._on_request_match_state(MatchManager.MatchState.SUMMARY, context)
 	ui_manager._on_request_overlay(UIManager.OverlayType.SUMMARY, context)
+
+func _generate_opponent_profile() -> Dictionary:
+	var opp : Dictionary = GameData.PROFILE_TEMPLATE.duplicate(true)
+	var wins : int = int(current_profile.get("stats", {}).get("wins", 0))
+	opp["ship_name"] = "Raider"
+	opp["inventory"] = {
+		GameData.ItemType.PISTOL: GameData.MAX_CREW,
+		GameData.ItemType.SMG: randi_range(1, 2),
+		GameData.ItemType.SHOTGUN: randi_range(0, 1),
+		GameData.ItemType.CARBINE: 1 if wins >= 1 else randi_range(0, 1),
+		GameData.ItemType.BATTLE_RIFLE: 1 if wins >= 2 else 0,
+	}
+	return opp
 
 func _init_crew_positions(is_player : bool = true) -> void:
 	var helm_ranking : Array[CrewData] = []
@@ -311,6 +393,8 @@ func _init_crew_positions(is_player : bool = true) -> void:
 	if ship == null or crew == [] or inventory == {}:
 		if OS.is_debug_build():
 			printerr("Invalid ship: ", ship, " crew: ", crew, " or inventory: ", inventory)
+			printerr("Own profile: ", current_profile)
+			printerr("Opponent profile: ", opponent_profile)
 		return
 	for _crew_data : Variant in crew:
 		if not _crew_data is CrewData:

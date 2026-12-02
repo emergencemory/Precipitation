@@ -95,6 +95,7 @@ static func save_profile(current_profile : Dictionary) -> void:
 		return
 
 	current_profile["saved_at"] = Time.get_unix_time_from_system()
+	_scrub_stats_duplicates(current_profile)
 	var current_crew : Array = current_profile.get("crew", [])
 	var new_crew : Array[CrewData]
 	for _crew_member : Variant in current_crew:
@@ -103,6 +104,7 @@ static func save_profile(current_profile : Dictionary) -> void:
 		elif OS.is_debug_build():
 			printerr("Invalid crew data format: " + str(_crew_member))
 	current_profile["crew"] = fill_missing_crew(new_crew)
+	
 	var serialized_profile : Dictionary = _serialize_profile(current_profile)
 	if OS.get_name() == "Web":
 		_save_profile_web(serialized_profile)
@@ -311,3 +313,25 @@ static func fill_missing_crew(crew : Array[CrewData]) -> Array[CrewData]:
 		crew.append(new_crew)
 	#profile["crew"] = crew
 	return crew
+
+static func _scrub_stats_duplicates(profile : Dictionary) -> void:
+	var stats : Dictionary = profile.get("stats", {})
+	if stats.is_empty():
+		return
+
+	var raw_lost : Array = stats.get("lost_crew", [])
+	var scrubbed_lost : Array[String] = []
+	var seen_names : Dictionary[String, bool] = {}
+	for entry : Variant in raw_lost:
+		var crew_name : String = str(entry)
+		if crew_name != "" and not seen_names.has(crew_name):
+			seen_names[crew_name] = true
+			scrubbed_lost.append(crew_name)
+
+	# If losses was inflated by duplicate match_over calls, clamp it to a sane ceiling
+	var current_losses : int = int(stats.get("losses", 0))
+	if raw_lost.size() > scrubbed_lost.size() and current_losses > scrubbed_lost.size():
+		stats["losses"] = maxi(1, ceili(float(scrubbed_lost.size()) / float(GameData.MAX_CREW)))
+
+	stats["lost_crew"] = scrubbed_lost
+	profile["stats"] = stats

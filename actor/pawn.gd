@@ -90,6 +90,7 @@ func initialize(crew_data : CrewData) -> void:
 	crew_data.died.connect(die)
 	if not SignalBus.select_crew.is_connected(_on_crew_selected):
 		SignalBus.select_crew.connect(_on_crew_selected)
+	set_weapon(crew_data.current_item)
 	sync_seat_visuals()
 
 func _on_crew_selected(crew : CrewData) -> void:

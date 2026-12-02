@@ -195,7 +195,9 @@ func _on_request_system_state(state : SystemState) -> void:
 			boarding_turns_remaining = MAX_BOARDING_TURNS
 			if is_instance_valid(turn_manager_ref):
 				turn_manager_ref.begin_boarding_combat(match_manager_ref.own_crew, match_manager_ref.other_crew)
+			#await get_tree().create_timer(0.2).timeout
 			#SignalBus.request_overlay.emit(UIManager.OverlayType.BOARDING_ACTION, {"system": state})
+
 func _on_resolve_phase_requested() -> void:
 	if _resolving_system_phase or current_system_state == SystemState.BOARDING:
 		return
@@ -225,8 +227,16 @@ func _on_resolve_phase_requested() -> void:
 	await get_tree().create_timer(0.45).timeout
 
 	# 4. Resolve Weapons & Incoming Damage (systems + crew hits)
-	_resolve_ship_combat(match_manager_ref.own_ship, match_manager_ref.other_ship, match_manager_ref.own_crew, match_manager_ref.other_crew, own_ops, enemy_ops, own_power, enemy_power)
-
+	await _resolve_ship_combat(
+		match_manager_ref.own_ship,
+		match_manager_ref.other_ship,
+		match_manager_ref.own_crew,
+		match_manager_ref.other_crew,
+		own_ops,
+		enemy_ops,
+		own_power,
+		enemy_power
+	)
 	# 5. Apply G-Forces to unrestrained crew on both ships (skipped if Helm stance is HOLD_STEADY)
 	var own_g : Vector2i = _get_phase_g_vector(match_manager_ref.own_ship, own_ops)
 	if own_g != Vector2i.ZERO:
@@ -342,23 +352,144 @@ func _resolve_maneuver_and_sensors(
 	nav_advantage = clampf(nav_advantage + advantage_delta, -50.0, 50.0)
 
 func _resolve_ship_combat(
-	own_ship : ShipData, enemy_ship : ShipData,
-	own_crew : Array[CrewData], enemy_crew : Array[CrewData],
-	own_ops : Dictionary, enemy_ops : Dictionary,
-	own_power : Dictionary, enemy_power : Dictionary
+	own_ship : ShipData,
+	other_ship : ShipData,
+	own_crew : Array[CrewData],
+	other_crew : Array[CrewData],
+	own_ops : Dictionary,
+	enemy_ops : Dictionary,
+	own_power : Dictionary,
+	enemy_power : Dictionary
 ) -> void:
-	var range_band : ShipData.RangeBand = get_current_range_band()
-	var range_dmg_mult : float = 1.35 if range_band == ShipData.RangeBand.CLOSE else (1.0 if range_band == ShipData.RangeBand.MID else 0.75)
+	# Only fire ship weapons during the WEAPONS beat (or every beat if your design fires each round)
+	if current_system_state != SystemState.WEAPONS:
+		return
 
-	# Player fires at Opponent
-	var own_dmg : float = _compute_volley_damage(own_ship, enemy_ship, own_ops, enemy_ops, own_power, enemy_power, range_band, range_dmg_mult, nav_advantage)
-	if own_dmg > 0.0:
-		_apply_incoming_ship_hit(enemy_ship, enemy_crew, own_dmg, "Enemy")
+	# Player ship fires at Enemy ship
+	await _fire_ship_weapon_volley(own_ship, other_ship, other_crew, own_ops, enemy_ops, own_power, enemy_power, true)
 
-	# Opponent fires at Player
-	var enemy_dmg : float = _compute_volley_damage(enemy_ship, own_ship, enemy_ops, own_ops, enemy_power, own_power, range_band, range_dmg_mult, -nav_advantage)
-	if enemy_dmg > 0.0:
-		_apply_incoming_ship_hit(own_ship, own_crew, enemy_dmg, "Player")
+	# Enemy ship fires at Player ship (if still operational)
+	if not other_ship.is_disabled():
+		await _fire_ship_weapon_volley(other_ship, own_ship, own_crew, enemy_ops, own_ops, enemy_power, own_power, false)
+
+
+func _fire_ship_weapon_volley(
+	attacker : ShipData,
+	defender : ShipData,
+	defender_crew : Array[CrewData],
+	atk_ops : Dictionary,
+	def_ops : Dictionary,
+	atk_power : Dictionary,
+	def_power : Dictionary,
+	is_player_firing : bool
+) -> void:
+	if attacker.system_hp[ShipData.SystemType.WEAPONS] <= 0.0:
+		return
+
+	var weap_power : float = float(atk_power.get(ShipData.SystemType.WEAPONS, 0.0))
+	if weap_power <= 0.0:
+		return
+
+	var weapon_type : ShipData.ShipWeaponType = attacker.weapon_order
+	var band : ShipData.RangeBand = get_current_range_band()
+
+	# Base hit chance by weapon vs range band
+	var hit_chance : float = 0.65
+	match weapon_type:
+		ShipData.ShipWeaponType.PDC:
+			hit_chance = 0.85 if band == ShipData.RangeBand.CLOSE else (0.50 if band == ShipData.RangeBand.MID else 0.20)
+		ShipData.ShipWeaponType.RAILGUN:
+			hit_chance = 0.55 if band == ShipData.RangeBand.CLOSE else (0.82 if band == ShipData.RangeBand.MID else 0.55)
+		ShipData.ShipWeaponType.TORPEDO:
+			hit_chance = 0.35 if band == ShipData.RangeBand.CLOSE else (0.65 if band == ShipData.RangeBand.MID else 0.85)
+
+	var weap_skill : float = _get_op_skill(atk_ops, ShipData.SystemType.WEAPONS, GameData.StatType.SHIP_WEAPONS)
+	var helm_skill : float = _get_op_skill(def_ops, ShipData.SystemType.HELM, GameData.StatType.HELMESMANSHIP)
+	hit_chance += (weap_skill - helm_skill) * 0.005
+	hit_chance *= clampf(weap_power, 0.4, 1.35)
+
+	if attacker.sensor_order == ShipData.SensorMode.WEAPONS_LOCK:
+		hit_chance += 0.12
+	if defender.sensor_order == ShipData.SensorMode.DEFENSIVE_ECM:
+		hit_chance -= 0.12 * float(def_power.get(ShipData.SystemType.SENSORS, 1.0))
+	if defender.helm_stance_order == ShipData.HelmStance.DEFENSIVE_JINK:
+		hit_chance -= 0.15
+
+	var did_hit : bool = randf() <= clampf(hit_chance, 0.10, 0.95)
+
+	# Pick a target system on the defender (preferring systems still online)
+	var candidate_systems : Array[ShipData.SystemType] = [
+		ShipData.SystemType.GENERATOR,
+		ShipData.SystemType.SENSORS,
+		ShipData.SystemType.HELM,
+		ShipData.SystemType.WEAPONS,
+	]
+	var online_systems : Array[ShipData.SystemType] = candidate_systems.filter(func(s : ShipData.SystemType) -> bool:
+		return defender.system_hp[s] > 0.0
+	)
+	var target_sys : ShipData.SystemType = (online_systems if not online_systems.is_empty() else candidate_systems).pick_random()
+	var target_station_type : CellData.CellType = ShipData.SYSTEM_TO_CELL_TYPE[target_sys]
+	var target_cell : CellData = null
+	for cell : CellData in defender.cells:
+		if cell.cell_type == target_station_type:
+			target_cell = cell
+			break
+
+	var atk_label : String = "Our" if is_player_firing else "Enemy"
+	var weap_name : String = ShipData.ShipWeaponType.keys()[weapon_type]
+	var sys_name : String = ShipData.SystemType.keys()[target_sys].capitalize()
+
+	if is_instance_valid(match_manager_ref):
+		if not is_player_firing and target_cell != null:
+			match_manager_ref.focus_camera_on_world_pos(match_manager_ref.world_to_local_pos(target_cell.world_coords), Vector2.INF, 0.20)
+		await match_manager_ref.spawn_ship_weapon_vfx(weapon_type, is_player_firing, target_cell, did_hit)
+
+	if not did_hit:
+		SignalBus.add_to_log.emit("%s %s missed!" % [atk_label, weap_name])
+		return
+
+	var base_dmg : float = 22.0 if weapon_type == ShipData.ShipWeaponType.PDC else (32.0 if weapon_type == ShipData.ShipWeaponType.RAILGUN else 42.0)
+	var final_dmg : float = base_dmg * clampf(weap_power, 0.5, 1.4)
+	defender.apply_system_damage(target_sys, final_dmg)
+	SignalBus.add_to_log.emit("%s %s hit %s for %.0f damage (%d%% HP)!" % [
+		atk_label,
+		weap_name,
+		sys_name,
+		final_dmg,
+		int(defender.system_hp[target_sys]),
+	])
+
+	# Apply shrapnel damage to any crew member at or adjacent to the struck system
+	if target_cell != null:
+		var blast_cells : Array[CellData] = match_manager_ref.get_adjacent_cells(target_cell.world_coords)
+		blast_cells.append(target_cell)
+		for crew : CrewData in defender_crew:
+			if is_instance_valid(crew) and crew.current_state != CrewData.CrewState.DEAD and blast_cells.has(crew.current_cell):
+				var crew_dmg : float = final_dmg * 0.45
+				var died : bool = crew.apply_damage(crew_dmg)
+				if died:
+					SignalBus.add_to_log.emit("%s was killed by hull shrapnel!" % crew.crew_name)
+					if is_instance_valid(turn_manager_ref):
+						turn_manager_ref.record_crew_death(crew)
+
+#func _resolve_ship_combat(
+#	own_ship : ShipData, enemy_ship : ShipData,
+#	own_crew : Array[CrewData], enemy_crew : Array[CrewData],
+#	own_ops : Dictionary, enemy_ops : Dictionary,
+#	own_power : Dictionary, enemy_power : Dictionary
+#) -> void:
+#	var range_band : ShipData.RangeBand = get_current_range_band()
+#	var range_dmg_mult : float = 1.35 if range_band == ShipData.RangeBand.CLOSE else (1.0 if range_band == ShipData.RangeBand.MID else 0.75)
+#
+#	# Player fires at Opponent
+#	var own_dmg : float = _compute_volley_damage(own_ship, enemy_ship, own_ops, enemy_ops, own_power, enemy_power, range_band, range_dmg_mult, nav_advantage)
+#	if own_dmg > 0.0:
+#		_apply_incoming_ship_hit(enemy_ship, enemy_crew, own_dmg, "Enemy")
+#
+#	# Opponent fires at Player
+#	var enemy_dmg : float = _compute_volley_damage(enemy_ship, own_ship, enemy_ops, own_ops, enemy_power, own_power, range_band, range_dmg_mult, -nav_advantage)
+#	if enemy_dmg > 0.0:
+#		_apply_incoming_ship_hit(own_ship, own_crew, enemy_dmg, "Player")
 
 func _compute_volley_damage(
 	attacker : ShipData, defender : ShipData,
@@ -467,13 +598,21 @@ func _check_combat_transitions(match_manager_ref : MatchManager) -> bool:
 
 	if match_manager_ref.other_ship.is_disabled():
 		disabled_ship = match_manager_ref.other_ship
-		SignalBus.add_to_log.emit("Enemy ship disabled! Prepare boarding party.")
+		var failed_sys : ShipData.SystemType =  match_manager_ref.other_ship.get_disabled_critical_system()
+		if failed_sys == ShipData.SystemType.HELM:
+			SignalBus.add_to_log.emit("Opponent's Helm was destroyed — ship dead in the water! Initiating boarding!")
+		else:
+			SignalBus.add_to_log.emit("Opponent's Generator was destroyed — ship disabled! Initiating boarding!")
 		SignalBus.ship_disabled.emit()
 		return true
 
 	if match_manager_ref.own_ship.is_disabled():
 		disabled_ship = match_manager_ref.own_ship
-		SignalBus.add_to_log.emit("Our ship is disabled! Defend the objective for 10 turns until backup arrives!")
+		var failed_sys : ShipData.SystemType = match_manager_ref.own_ship.get_disabled_critical_system()
+		if failed_sys == ShipData.SystemType.HELM:
+			SignalBus.add_to_log.emit("Your Helm was destroyed — ship dead in the water! Initiating boarding!")
+		else:
+			SignalBus.add_to_log.emit("Your Generator was destroyed — ship disabled! Initiating boarding!")
 		SignalBus.ship_disabled.emit()
 		return true
 
@@ -487,7 +626,7 @@ func _process_ongoing_repairs(ship : ShipData, roster : Array[CrewData]) -> void
 		if not is_instance_valid(crew) or crew.current_state != CrewData.CrewState.REPAIRING or crew.current_cell == null:
 			continue
 
-		var adj_cells : Array[CellData] = match_manager_ref.get_adjacent_cells(crew.current_cell)
+		var adj_cells : Array[CellData] = match_manager_ref.get_adjacent_cells(crew.current_cell.world_coords)
 		var target_sys_cell : CellData = null
 		for candidate : CellData in [crew.current_cell] + adj_cells:
 			if crew.is_damaged_system_cell(candidate, ship):

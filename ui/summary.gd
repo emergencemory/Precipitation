@@ -25,7 +25,7 @@ func initialize(context : Dictionary = {}) -> void:
 
 	var survivors : Array = context.get("survivors", [])
 	for entry : Dictionary in survivors:
-		var row := Label.new()
+		var row : Label = Label.new()
 		var lvl_tag : String = "  [LEVEL UP!]" if entry.get("leveled_up", false) else ""
 		row.text = "%s  |  Kills: %d  |  +%d XP%s" % [
 			entry.get("name", "Crew"),
@@ -39,8 +39,14 @@ func initialize(context : Dictionary = {}) -> void:
 
 	var fallen : Array = context.get("fallen", [])
 	if not fallen.is_empty():
-		var kia_lbl := Label.new()
-		kia_lbl.text = "KIA: " + ", ".join(PackedStringArray(fallen))
+		var unique_fallen : PackedStringArray = PackedStringArray()
+		for raw_name : Variant in fallen:
+			var crew_name : String = str(raw_name)
+			if crew_name != "" and not unique_fallen.has(crew_name):
+				unique_fallen.append(crew_name)
+		var kia_lbl : Label = Label.new()
+		kia_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+		kia_lbl.text = "KIA: " + ", ".join(unique_fallen)
 		kia_lbl.self_modulate = Color(0.85, 0.35, 0.35)
 		crew_list.add_child(kia_lbl)
 
@@ -48,12 +54,16 @@ func initialize(context : Dictionary = {}) -> void:
 	if loot.is_empty():
 		loot_label.text = "Loot Salvaged: None"
 	else:
-		var names : Array[String] = []
-		for item : GameData.ItemType in loot:
-			names.append(GameData.convert_enum_to_string(GameData.EnumType.ItemType, item))
-		loot_label.text = "Loot Salvaged: " + ", ".join(PackedStringArray(names))
+		var names : PackedStringArray = PackedStringArray()
+		for item : Variant in loot:
+			names.append(GameData.convert_enum_to_string(GameData.EnumType.ItemType, item as GameData.ItemType))
+		loot_label.text = "Loot Salvaged: " + ", ".join(names)
 
 func _on_accept_button_pressed() -> void:
 
-	SignalBus.request_game_state.emit(GameManager.GameState.READY) # saves profile and refils crew
+	#SignalBus.request_game_state.emit(GameManager.GameState.READY) # saves profile and refils crew
 	SignalBus.request_sfx.emit(GameManager.SFXType.WURBLE)
+	SignalBus.request_prep_phase.emit()
+
+
+	

@@ -117,4 +117,5 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_h662m")
 
 [node name="AcceptButton" type="Button" parent="DialogueBox/PanelContainer/VBoxContainer" unique_id=361100743]
 layout_mode = 2
+size_flags_horizontal = 4
 text = "Accept"

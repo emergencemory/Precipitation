@@ -57,12 +57,12 @@ func initialize(context : Dictionary) -> void:
 	_bind_crew_list(other_crew_list)
 
 	_refresh_ship_status()
+	_update_enemy_indicator()
 
 
 func _process(delta : float) -> void:
 	if not visible or not is_instance_valid(phase_manager):
 		return
-
 
 	radar.update_contacts(phase_manager.get_current_range_band(), phase_manager.nav_advantage)
 
@@ -75,6 +75,29 @@ func _process(delta : float) -> void:
 		var target_x : float = (view_w * 0.5) + (norm_adv * view_w * 0.34) + (sin(_indicator_swing_time) * swing_amp)
 		enemy_indicator.position.x = clampf(target_x - enemy_indicator.size.x * 0.5, 48.0, view_w - 48.0 - enemy_indicator.size.x)
 		enemy_indicator.position.y = 14.0
+		_update_enemy_indicator(delta)
+
+func _update_enemy_indicator(delta : float = 0.0) -> void:
+	if not is_instance_valid(enemy_indicator):
+		return
+	var in_active_system_phase : bool = (
+		is_instance_valid(phase_manager)
+		and phase_manager.current_system_state != PhaseManager.SystemState.NONE
+		and phase_manager.current_system_state != PhaseManager.SystemState.BOARDING
+	)
+	enemy_indicator.visible = in_active_system_phase
+	if not in_active_system_phase:
+		return
+
+	var resolving : bool = phase_manager.is_resolving_system_phase()
+	_indicator_swing_time += delta * (5.5 if resolving else 1.4)
+	var view_w : float = get_viewport_rect().size.x
+	var norm_adv : float = clampf(phase_manager.nav_advantage / 100.0, -1.0, 1.0)
+	var swing_amp : float = 48.0 if resolving else 10.0
+	var target_x : float = (view_w * 0.5) + (norm_adv * view_w * 0.34) + (sin(_indicator_swing_time) * swing_amp)
+	enemy_indicator.position.x = clampf(target_x - enemy_indicator.size.x * 0.5, 48.0, view_w - 48.0 - enemy_indicator.size.x)
+	enemy_indicator.position.y = 14.0
+
 
 func _collect_crew_from_ship(ship : ShipData) -> Array[CrewData]:
 	var found : Array[CrewData] = []

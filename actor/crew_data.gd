@@ -332,13 +332,9 @@ func can_prime_action(action_type : ActionType, adjacent_cells : Array[CellData]
 				if is_damaged_system_cell(cell, ship):
 					return true
 			return false
-			#for cell : CellData in [current_cell] + adjacent_cells:
-			#	if is_damaged_system_cell(cell, ship):
-			#		return true
-			#return false
 		ActionType.INTERACT:
 			for cell : CellData in [current_cell] + adjacent_cells:
-				if is_instance_valid(cell) and cell.cell_type == CellData.CellType.OBJECTIVE:
+				if cell != null and cell.cell_type == CellData.CellType.OBJECTIVE:
 					return true
 			return false
 		ActionType.MOVE, ActionType.HUNKER, ActionType.SET_OVERWATCH:
@@ -361,7 +357,7 @@ func can_execute_action(action_type : ActionType, target_cell : CellData, ship :
 		ActionType.REPAIR:
 			return _is_on_or_orthogonal(target_cell) and is_damaged_system_cell(target_cell, ship)
 		ActionType.INTERACT:
-			return _is_on_or_orthogonal(target_cell) and target_cell.cell_type == CellData.CellType.OBJECTIVE
+			return _is_on_or_orthogonal(target_cell) and target_cell != null and target_cell.cell_type == CellData.CellType.OBJECTIVE
 		ActionType.STRAP_IN, ActionType.MAN_SYSTEM, ActionType.UNSTRAP:
 			return target_cell == current_cell
 		ActionType.RELOAD, ActionType.HUNKER, ActionType.SET_OVERWATCH, ActionType.PASS:
@@ -379,8 +375,12 @@ func is_damaged_system_cell(cell : CellData, ship : ShipData) -> bool:
 	return ship.system_hp[sys_type] < ShipData.MAX_SYSTEM_HP
 	
 func _is_on_or_orthogonal(target_cell : CellData) -> bool:
-	var delta : Vector2i = (target_cell.world_coords - current_cell.world_coords).abs()
-	return (delta.x + delta.y) <= 1
+	if current_cell == null or target_cell == null:
+		return false
+	if current_cell == target_cell:
+		return true
+	var delta : Vector2i = (current_cell.world_coords - target_cell.world_coords).abs()
+	return (delta.x + delta.y) == 1
 
 func take_action(action_type : ActionType, _target_cell : CellData) -> void:
 	if action_type == ActionType.PASS:
@@ -582,6 +582,7 @@ func apply_level_up(chosen_stats : Array[GameData.StatType]) -> bool:
 
 	xp -= get_xp_for_next_level()
 	level += 1
+	SignalBus.request_save_profile.emit()
 	return true
 
 func get_xp_for_next_level() -> float:
