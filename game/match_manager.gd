@@ -37,7 +37,7 @@ var own_ship : ShipData = null
 var other_ship : ShipData = null
 
 var own_ship_map_instance : Map = null
-var other_ship_map_instance : Map = null
+var other_ship_map_instance : TileMapLayer = null
 var docking_offset : Vector2i = Vector2i.ZERO
 var grid_overlay : GridOverlay = null
 
@@ -164,7 +164,7 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 			other_ship_map_instance = GREEN_SHIP_SCENE.instantiate()
 			add_child(other_ship_map_instance)
 			other_ship_map_instance.name = "OtherShipMap"
-			other_ship_map_instance.initialize(other_ship)
+			#other_ship_map_instance.initialize(other_ship)
 			var tile_offset : int = 10
 			var side_roll : int = randi() % 2
 			if side_roll == 0:
@@ -194,11 +194,12 @@ func _on_request_system_state(state : PhaseManager.SystemState) -> void:
 
 func _spawn_pawns(roster : Array[CrewData], is_blue : bool) -> void:
 	for crew : CrewData in roster:
-		if not is_instance_valid(crew) or crew.current_state == CrewData.CrewState.DEAD:
+		if not is_instance_valid(crew) or crew.current_cell == null or crew_pawn_lookup.has(crew):
 			continue
-		if crew.current_cell == null or crew_pawn_lookup.has(crew):
+		var is_dead : bool = crew.current_state == CrewData.CrewState.DEAD
+		if is_dead and is_blue:
 			continue
-		_register_crew_lifecycle(crew)
+		
 		var pawn : Pawn = PAWN_SCENE.instantiate() as Pawn
 		add_child(pawn)
 		pawn.initialize(crew)
@@ -208,10 +209,22 @@ func _spawn_pawns(roster : Array[CrewData], is_blue : bool) -> void:
 		pawn.name_label.text = crew.crew_name
 		crew_pawn_lookup[crew] = pawn
 		pawn.set_weapon(crew.current_item)
-		set_pawn_seated(true, pawn, crew.current_cell)
+		
+		if is_dead:
+			pawn.die()
+		else:
+			_register_crew_lifecycle(crew)
+			set_pawn_seated(true, pawn, crew.current_cell)
 
 func _register_crew_lifecycle(crew : CrewData) -> void:
 	var _err : Error = crew.died.connect(refresh_all_line_of_sight) as Error
+
+#func _get_random_walkable_cell(ship : ShipData) -> CellData:
+#	var candidates : Array[CellData] = []
+#	for cell : CellData in ship.cells:
+#		if cell.is_walkable() and cell.crew_member == null:
+#			candidates.append(cell)
+#	return candidates.pick_random() if not candidates.is_empty() else null
 
 # Tweens a pawn exactly 1 tile and awaits completion so movement can be interrupted mid-path
 func step_pawn_single_tile(crew : CrewData, target_world_coord : Vector2i) -> void:

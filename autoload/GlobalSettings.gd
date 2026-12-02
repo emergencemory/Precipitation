@@ -55,7 +55,7 @@ func _ready() -> void:
 	
 
 func _process(delta: float) -> void:
-
+	
 	if delta > 0.1:
 		slowdown = true
 		if OS.is_debug_build():

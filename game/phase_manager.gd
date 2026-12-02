@@ -48,6 +48,7 @@ const SYSTEM_CYCLE : Array[SystemState] = [
 ]
 
 const WEAPON_BASE_DAMAGE : Dictionary[ShipData.ShipWeaponType, float] = {
+	ShipData.ShipWeaponType.NONE :	 0.0,
 	ShipData.ShipWeaponType.PDC:     14.0,
 	ShipData.ShipWeaponType.RAILGUN: 26.0,
 	ShipData.ShipWeaponType.TORPEDO: 34.0,
@@ -55,22 +56,26 @@ const WEAPON_BASE_DAMAGE : Dictionary[ShipData.ShipWeaponType, float] = {
 
 # Weapon effectiveness by RangeBand: [CLOSE, MID, FAR]
 const WEAPON_RANGE_EFFICIENCY : Dictionary[ShipData.ShipWeaponType, Array] = {
+	ShipData.ShipWeaponType.NONE:    [0.0, 0.0, 0.0],
 	ShipData.ShipWeaponType.PDC:     [1.35, 0.55, 0.15],
 	ShipData.ShipWeaponType.RAILGUN: [0.50, 1.35, 0.45],
 	ShipData.ShipWeaponType.TORPEDO: [0.15, 0.70, 1.30],
 }
 const WEAPON_CYCLE_BEATS : Dictionary[ShipData.ShipWeaponType, float] = {
+	ShipData.ShipWeaponType.NONE:    2.50,
 	ShipData.ShipWeaponType.PDC:     1.35, # Fires almost every beat when boosted/manned
 	ShipData.ShipWeaponType.RAILGUN: 2.35, # Heavy capacitor charge (~2 beats)
 	ShipData.ShipWeaponType.TORPEDO: 2.50, # Tube reload (~2-3 beats)
 }
 
-var own_weapon_cd : float = 1.0
-var own_weapon_cd_max : float = 1.35
-var enemy_weapon_cd : float = 1.25
-var enemy_weapon_cd_max : float = 1.35
-var _last_own_weapon : ShipData.ShipWeaponType = ShipData.ShipWeaponType.RAILGUN
-var _last_enemy_weapon : ShipData.ShipWeaponType = ShipData.ShipWeaponType.RAILGUN
+var engagement_distance : float = 85.0  # Starts in FAR (67..100)
+var radar_norm_pos : Vector2 = Vector2(-0.88, 0.0)
+var own_weapon_cd : float = 2.50
+var own_weapon_cd_max : float = 2.50
+var enemy_weapon_cd : float = 2.50
+var enemy_weapon_cd_max : float = 2.50
+var _last_own_weapon : ShipData.ShipWeaponType = ShipData.ShipWeaponType.NONE
+var _last_enemy_weapon : ShipData.ShipWeaponType = ShipData.ShipWeaponType.NONE
 var player_withdrew : bool = false
 const MAX_BOARDING_TURNS : int = 15
 
@@ -97,7 +102,7 @@ var current_crew_state : CrewState = CrewState.NONE:
 				print("Crew state changed from " + _crew_string(current_crew_state) + " to " + _crew_string(value))
 			current_crew_state = value
 
-var engagement_distance : float = 55.0  # 0..33 = CLOSE, 34..66 = MID, 67..100 = FAR
+#var engagement_distance : float = 55.0  # 0..33 = CLOSE, 34..66 = MID, 67..100 = FAR
 var nav_advantage : float = 0.0         # + favors Player, - favors Opponent (-50 to +50)
 var boarding_turns_remaining : int = MAX_BOARDING_TURNS
 var disabled_ship : ShipData = null
@@ -107,7 +112,7 @@ var turn_manager_ref : TurnManager = null
 var _resolving_system_phase : bool = false
 
 var enemy_bearing_rad : float = -PI * 0.5    # 0 = ahead (right on screen, up on radar)
-var radar_norm_pos : Vector2 = Vector2(-0.58, 0.0)
+#var radar_norm_pos : Vector2 = Vector2(-0.58, 0.0)
 var _flank_side : float = 1.0                # +1.0 starboard, -1.0 port
 var _maneuver_elapsed : float = 0.0
 var _maneuver_duration : float = 0.65
@@ -199,11 +204,20 @@ func _on_request_system_state(state : SystemState) -> void:
 			active_torpedoes.clear()
 			SignalBus.radar_torpedoes_updated.emit(active_torpedoes)
 			player_withdrew = false
-			own_weapon_cd = 1.0
-			enemy_weapon_cd = 1.25
+			engagement_distance = 85.0
+			nav_advantage = 0.0
+			enemy_bearing_rad = -PI * 0.5
+			radar_norm_pos = _bearing_to_radar_pos(enemy_bearing_rad, 0.88)
+			_last_own_weapon = ShipData.ShipWeaponType.NONE
+			_last_enemy_weapon = ShipData.ShipWeaponType.NONE
+			own_weapon_cd_max = WEAPON_CYCLE_BEATS[ShipData.ShipWeaponType.NONE]
+			own_weapon_cd = own_weapon_cd_max
+			enemy_weapon_cd_max = WEAPON_CYCLE_BEATS[ShipData.ShipWeaponType.NONE]
+			enemy_weapon_cd = enemy_weapon_cd_max
 			current_crew_state = CrewState.NONE
 			if is_instance_valid(turn_manager_ref):
 				turn_manager_ref.reset()
+			SignalBus.weapon_cooldown_updated.emit(0.0, false, ShipData.ShipWeaponType.NONE, 0.0, false, ShipData.ShipWeaponType.NONE)
 
 		SystemState.GENERATOR, SystemState.SENSORS, SystemState.HELM, SystemState.WEAPONS:
 			current_crew_state = CrewState.SELECTED
@@ -274,15 +288,18 @@ func _on_resolve_phase_requested() -> void:
 		own_power,
 		enemy_power
 	)
-	# 5. Apply G-Forces to unrestrained crew on both ships (skipped if Helm stance is HOLD_STEADY)
-	var own_g : Vector2i = _get_phase_g_vector(match_manager_ref.own_ship, own_ops)
+
+	# 5. Apply G-Forces to unrestrained crew on both ships (skipped if Helm stance is HOLD_STEADY & Helm intact)
+	var own_g : Vector2i = _get_phase_g_vector(match_manager_ref.own_ship, own_ops, own_power)
 	if own_g != Vector2i.ZERO:
+		var own_g_mag : int = maxi(absi(own_g.x), absi(own_g.y))
+		SignalBus.add_to_log.emit("High-G maneuver (%dG) hits our deck!" % own_g_mag)
 		await turn_manager_ref.apply_g_force_displacement(match_manager_ref.own_ship, match_manager_ref.own_crew, own_g)
 
-	var enemy_g : Vector2i = _get_phase_g_vector(match_manager_ref.other_ship, enemy_ops)
+	var enemy_g : Vector2i = _get_phase_g_vector(match_manager_ref.other_ship, enemy_ops, enemy_power)
 	if enemy_g != Vector2i.ZERO:
 		await turn_manager_ref.apply_g_force_displacement(match_manager_ref.other_ship, match_manager_ref.other_crew, enemy_g)
-
+	
 	_end_system_resolution_visuals()
 
 	# 6. Check for Boarding transition or Total Crew Wipe
@@ -398,68 +415,107 @@ func _resolve_ship_combat(
 	own_power : Dictionary,
 	enemy_power : Dictionary
 ) -> void:
-	# Sync cycle max if the player or AI switched weapon modes
 	if own_ship.weapon_order != _last_own_weapon:
+		var was_unarmed : bool = (_last_own_weapon == ShipData.ShipWeaponType.NONE)
 		_last_own_weapon = own_ship.weapon_order
 		own_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(own_ship.weapon_order, 2.0))
-		own_weapon_cd = minf(own_weapon_cd, own_weapon_cd_max)
+		own_weapon_cd = own_weapon_cd_max if was_unarmed else minf(own_weapon_cd, own_weapon_cd_max)
 
 	if other_ship.weapon_order != _last_enemy_weapon:
+		var was_unarmed : bool = (_last_enemy_weapon == ShipData.ShipWeaponType.NONE)
 		_last_enemy_weapon = other_ship.weapon_order
 		enemy_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(other_ship.weapon_order, 2.0))
-		enemy_weapon_cd = minf(enemy_weapon_cd, enemy_weapon_cd_max)
+		enemy_weapon_cd = enemy_weapon_cd_max if was_unarmed else minf(enemy_weapon_cd, enemy_weapon_cd_max)
 
-	# 1. Advance & fire Player weapons if manned, intact, and powered
+	# 1. Advance & fire Player weapons
 	var own_rate : float = _get_weapon_rearm_rate(own_ship, own_ops, own_power)
 	if own_rate > 0.0:
 		own_weapon_cd = maxf(0.0, own_weapon_cd - own_rate)
 		if own_weapon_cd <= 0.0:
-			await _fire_ship_weapon_volley(own_ship, other_ship, other_crew, own_ops, enemy_ops, own_power, enemy_power, true)
-			own_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(own_ship.weapon_order, 2.0))
-			own_weapon_cd = own_weapon_cd_max
+			var did_fire : bool = await _fire_ship_weapon_volley(own_ship, other_ship, other_crew, own_ops, enemy_ops, own_power, enemy_power, true)
+			if did_fire:
+				own_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(own_ship.weapon_order, 2.0))
+				own_weapon_cd = own_weapon_cd_max
 
-	# 2. Advance & fire Enemy weapons if still operational
+	# 2. Advance & fire Enemy weapons
 	if not other_ship.is_disabled():
 		var enemy_rate : float = _get_weapon_rearm_rate(other_ship, enemy_ops, enemy_power)
 		if enemy_rate > 0.0:
 			enemy_weapon_cd = maxf(0.0, enemy_weapon_cd - enemy_rate)
 			if enemy_weapon_cd <= 0.0:
-				await _fire_ship_weapon_volley(other_ship, own_ship, own_crew, enemy_ops, own_ops, enemy_power, own_power, false)
-				enemy_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(other_ship.weapon_order, 2.0))
-				enemy_weapon_cd = enemy_weapon_cd_max
+				var did_fire : bool = await _fire_ship_weapon_volley(other_ship, own_ship, own_crew, enemy_ops, own_ops, enemy_power, own_power, false)
+				if did_fire:
+					enemy_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(other_ship.weapon_order, 2.0))
+					enemy_weapon_cd = enemy_weapon_cd_max
 
 	_emit_weapon_cooldown_state(own_ship, other_ship, own_ops, enemy_ops, own_power, enemy_power)
 
-func _get_weapon_rearm_rate(ship : ShipData, ops : Dictionary, power : Dictionary) -> float:
-	if ship.system_hp[ShipData.SystemType.WEAPONS] <= 0.0:
-		return 0.0
-	var weap_power : float = float(power.get(ShipData.SystemType.WEAPONS, 0.0))
-	if weap_power <= 0.0:
-		return 0.0
-	# Requires a living operator at the Weapons station to rearm/re-aim continuously
-	if not ops.has(ShipData.SystemType.WEAPONS):
-		return 0.0
 
-	var skill : float = _get_op_skill(ops, ShipData.SystemType.WEAPONS, GameData.StatType.SHIP_WEAPONS)
-	var skill_mult : float = 0.65 + (clampf(skill / 100.0, 0.0, 1.0) * 0.45)
-	return skill_mult * clampf(weap_power, 0.50, 1.45)
+func _find_interceptable_torpedo(defender_is_player : bool) -> Dictionary:
+	var best_torp : Dictionary = {}
+	var lowest_turns : int = 999
+	for torp : Dictionary in active_torpedoes:
+		# Enemy torpedoes relative to defender
+		if bool(torp["from_player"]) == defender_is_player:
+			continue
+		var turns_left : int = int(torp.get("turns_left", 99))
+		if turns_left <= 2 and turns_left < lowest_turns:
+			lowest_turns = turns_left
+			best_torp = torp
+	return best_torp
 
 
-func _emit_weapon_cooldown_state(
-	own_ship : ShipData,
-	other_ship : ShipData,
-	own_ops : Dictionary,
-	enemy_ops : Dictionary,
-	own_power : Dictionary,
-	enemy_power : Dictionary
-) -> void:
-	var own_prog : float = 1.0 - clampf(own_weapon_cd / maxf(0.1, own_weapon_cd_max), 0.0, 1.0)
-	var enemy_prog : float = 1.0 - clampf(enemy_weapon_cd / maxf(0.1, enemy_weapon_cd_max), 0.0, 1.0)
-	var own_next_rate : float = _get_weapon_rearm_rate(own_ship, own_ops, own_power)
-	var enemy_next_rate : float = _get_weapon_rearm_rate(other_ship, enemy_ops, enemy_power)
-	var own_ready : bool = own_next_rate > 0.0 and own_weapon_cd <= own_next_rate
-	var enemy_ready : bool = enemy_next_rate > 0.0 and enemy_weapon_cd <= enemy_next_rate
-	SignalBus.weapon_cooldown_updated.emit(own_prog, own_ready, enemy_prog, enemy_ready, other_ship.weapon_order)
+func _attempt_pdc_intercept(
+	defender : ShipData,
+	def_ops : Dictionary,
+	def_power : Dictionary,
+	defender_is_player : bool,
+	torp : Dictionary,
+	terminal_last_ditch : bool
+) -> bool:
+	var def_weap_power : float = float(def_power.get(ShipData.SystemType.WEAPONS, 0.0))
+	var def_gunnery : float = _get_op_skill(def_ops, ShipData.SystemType.WEAPONS, GameData.StatType.SHIP_WEAPONS)
+	var turns_left : int = int(torp.get("turns_left", 1))
+
+	# 2 turns out = low outer-perimeter chance; 1 turn out / terminal = high last-ditch chance
+	var base_chance : float = 0.68 if (terminal_last_ditch or turns_left <= 1) else 0.24
+	var intercept_chance : float = (base_chance + (def_gunnery * 0.0028)) * clampf(def_weap_power, 0.55, 1.35)
+	if defender.sensor_order in [ShipData.SensorMode.WEAPONS_LOCK, ShipData.SensorMode.DEFENSIVE_ECM]:
+		intercept_chance += 0.10
+
+	var min_cap : float = 0.25 if (terminal_last_ditch or turns_left <= 1) else 0.10
+	var max_cap : float = 0.92 if (terminal_last_ditch or turns_left <= 1) else 0.55
+	var shot_down : bool = randf() <= clampf(intercept_chance, min_cap, max_cap)
+
+	var def_label : String = "Our" if defender_is_player else "Enemy"
+	var atk_label : String = "enemy" if defender_is_player else "our"
+
+	if is_instance_valid(match_manager_ref):
+		var torp_r : float = clampf(float(torp.get("current_r", 0.3)), 0.12, 0.90)
+		var torp_bearing : float = float(torp.get("bearing_rad", enemy_bearing_rad))
+		var torp_radar_pos : Vector2 = Vector2.from_angle(torp_bearing - PI * 0.5) * torp_r
+		SignalBus.radar_volley_fired.emit(ShipData.ShipWeaponType.PDC, defender_is_player, torp_radar_pos, shot_down)
+		await match_manager_ref.spawn_ship_weapon_vfx(ShipData.ShipWeaponType.PDC, defender_is_player, null, shot_down)
+
+	if shot_down:
+		var idx : int = active_torpedoes.find(torp)
+		if idx != -1:
+			active_torpedoes.remove_at(idx)
+			SignalBus.radar_torpedoes_updated.emit(active_torpedoes)
+		SignalBus.add_to_log.emit("%s PDCs intercepted and destroyed %s Torpedo (%s)!" % [
+			def_label,
+			atk_label,
+			"terminal defense" if (terminal_last_ditch or turns_left <= 1) else "long-range flak",
+		])
+		return true
+
+	SignalBus.add_to_log.emit("%s PDC flak missed incoming Torpedo (%d turn%s out)!" % [
+		def_label,
+		maxi(1, turns_left),
+		"" if turns_left <= 1 else "s",
+	])
+	return false
+
 
 func _fire_ship_weapon_volley(
 	attacker : ShipData,
@@ -470,28 +526,39 @@ func _fire_ship_weapon_volley(
 	atk_power : Dictionary,
 	def_power : Dictionary,
 	is_player_firing : bool
-) -> void:
+) -> bool:
 	if attacker.system_hp[ShipData.SystemType.WEAPONS] <= 0.0:
-		return
+		return false
 
 	var weap_power : float = float(atk_power.get(ShipData.SystemType.WEAPONS, 0.0))
 	if weap_power <= 0.0:
-		return
+		return false
 
 	var weapon_type : ShipData.ShipWeaponType = attacker.weapon_order
-
-	# Torpedoes launch as multi-turn tracked ordnance and roll accuracy/intercept on impact
-	if weapon_type == ShipData.ShipWeaponType.TORPEDO:
-		_launch_torpedo_salvo(is_player_firing)
-		return
+	if weapon_type == ShipData.ShipWeaponType.NONE:
+		return false
 
 	var band : ShipData.RangeBand = get_current_range_band()
+
+	# PDC Logic: Prioritize incoming torpedoes <= 2 turns out; hold offensive fire at FAR range
+	if weapon_type == ShipData.ShipWeaponType.PDC:
+		var threat_torp : Dictionary = _find_interceptable_torpedo(is_player_firing)
+		if not threat_torp.is_empty():
+			await _attempt_pdc_intercept(attacker, atk_ops, atk_power, is_player_firing, threat_torp, false)
+			return true
+		if band == ShipData.RangeBand.FAR:
+			# Hold ready at 100% charge until range closes or a torpedo enters the 2-turn envelope
+			return false
+
+	# Torpedoes launch as multi-turn tracked ordnance
+	if weapon_type == ShipData.ShipWeaponType.TORPEDO:
+		_launch_torpedo_salvo(is_player_firing)
+		return true
+
 	var weap_skill : float = _get_op_skill(atk_ops, ShipData.SystemType.WEAPONS, GameData.StatType.SHIP_WEAPONS)
 	var signed_adv : float = clampf((nav_advantage if is_player_firing else -nav_advantage) / 50.0, -1.0, 1.0)
 	var atk_sensors : float = _get_op_skill(atk_ops, ShipData.SystemType.SENSORS, GameData.StatType.SENSORS) * float(atk_power.get(ShipData.SystemType.SENSORS, 1.0))
 	var def_sensors : float = _get_op_skill(def_ops, ShipData.SystemType.SENSORS, GameData.StatType.SENSORS) * float(def_power.get(ShipData.SystemType.SENSORS, 1.0))
-
-	# Base hardware floor (0.60) + up to +0.40 from operator gunnery skill, scaled by weapon power
 	var hardware_factor : float = (0.60 + clampf(weap_skill / 100.0, 0.0, 1.0) * 0.40) * clampf(weap_power, 0.50, 1.35)
 
 	var hit_chance : float = 0.65
@@ -500,7 +567,7 @@ func _fire_ship_weapon_volley(
 
 	match weapon_type:
 		ShipData.ShipWeaponType.PDC:
-			var range_base : float = 0.9 if band == ShipData.RangeBand.CLOSE else (0.38 if band == ShipData.RangeBand.MID else 0.08)
+			var range_base : float = 0.90 if band == ShipData.RangeBand.CLOSE else 0.38
 			hit_chance = (range_base * hardware_factor) + (signed_adv * 0.22)
 			if attacker.sensor_order == ShipData.SensorMode.WEAPONS_LOCK:
 				hit_chance += 0.12 + (atk_sensors * 0.0012)
@@ -510,13 +577,11 @@ func _fire_ship_weapon_volley(
 				hit_chance -= 0.10 + (def_sensors * 0.0012)
 			if defender.helm_stance_order == ShipData.HelmStance.DEFENSIVE_JINK:
 				hit_chance -= 0.14
-			# PDCs penetrate hulls to shred crew, dealing light system damage
 			sys_dmg = 12.0 * clampf(weap_power, 0.6, 1.35)
 			crew_dmg = 34.0 * clampf(weap_power, 0.6, 1.35)
 
 		ShipData.ShipWeaponType.RAILGUN:
 			var range_base : float = 0.16 if band == ShipData.RangeBand.CLOSE else (0.56 if band == ShipData.RangeBand.MID else 0.36)
-			# Low base accuracy, heavily boosted by positioning advantage, minimally affected by jamming/ECM
 			hit_chance = (range_base * hardware_factor) + (signed_adv * 0.42)
 			if attacker.sensor_order == ShipData.SensorMode.WEAPONS_LOCK:
 				hit_chance += 0.06
@@ -524,12 +589,10 @@ func _fire_ship_weapon_volley(
 				hit_chance -= 0.05
 			if defender.helm_stance_order == ShipData.HelmStance.DEFENSIVE_JINK:
 				hit_chance -= 0.12
-			# High damage to both systems and crew
 			sys_dmg = 44.0 * clampf(weap_power, 0.6, 1.35)
 			crew_dmg = 36.0 * clampf(weap_power, 0.6, 1.35)
 
 	var did_hit : bool = randf() <= clampf(hit_chance, 0.08, 0.96)
-
 	var target_sys : ShipData.SystemType = _pick_target_system(defender)
 	var target_cell : CellData = _get_system_cell(defender, target_sys)
 
@@ -571,16 +634,17 @@ func _fire_ship_weapon_volley(
 			await slew_out.finished
 			_is_railgun_slewing = false
 
-	# Railgun firing slams the attacker's unrestrained crew backward (-X) regardless of hit/miss
 	if weapon_type == ShipData.ShipWeaponType.RAILGUN and is_instance_valid(turn_manager_ref):
 		var atk_roster : Array[CrewData] = match_manager_ref.own_crew if is_player_firing else match_manager_ref.other_crew
 		var ship_label : String = "Our" if is_player_firing else "Enemy"
-		SignalBus.add_to_log.emit("%s Railgun recoil slams the deck (-2G)!" % ship_label)
-		await turn_manager_ref.apply_g_force_displacement(attacker, atk_roster, Vector2i(-2, 0))
+		var weap_mode : ShipData.PowerMode = attacker.power_orders.get(ShipData.SystemType.WEAPONS, ShipData.PowerMode.BOOST)
+		var recoil_g : int = 1 if weap_mode == ShipData.PowerMode.CUT else (2 if weap_mode == ShipData.PowerMode.MAINTAIN else 3)
+		SignalBus.add_to_log.emit("%s Railgun recoil slams the deck (-%dG)!" % [ship_label, recoil_g])
+		await turn_manager_ref.apply_g_force_displacement(attacker, atk_roster, Vector2i(-recoil_g, 0))
 
 	if not did_hit:
 		SignalBus.add_to_log.emit("%s %s missed!" % [atk_label, weap_name])
-		return
+		return true
 
 	defender.apply_system_damage(target_sys, sys_dmg)
 	SignalBus.add_to_log.emit("%s %s hit %s for %.0f system damage (%d%% HP)!" % [
@@ -592,6 +656,41 @@ func _fire_ship_weapon_volley(
 	])
 
 	_apply_compartment_shrapnel(target_cell, defender_crew, crew_dmg)
+	return true
+
+func _get_weapon_rearm_rate(ship : ShipData, ops : Dictionary, power : Dictionary) -> float:
+	if ship.weapon_order == ShipData.ShipWeaponType.NONE:
+		return 0.0
+	if ship.system_hp[ShipData.SystemType.WEAPONS] <= 0.0:
+		return 0.0
+	var weap_power : float = float(power.get(ShipData.SystemType.WEAPONS, 0.0))
+	if weap_power <= 0.0:
+		return 0.0
+	# Requires a living operator at the Weapons station to rearm/re-aim continuously
+	if not ops.has(ShipData.SystemType.WEAPONS):
+		return 0.0
+
+	var skill : float = _get_op_skill(ops, ShipData.SystemType.WEAPONS, GameData.StatType.SHIP_WEAPONS)
+	var skill_mult : float = 0.65 + (clampf(skill / 100.0, 0.0, 1.0) * 0.45)
+	return skill_mult * clampf(weap_power, 0.50, 1.45)
+
+
+func _emit_weapon_cooldown_state(
+	own_ship : ShipData,
+	other_ship : ShipData,
+	own_ops : Dictionary,
+	enemy_ops : Dictionary,
+	own_power : Dictionary,
+	enemy_power : Dictionary
+) -> void:
+	var own_prog : float = 1.0 - clampf(own_weapon_cd / maxf(0.1, own_weapon_cd_max), 0.0, 1.0)
+	var enemy_prog : float = 1.0 - clampf(enemy_weapon_cd / maxf(0.1, enemy_weapon_cd_max), 0.0, 1.0)
+	var own_next_rate : float = _get_weapon_rearm_rate(own_ship, own_ops, own_power)
+	var enemy_next_rate : float = _get_weapon_rearm_rate(other_ship, enemy_ops, enemy_power)
+	var own_ready : bool = own_next_rate > 0.0 and own_weapon_cd <= own_next_rate
+	var enemy_ready : bool = enemy_next_rate > 0.0 and enemy_weapon_cd <= enemy_next_rate
+	SignalBus.weapon_cooldown_updated.emit(own_prog, own_ready, own_ship.weapon_order, enemy_prog, enemy_ready, other_ship.weapon_order)
+
 
 func _apply_incoming_ship_hit(target_ship : ShipData, target_crew : Array[CrewData], damage : float, label : String) -> void:
 	# 75% chance to strike a ship system, 25% chance to hit an internal crew compartment
@@ -613,13 +712,15 @@ func _apply_incoming_ship_hit(target_ship : ShipData, target_crew : Array[CrewDa
 		victim.resolve_action(CrewData.ActionType.TAKE_DAMAGE, victim.current_cell, {"damage": crew_dmg})
 		SignalBus.add_to_log.emit("%s crew member %s hit by hull shrapnel for %.1f damage!" % [label, victim.crew_name, crew_dmg])
 
-func _get_phase_g_vector(ship : ShipData, ops : Dictionary) -> Vector2i:
-	if ship.helm_stance_order == ShipData.HelmStance.HOLD_STEADY:
+func _get_phase_g_vector(ship : ShipData, ops : Dictionary, effective_power : Dictionary) -> Vector2i:
+	if ship == null:
 		return Vector2i.ZERO
-	if current_system_state == SystemState.HELM:
-		var y_drift : int = [-1, 0, 1].pick_random() if ops.get(ShipData.SystemType.HELM, null) != null else 0
-		return Vector2i(-2, y_drift)
-	return Vector2i.ZERO
+	if current_system_state != SystemState.HELM and ship.system_hp.get(ShipData.SystemType.HELM, 0.0) > 0.0:
+		return Vector2i.ZERO
+
+	var has_helm_op : bool = ops.get(ShipData.SystemType.HELM, null) != null
+	var helm_eff : float = float(effective_power.get(ShipData.SystemType.HELM, 1.0))
+	return ship.compute_helm_grid_g_vector(has_helm_op, helm_eff)
 
 
 func _update_ai_orders_for_phase(ai_ship : ShipData, phase : SystemState) -> void:
@@ -877,7 +978,6 @@ func _advance_active_torpedoes() -> void:
 		else:
 			SignalBus.radar_torpedoes_updated.emit(active_torpedoes)
 
-
 func _detonate_torpedo_impact(
 	attacker : ShipData,
 	defender : ShipData,
@@ -896,25 +996,27 @@ func _detonate_torpedo_impact(
 	var atk_label : String = "Our" if is_player_firing else "Enemy"
 	var def_label : String = "Enemy" if is_player_firing else "Our"
 
-	# 1. PDC Point-Defense Intercept Check
-	var def_weap_power : float = float(def_power.get(ShipData.SystemType.WEAPONS, 0.0))
-	if defender.weapon_order == ShipData.ShipWeaponType.PDC and defender.system_hp[ShipData.SystemType.WEAPONS] > 0.0 and def_weap_power > 0.0:
-		var def_gunnery : float = _get_op_skill(def_ops, ShipData.SystemType.WEAPONS, GameData.StatType.SHIP_WEAPONS)
-		var intercept_chance : float = (0.38 + (def_gunnery * 0.0035)) * clampf(def_weap_power, 0.5, 1.35)
-		if defender.sensor_order in [ShipData.SensorMode.WEAPONS_LOCK, ShipData.SensorMode.DEFENSIVE_ECM]:
-			intercept_chance += 0.10
-		intercept_chance = clampf(intercept_chance, 0.15, 0.85)
+	var defender_is_player : bool = not is_player_firing
+	var def_rearm_rate : float = _get_weapon_rearm_rate(defender, def_ops, def_power)
+	if defender.weapon_order == ShipData.ShipWeaponType.PDC and def_rearm_rate > 0.0:
+		var def_cd : float = own_weapon_cd if defender_is_player else enemy_weapon_cd
+		if def_cd <= def_rearm_rate:
+			# Consume the PDC burst so it cannot fire twice this turn
+			if defender_is_player:
+				own_weapon_cd_max = float(WEAPON_CYCLE_BEATS[ShipData.ShipWeaponType.PDC])
+				own_weapon_cd = own_weapon_cd_max
+			else:
+				enemy_weapon_cd_max = float(WEAPON_CYCLE_BEATS[ShipData.ShipWeaponType.PDC])
+				enemy_weapon_cd = enemy_weapon_cd_max
 
-		var shot_down : bool = randf() <= intercept_chance
-		if is_instance_valid(match_manager_ref):
-			var intercept_norm : Vector2 = radar_norm_pos * 0.85 if is_player_firing else radar_norm_pos * 0.18
-			SignalBus.radar_volley_fired.emit(ShipData.ShipWeaponType.PDC, not is_player_firing, intercept_norm, shot_down)
-			await match_manager_ref.spawn_ship_weapon_vfx(ShipData.ShipWeaponType.PDC, not is_player_firing, null, shot_down)
-
-		if shot_down:
-			SignalBus.add_to_log.emit("%s PDCs intercepted and destroyed %s Torpedo!" % [def_label, atk_label.to_lower()])
-			return
-	
+			var dummy_torp : Dictionary = {
+				"current_r": 0.15 if defender_is_player else 0.85,
+				"bearing_rad": enemy_bearing_rad,
+				"turns_left": 1,
+			}
+			var shot_down : bool = await _attempt_pdc_intercept(defender, def_ops, def_power, defender_is_player, dummy_torp, true)
+			if shot_down:
+				return
 
 	# 2. Guidance vs. Sensor Jamming & Evasive Jinks
 	var hit_chance : float = 0.62 if degraded_guidance else 0.90
@@ -1026,3 +1128,180 @@ func _on_request_boarding_withdraw() -> void:
 	boarding_turns_remaining = 0
 	SignalBus.add_to_log.emit("All crew aboard — disengaged airlocks and withdrew! Boarding ended in a Draw.")
 	SignalBus.match_over.emit()
+
+# recycle
+#func _resolve_ship_combat(
+#	own_ship : ShipData,
+#	other_ship : ShipData,
+#	own_crew : Array[CrewData],
+#	other_crew : Array[CrewData],
+#	own_ops : Dictionary,
+#	enemy_ops : Dictionary,
+#	own_power : Dictionary,
+#	enemy_power : Dictionary
+#) -> void:
+#	# Sync cycle max if the player or AI switched weapon modes
+#	if own_ship.weapon_order != _last_own_weapon:
+#		var was_unarmed : bool = (_last_own_weapon == ShipData.ShipWeaponType.NONE)
+#		_last_own_weapon = own_ship.weapon_order
+#		own_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(own_ship.weapon_order, 2.0))
+#		own_weapon_cd = own_weapon_cd_max if was_unarmed else minf(own_weapon_cd, own_weapon_cd_max)
+#
+#	if other_ship.weapon_order != _last_enemy_weapon:
+#		var was_unarmed : bool = (_last_enemy_weapon == ShipData.ShipWeaponType.NONE)
+#		_last_enemy_weapon = other_ship.weapon_order
+#		enemy_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(other_ship.weapon_order, 2.0))
+#		enemy_weapon_cd = enemy_weapon_cd_max if was_unarmed else minf(enemy_weapon_cd, enemy_weapon_cd_max)
+#
+#	# 1. Advance & fire Player weapons if manned, intact, and powered
+#	var own_rate : float = _get_weapon_rearm_rate(own_ship, own_ops, own_power)
+#	if own_rate > 0.0:
+#		own_weapon_cd = maxf(0.0, own_weapon_cd - own_rate)
+#		if own_weapon_cd <= 0.0:
+#			await _fire_ship_weapon_volley(own_ship, other_ship, other_crew, own_ops, enemy_ops, own_power, enemy_power, true)
+#			own_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(own_ship.weapon_order, 2.0))
+#			own_weapon_cd = own_weapon_cd_max
+#
+#	# 2. Advance & fire Enemy weapons if still operational
+#	if not other_ship.is_disabled():
+#		var enemy_rate : float = _get_weapon_rearm_rate(other_ship, enemy_ops, enemy_power)
+#		if enemy_rate > 0.0:
+#			enemy_weapon_cd = maxf(0.0, enemy_weapon_cd - enemy_rate)
+#			if enemy_weapon_cd <= 0.0:
+#				await _fire_ship_weapon_volley(other_ship, own_ship, own_crew, enemy_ops, own_ops, enemy_power, own_power, false)
+#				enemy_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(other_ship.weapon_order, 2.0))
+#				enemy_weapon_cd = enemy_weapon_cd_max
+#
+#	_emit_weapon_cooldown_state(own_ship, other_ship, own_ops, enemy_ops, own_power, enemy_power)
+
+#func _fire_ship_weapon_volley(
+#	attacker : ShipData,
+#	defender : ShipData,
+#	defender_crew : Array[CrewData],
+#	atk_ops : Dictionary,
+#	def_ops : Dictionary,
+#	atk_power : Dictionary,
+#	def_power : Dictionary,
+#	is_player_firing : bool
+#) -> void:
+#	if attacker.system_hp[ShipData.SystemType.WEAPONS] <= 0.0:
+#		return
+#
+#	var weap_power : float = float(atk_power.get(ShipData.SystemType.WEAPONS, 0.0))
+#	if weap_power <= 0.0:
+#		return
+#
+#	var weapon_type : ShipData.ShipWeaponType = attacker.weapon_order
+#
+#	# Torpedoes launch as multi-turn tracked ordnance and roll accuracy/intercept on impact
+#	if weapon_type == ShipData.ShipWeaponType.TORPEDO:
+#		_launch_torpedo_salvo(is_player_firing)
+#		return
+#
+#	var band : ShipData.RangeBand = get_current_range_band()
+#	var weap_skill : float = _get_op_skill(atk_ops, ShipData.SystemType.WEAPONS, GameData.StatType.SHIP_WEAPONS)
+#	var signed_adv : float = clampf((nav_advantage if is_player_firing else -nav_advantage) / 50.0, -1.0, 1.0)
+#	var atk_sensors : float = _get_op_skill(atk_ops, ShipData.SystemType.SENSORS, GameData.StatType.SENSORS) * float(atk_power.get(ShipData.SystemType.SENSORS, 1.0))
+#	var def_sensors : float = _get_op_skill(def_ops, ShipData.SystemType.SENSORS, GameData.StatType.SENSORS) * float(def_power.get(ShipData.SystemType.SENSORS, 1.0))
+#
+#	# Base hardware floor (0.60) + up to +0.40 from operator gunnery skill, scaled by weapon power
+#	var hardware_factor : float = (0.60 + clampf(weap_skill / 100.0, 0.0, 1.0) * 0.40) * clampf(weap_power, 0.50, 1.35)
+#
+#	var hit_chance : float = 0.65
+#	var sys_dmg : float = 20.0
+#	var crew_dmg : float = 20.0
+#
+#	match weapon_type:
+#		ShipData.ShipWeaponType.PDC:
+#			var range_base : float = 0.9 if band == ShipData.RangeBand.CLOSE else (0.38 if band == ShipData.RangeBand.MID else 0.08)
+#			hit_chance = (range_base * hardware_factor) + (signed_adv * 0.22)
+#			if attacker.sensor_order == ShipData.SensorMode.WEAPONS_LOCK:
+#				hit_chance += 0.12 + (atk_sensors * 0.0012)
+#			if defender.sensor_order == ShipData.SensorMode.DEFENSIVE_ECM:
+#				hit_chance -= 0.14 + (def_sensors * 0.0015)
+#			elif defender.sensor_order == ShipData.SensorMode.JAMMING:
+#				hit_chance -= 0.10 + (def_sensors * 0.0012)
+#			if defender.helm_stance_order == ShipData.HelmStance.DEFENSIVE_JINK:
+#				hit_chance -= 0.14
+#			# PDCs penetrate hulls to shred crew, dealing light system damage
+#			sys_dmg = 12.0 * clampf(weap_power, 0.6, 1.35)
+#			crew_dmg = 34.0 * clampf(weap_power, 0.6, 1.35)
+#
+#		ShipData.ShipWeaponType.RAILGUN:
+#			var range_base : float = 0.16 if band == ShipData.RangeBand.CLOSE else (0.56 if band == ShipData.RangeBand.MID else 0.36)
+#			# Low base accuracy, heavily boosted by positioning advantage, minimally affected by jamming/ECM
+#			hit_chance = (range_base * hardware_factor) + (signed_adv * 0.42)
+#			if attacker.sensor_order == ShipData.SensorMode.WEAPONS_LOCK:
+#				hit_chance += 0.06
+#			if defender.sensor_order in [ShipData.SensorMode.DEFENSIVE_ECM, ShipData.SensorMode.JAMMING]:
+#				hit_chance -= 0.05
+#			if defender.helm_stance_order == ShipData.HelmStance.DEFENSIVE_JINK:
+#				hit_chance -= 0.12
+#			# High damage to both systems and crew
+#			sys_dmg = 44.0 * clampf(weap_power, 0.6, 1.35)
+#			crew_dmg = 36.0 * clampf(weap_power, 0.6, 1.35)
+#
+#	var did_hit : bool = randf() <= clampf(hit_chance, 0.08, 0.96)
+#
+#	var target_sys : ShipData.SystemType = _pick_target_system(defender)
+#	var target_cell : CellData = _get_system_cell(defender, target_sys)
+#
+#	var atk_label : String = "Our" if is_player_firing else "Enemy"
+#	var weap_name : String = ShipData.ShipWeaponType.keys()[weapon_type]
+#	var sys_name : String = ShipData.SystemType.keys()[target_sys].capitalize()
+#
+#	if is_instance_valid(match_manager_ref):
+#		if not is_player_firing and target_cell != null:
+#			match_manager_ref.focus_camera_on_world_pos(match_manager_ref.world_to_local_pos(target_cell.world_coords), Vector2.INF, 0.20)
+#
+#		var pre_shot_bearing : float = enemy_bearing_rad
+#		var pre_shot_radar : Vector2 = radar_norm_pos
+#		var did_railgun_slew : bool = is_player_firing and weapon_type == ShipData.ShipWeaponType.RAILGUN
+#
+#		if did_railgun_slew:
+#			_is_railgun_slewing = true
+#			var aim_pos : Vector2 = _bearing_to_radar_pos(0.0, _get_band_radius_mult())
+#			var slew_in : Tween = create_tween()
+#			slew_in.tween_method(func(p : float) -> void:
+#				enemy_bearing_rad = wrapf(lerp_angle(pre_shot_bearing, 0.0, p), -PI, PI)
+#				radar_norm_pos = pre_shot_radar.lerp(aim_pos, p)
+#				SignalBus.tactical_kinematics_updated.emit(enemy_bearing_rad, nav_advantage, radar_norm_pos)
+#			, 0.0, 1.0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+#			await slew_in.finished
+#			SignalBus.star_impulse_requested.emit(Vector2.RIGHT, 340.0)
+#
+#		SignalBus.radar_volley_fired.emit(weapon_type, is_player_firing, radar_norm_pos, did_hit)
+#		await match_manager_ref.spawn_ship_weapon_vfx(weapon_type, is_player_firing, target_cell, did_hit)
+#
+#		if did_railgun_slew:
+#			var aim_pos : Vector2 = radar_norm_pos
+#			var slew_out : Tween = create_tween()
+#			slew_out.tween_method(func(p : float) -> void:
+#				enemy_bearing_rad = wrapf(lerp_angle(0.0, pre_shot_bearing, p), -PI, PI)
+#				radar_norm_pos = aim_pos.lerp(pre_shot_radar, p)
+#				SignalBus.tactical_kinematics_updated.emit(enemy_bearing_rad, nav_advantage, radar_norm_pos)
+#			, 0.0, 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+#			await slew_out.finished
+#			_is_railgun_slewing = false
+#
+#	# Railgun firing slams the attacker's unrestrained crew backward (-X) regardless of hit/miss
+#	if weapon_type == ShipData.ShipWeaponType.RAILGUN and is_instance_valid(turn_manager_ref):
+#		var atk_roster : Array[CrewData] = match_manager_ref.own_crew if is_player_firing else match_manager_ref.other_crew
+#		var ship_label : String = "Our" if is_player_firing else "Enemy"
+#		SignalBus.add_to_log.emit("%s Railgun recoil slams the deck (-2G)!" % ship_label)
+#		await turn_manager_ref.apply_g_force_displacement(attacker, atk_roster, Vector2i(-2, 0))
+#
+#	if not did_hit:
+#		SignalBus.add_to_log.emit("%s %s missed!" % [atk_label, weap_name])
+#		return
+#
+#	defender.apply_system_damage(target_sys, sys_dmg)
+#	SignalBus.add_to_log.emit("%s %s hit %s for %.0f system damage (%d%% HP)!" % [
+#		atk_label,
+#		weap_name,
+#		sys_name,
+#		sys_dmg,
+#		int(defender.system_hp[target_sys]),
+#	])
+#
+#	_apply_compartment_shrapnel(target_cell, defender_crew, crew_dmg)

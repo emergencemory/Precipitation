@@ -7,7 +7,7 @@ var range_band : ShipData.RangeBand = ShipData.RangeBand.MID
 var desired_enemy_range : ShipData.RangeBand = ShipData.RangeBand.MID
 var nav_advantage : float = 0.0
 var enemy_bearing_rad : float = -PI * 0.5
-var radar_norm_pos : Vector2 = Vector2(-0.58, 0.0)
+var radar_norm_pos : Vector2 = Vector2(-0.88, 0.0)
 
 # Transient yellow gunfire blips: { start, end, elapsed, delay, duration, radius, is_railgun }
 var _gunfire_blips : Array[Dictionary] = []
@@ -114,15 +114,24 @@ func _draw() -> void:
 		var col := Color(1.0, 0.92, 0.28, alpha)
 		draw_circle(screen_p, float(blip["radius"]), col)
 
-	# 7. Persistent red flashing Torpedo blips (1 range ring per resolution)
+# 7. Persistent flashing Torpedo blips (Green = Player, Red = Enemy)
 	var flash_pulse : float = 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.016)
-	var torp_col := Color(1.0, 0.18, 0.18, lerpf(0.35, 1.0, flash_pulse))
-	var ring_col := Color(1.0, 0.35, 0.25, lerpf(0.15, 0.75, flash_pulse))
 
 	for torp : Dictionary in _torpedo_blips:
+		var is_friendly : bool = bool(torp.get("from_player", false))
+		var torp_col : Color = (
+			Color(0.28, 1.0, 0.52, lerpf(0.40, 1.0, flash_pulse))
+			if is_friendly else
+			Color(1.0, 0.20, 0.20, lerpf(0.35, 1.0, flash_pulse))
+		)
+		var ring_col : Color = (
+			Color(0.35, 1.0, 0.62, lerpf(0.18, 0.78, flash_pulse))
+			if is_friendly else
+			Color(1.0, 0.35, 0.25, lerpf(0.15, 0.75, flash_pulse))
+		)
+
 		var r_norm : float = clampf(float(torp["current_r"]), 0.0, 1.0)
 		var bearing : float = float(torp["bearing_rad"])
-		# Radar forward is UP (-PI/2)
 		var torp_pos : Vector2 = center + Vector2.from_angle(bearing - PI * 0.5) * (r_norm * max_r)
 		draw_circle(torp_pos, 3.6, torp_col)
 		draw_arc(torp_pos, 6.2 + flash_pulse * 2.0, 0.0, TAU, 16, ring_col, 1.2)

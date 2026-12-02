@@ -1,7 +1,7 @@
 extends Parallax2D
 class_name SpaceParallax
 
-const TILE_SIZE := Vector2(2048.0, 2048.0)
+const TILE_SIZE : Vector2 = Vector2(2048.0, 2048.0)
 
 var stars : Array[Dictionary] = []
 var resolving_maneuvers : bool = false
@@ -14,7 +14,7 @@ var _impulse_vel : Vector2 = Vector2.ZERO
 func _ready() -> void:
 	scroll_scale = Vector2(0.5, 0.5)
 	repeat_size = TILE_SIZE
-	repeat_times = 6
+	repeat_times = 2
 	z_index = -100
 
 	for i : int in range(110):
@@ -29,6 +29,8 @@ func _ready() -> void:
 
 
 func set_maneuver_resolution(active : bool) -> void:
+	
+
 	resolving_maneuvers = active
 	if not active:
 		_target_speed_mult = 1.0

@@ -45,6 +45,7 @@ enum HelmStance {
 }
 
 enum ShipWeaponType {
+	NONE,
 	PDC,
 	RAILGUN,
 	TORPEDO,
@@ -83,10 +84,10 @@ var power_orders : Dictionary[SystemType, PowerMode] = {
 	SystemType.WEAPONS: PowerMode.BOOST,
 }
 
-var sensor_order : SensorMode = SensorMode.WEAPONS_LOCK
-var helm_range_order : RangeBand = RangeBand.MID
+var sensor_order : SensorMode = SensorMode.JAMMING
+var helm_range_order : RangeBand = RangeBand.FAR
 var helm_stance_order : HelmStance = HelmStance.OFFENSIVE
-var weapon_order : ShipWeaponType = ShipWeaponType.RAILGUN
+var weapon_order : ShipWeaponType = ShipWeaponType.NONE
 var _disable_signal_emitted : bool = false
 
 static func from_blueprint(structure_rows : Array[String], station_rows : Array[String], orientation_rows : Array[String]) -> ShipData:
@@ -269,21 +270,44 @@ func get_system_efficiency(sys : SystemType) -> float:
 	return base_plus_skill * hp_ratio * float(POWER_MULTIPLIERS[p_mode])
 
 
-func compute_maneuver_g_vector(heading_rad : float) -> Vector2i:
-	var helm_mode : PowerMode = power_orders.get(SystemType.HELM, PowerMode.BOOST)
+
+func compute_helm_grid_g_vector(has_operator : bool, effective_helm_power : float) -> Vector2i:
 	var helm_hp_ratio : float = clampf(system_hp.get(SystemType.HELM, 0.0) / MAX_SYSTEM_HP, 0.0, 1.0)
+
+	# Destroyed Helm causes an uncontrolled 3G thruster tumble regardless of orders
 	if helm_hp_ratio <= 0.0:
-		var tumble : Vector2 = Vector2.from_angle(randf_range(-PI, PI)) * 6.0
-		return Vector2i(roundi(tumble.x), roundi(tumble.y))
+		var tumble_dirs : Array[Vector2i] = [
+			Vector2i(-3, 0), Vector2i(3, 0), Vector2i(0, -3), Vector2i(0, 3),
+			Vector2i(-2, -2), Vector2i(-2, 2), Vector2i(2, -2), Vector2i(2, 2),
+		]
+		return tumble_dirs.pick_random()
 
-	var g_magnitude : float = 0.0
-	match helm_mode:
-		PowerMode.CUT:
-			g_magnitude = 0.0
-		PowerMode.MAINTAIN:
-			g_magnitude = 2.0
-		PowerMode.BOOST:
-			g_magnitude = 7.5
+	if helm_stance_order == HelmStance.HOLD_STEADY:
+		return Vector2i.ZERO
 
-	var lateral : Vector2 = Vector2.from_angle(heading_rad + PI * 0.5) * g_magnitude
-	return Vector2i(roundi(lateral.x), roundi(lateral.y))
+	var helm_mode : PowerMode = power_orders.get(SystemType.HELM, PowerMode.BOOST)
+	if helm_mode == PowerMode.CUT:
+		# Minimal 1G thruster drift
+		var drift_y : int = [-1, 0, 1].pick_random() if helm_stance_order == HelmStance.DEFENSIVE_JINK else 0
+		return Vector2i(-1, drift_y)
+
+	# Base magnitude: 2G on MAINTAIN, 4G on BOOST (scaled slightly by operator presence & reactor output)
+	var g_mag : int = 2 if helm_mode == PowerMode.MAINTAIN else 4
+	if has_operator and effective_helm_power >= 1.15 and helm_mode == PowerMode.BOOST:
+		g_mag = 5
+	elif not has_operator:
+		g_mag = maxi(1, g_mag - 1)
+
+	match helm_stance_order:
+		HelmStance.OFFENSIVE:
+			# Hard forward acceleration slams unbuckled crew toward the stern (-X)
+			var lateral : int = [-1, 0, 1].pick_random()
+			return Vector2i(-g_mag, lateral)
+
+		HelmStance.DEFENSIVE_JINK:
+			# Violent lateral/diagonal evasive whips
+			var side : int = -1 if randf() < 0.5 else 1
+			var fore_aft : int = -maxi(1, g_mag / 2)
+			return Vector2i(fore_aft, side * g_mag)
+
+	return Vector2i.ZERO

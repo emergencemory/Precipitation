@@ -49,15 +49,16 @@ func initialize(context : Dictionary = {}) -> void:
 		kia_lbl.text = "KIA: " + ", ".join(unique_fallen)
 		kia_lbl.self_modulate = Color(0.85, 0.35, 0.35)
 		crew_list.add_child(kia_lbl)
-
+	var money_earned : float = context.get("money_earned", 0.0)
+	loot_label.text = "Money Earned: " + str(money_earned) + "\n"
 	var loot : Array = context.get("loot_gained", [])
 	if loot.is_empty():
-		loot_label.text = "Loot Salvaged: None"
+		loot_label.text += "Loot Salvaged: None"
 	else:
 		var names : PackedStringArray = PackedStringArray()
 		for item : Variant in loot:
 			names.append(GameData.convert_enum_to_string(GameData.EnumType.ItemType, item as GameData.ItemType))
-		loot_label.text = "Loot Salvaged: " + ", ".join(names)
+		loot_label.text += "Loot Salvaged: " + ", ".join(names)
 
 func _on_accept_button_pressed() -> void:
 

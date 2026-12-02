@@ -313,7 +313,8 @@ func _on_match_over() -> void:
 	profile_stats["lost_crew"] = lost_crew_list
 	profile_stats["lost_crew_ids"] = lost_crew_ids
 	current_profile["stats"] = profile_stats
-	current_profile["money"] = current_profile.get("money", 0.0) + GameData.BASE_MONEY_REWARD * stage_reward_mult
+	var money_earned : float = GameData.BASE_MONEY_REWARD * stage_reward_mult
+	current_profile["money"] = current_profile.get("money", 0.0) + money_earned
 
 	# Award +100 victory XP to each surviving player crew member
 	#if outcome == "VICTORY":
@@ -359,6 +360,7 @@ func _on_match_over() -> void:
 		"outcome": outcome,
 		"survivors": survivor_summaries,
 		"fallen": match_manager.turn_manager.fallen_crew_names.duplicate(),
+		"money_earned" : money_earned,
 		"loot_gained": awarded_loot,
 	}
 

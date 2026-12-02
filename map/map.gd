@@ -5,7 +5,7 @@ const ZOOM_IN_MAGNITUDE : float = 1.1
 const ZOOM_OUT_MAGNITUDE : float = 0.9
 const DRAG_THRESHOLD_PX : float = 6.0
 
-@onready var grid_container: GridContainer = $GridContainer
+#@onready var grid_container: GridContainer = $GridContainer
 @onready var floor_layer: TileMapLayer = $Floor
 @onready var space_parallax : SpaceParallax = $SpaceParallax
 @onready var camera_2d: Camera2D = $Camera2D

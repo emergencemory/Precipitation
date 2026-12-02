@@ -66,6 +66,7 @@ signal radar_torpedoes_updated(torpedoes : Array[Dictionary])
 signal weapon_cooldown_updated(
 	own_progress : float,
 	own_ready : bool,
+	own_weapon : ShipData.ShipWeaponType,
 	enemy_progress : float,
 	enemy_ready : bool,
 	enemy_weapon : ShipData.ShipWeaponType
@@ -117,5 +118,5 @@ func _init_signals() -> void:
 	star_impulse_requested.emit(Vector2.ZERO, 0.0)
 	radar_volley_fired.emit(ShipData.ShipWeaponType.PDC, false, Vector2.ZERO, false)
 	radar_torpedoes_updated.emit([])
-	weapon_cooldown_updated.emit(0.0, false, 0.0, false, ShipData.ShipWeaponType.PDC)
+	weapon_cooldown_updated.emit(0.0, false, ShipData.ShipWeaponType.NONE, 0.0, false, ShipData.ShipWeaponType.NONE)
 	request_boarding_withdraw.emit()

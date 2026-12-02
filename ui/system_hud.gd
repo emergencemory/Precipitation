@@ -21,8 +21,8 @@ var _bound_crew : Array[CrewData] = []
 #var _indicator_swing_time : float = 0.0
 var dim_overlay : bool = true
 
-var _own_weap_status : String = "100% [READY]"
-var _enemy_weap_status : String = "0%"
+var _own_weap_status : String = "[NONE SELECTED]"
+var _enemy_weap_status : String = "[NONE SELECTED]"
 
 func _ready() -> void:
 	var _err : Error = OK
@@ -33,14 +33,17 @@ func _ready() -> void:
 func _on_weapon_cooldown_updated(
 	own_progress : float,
 	own_ready : bool,
+	own_weapon : ShipData.ShipWeaponType,
 	enemy_progress : float,
 	enemy_ready : bool,
 	enemy_weapon : ShipData.ShipWeaponType
 ) -> void:
 	var own_pct : int = roundi(own_progress * 100.0)
 	var enemy_pct : int = roundi(enemy_progress * 100.0)
+	var own_w_name : String = ShipData.ShipWeaponType.keys()[own_weapon]
 	var enemy_w_name : String = ShipData.ShipWeaponType.keys()[enemy_weapon]
-	_own_weap_status = "[color=#66ff88]READY[/color]" if own_ready else "%d%%" % own_pct
+	
+	_own_weap_status = "[color=#66ff88]READY[/color]" if own_ready else "%d%% (%s)" % [own_pct, own_w_name]
 	_enemy_weap_status = "[color=#ff6666]FIRING (%s)[/color]" % enemy_w_name if enemy_ready else "%d%% (%s)" % [enemy_pct, enemy_w_name]
 	_refresh_ship_status()
 

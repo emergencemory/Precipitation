@@ -72,6 +72,7 @@ var main_menu_instance : Menu = null
 var system_hud_instance : SystemHUD = null
 var boarding_hud_instance : BoardingHud = null
 
+var debug_fps_label : Label = null
 
 var message_log : String = ""
 
@@ -89,6 +90,12 @@ func _ready() -> void:
 	err = SignalBus.request_resume.connect(_on_request_resume) as Error
 	if not err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request resume signal.")
+	if OS.is_debug_build():
+		debug_fps_label = Label.new()
+		add_child(debug_fps_label)
+		debug_fps_label.z_index = 999
+	else:
+		set_process(false)
 
 	main_menu_instance = UI_STATE_SCENES[UIState.MENU].instantiate()
 	add_child(main_menu_instance)
@@ -103,6 +110,10 @@ func _ready() -> void:
 	add_child(boarding_hud_instance)
 	boarding_hud_instance.name = "BoardingHUD"
 	boarding_hud_instance.visible = false
+
+func _process(_delta : float) -> void:
+	if is_instance_valid(debug_fps_label) and not debug_fps_label.is_queued_for_deletion():
+		debug_fps_label.text = "FPS: " + str(Engine.get_frames_per_second()).pad_decimals(1)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("back"):
@@ -136,9 +147,9 @@ func _free_visible_overlays() -> bool:
 
 func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context : Dictionary = {}) -> void:
 	if overlay_type == OverlayType.NONE:
-		var visible_overlay : bool = _free_visible_overlays()
-		if not visible_overlay and OS.is_debug_build():
-			printerr("Request no overlay, but no overlay is visible.")
+		var _visible_overlay : bool = _free_visible_overlays()
+		#if not visible_overlay and OS.is_debug_build():
+		#	printerr("Request no overlay, but no overlay is visible.")
 		return
 	if not OVERLAY_SCENES[overlay_type] is PackedScene:
 		printerr("No overlay scene found for overlay type: " + _overlay_string(overlay_type))

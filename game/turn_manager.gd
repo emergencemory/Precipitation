@@ -1044,8 +1044,8 @@ func _pick_best_los_target(shooter : CrewData) -> CrewData:
 func _sync_crew_action_bar() -> void:
 	if not is_instance_valid(selected_crew) or not match_manager_ref.own_crew.has(selected_crew):
 		SignalBus.request_free_overlay.emit(UIManager.OverlayType.BOARDING_ACTION)
-		if OS.is_debug_build():
-			printerr("No crew selected for action bar sync")
+		#if OS.is_debug_build():
+		#	printerr("No crew selected for action bar sync")
 		return
 
 	await get_tree().create_timer(0.1).timeout

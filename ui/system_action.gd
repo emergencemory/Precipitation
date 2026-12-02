@@ -250,12 +250,17 @@ func _build_helm_controls() -> void:
 
 func _build_weapon_controls(forecast : Array) -> void:
 	var weapon_tips : Dictionary[ShipData.ShipWeaponType, String] = {
-		ShipData.ShipWeaponType.PDC: "PDC: High crew penetration, low system damage, medium advantage/ECM scaling. Also intercepts incoming Torpedoes.",
+		ShipData.ShipWeaponType.PDC: "PDC: High crew penetration, low system damage, medium advantage/ECM scaling. Prioritizes incoming Torpedoes. Can't hit enemy ship at long range.",
 		ShipData.ShipWeaponType.RAILGUN: "Railgun: High system & crew damage. Low base accuracy, heavily boosted by Advantage, resists ECM/Jamming.",
 		ShipData.ShipWeaponType.TORPEDO: "Torpedo: Heavy system damage + shrapnel. Invalid at Close; 2 turns at Mid (degraded lock); 3 turns at Far (high accuracy). Vulnerable to ECM & PDCs.",
 	}
 
 	var is_close_range : bool = (current_range_band == ShipData.RangeBand.CLOSE)
+
+	# Upgrade initial NONE state to a sensible default once Weapons orders open
+	if active_ship.weapon_order == ShipData.ShipWeaponType.NONE:
+		active_ship.weapon_order = ShipData.ShipWeaponType.RAILGUN if current_range_band == ShipData.RangeBand.MID else ShipData.ShipWeaponType.PDC
+
 	var auto_switched_from_torp : bool = false
 	if is_close_range and active_ship.weapon_order == ShipData.ShipWeaponType.TORPEDO:
 		active_ship.weapon_order = ShipData.ShipWeaponType.PDC
