@@ -120,6 +120,7 @@ texture = ExtResource("4_m24kg")
 self_modulate = Color(1, 0.7490196, 0.24313726, 0)
 material = SubResource("CanvasItemMaterial_xwsx0")
 position = Vector2(0, 33)
+scale = Vector2(1.5, 1.5)
 texture = SubResource("GradientTexture2D_s0pw0")
 offset = Vector2(0, -24)
 

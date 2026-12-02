@@ -1,23 +1,48 @@
 extends Control
 class_name SystemHUD
 
+const PULSE_MODIFIER : float = 0.5
+
 @onready var crew_container: CrewContainer = $CrewContainer
 
 @onready var radar: Radar = $RightSidebar/PanelContainer/VBoxContainer/TacticalRadar
 @onready var own_status_label: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/OwnShipStatus
 @onready var enemy_status_label: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/EnemyShipStatus
 @onready var combat_log: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/CombatLog
+#TODO update enemy ship hud marker
+#margin_px = -28.0—inset 28px inside the screen edge—and set indicator.rotation = enemy_bearing_rad + PI * 0.5 on SignalBus.tactical_kinematics_updated.)
+
 @onready var enemy_indicator: Control = $EnemyBorderIndicator
 
 var own_ship : ShipData = null
 var other_ship : ShipData = null
 var phase_manager : PhaseManager = null
 var _bound_crew : Array[CrewData] = []
-var _indicator_swing_time : float = 0.0
+#var _indicator_swing_time : float = 0.0
+var dim_overlay : bool = true
+
+var _own_weap_status : String = "100% [READY]"
+var _enemy_weap_status : String = "0%"
 
 func _ready() -> void:
-	SignalBus.add_to_log.connect(_on_add_to_log)
+	var _err : Error = OK
+	_err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
+	_err = SignalBus.weapon_cooldown_updated.connect(_on_weapon_cooldown_updated) as Error
 
+
+func _on_weapon_cooldown_updated(
+	own_progress : float,
+	own_ready : bool,
+	enemy_progress : float,
+	enemy_ready : bool,
+	enemy_weapon : ShipData.ShipWeaponType
+) -> void:
+	var own_pct : int = roundi(own_progress * 100.0)
+	var enemy_pct : int = roundi(enemy_progress * 100.0)
+	var enemy_w_name : String = ShipData.ShipWeaponType.keys()[enemy_weapon]
+	_own_weap_status = "[color=#66ff88]READY[/color]" if own_ready else "%d%%" % own_pct
+	_enemy_weap_status = "[color=#ff6666]FIRING (%s)[/color]" % enemy_w_name if enemy_ready else "%d%% (%s)" % [enemy_pct, enemy_w_name]
+	_refresh_ship_status()
 
 func initialize(context : Dictionary) -> void:
 	_unbind_crew_signals()
@@ -64,22 +89,24 @@ func _process(delta : float) -> void:
 	if not visible or not is_instance_valid(phase_manager):
 		return
 
-	radar.update_contacts(phase_manager.get_current_range_band(), phase_manager.nav_advantage)
+	var enemy_range_pref : ShipData.RangeBand = other_ship.helm_range_order if is_instance_valid(other_ship) else ShipData.RangeBand.MID
+	radar.update_contacts(phase_manager.get_current_range_band(), phase_manager.nav_advantage, enemy_range_pref)
+	_update_enemy_indicator()
+	if dim_overlay:
+		enemy_indicator.modulate.a -= delta * PULSE_MODIFIER
+		if enemy_indicator.modulate.a <= 0.3:
+			dim_overlay = false
+			enemy_indicator.modulate.a = 0.3
+	else:
+		enemy_indicator.modulate.a += delta * PULSE_MODIFIER
+		if enemy_indicator.modulate.a >= 1.0:
+			dim_overlay = true
+			enemy_indicator.modulate.a = 1.0
 
-	if is_instance_valid(enemy_indicator):
-		var resolving : bool = phase_manager.is_resolving_system_phase()
-		_indicator_swing_time += delta * (5.5 if resolving else 1.4)
-		var view_w : float = get_viewport_rect().size.x
-		var norm_adv : float = clampf(phase_manager.nav_advantage / 100.0, -1.0, 1.0)
-		var swing_amp : float = 48.0 if resolving else 10.0
-		var target_x : float = (view_w * 0.5) + (norm_adv * view_w * 0.34) + (sin(_indicator_swing_time) * swing_amp)
-		enemy_indicator.position.x = clampf(target_x - enemy_indicator.size.x * 0.5, 48.0, view_w - 48.0 - enemy_indicator.size.x)
-		enemy_indicator.position.y = 14.0
-		_update_enemy_indicator(delta)
-
-func _update_enemy_indicator(delta : float = 0.0) -> void:
+func _update_enemy_indicator() -> void:
 	if not is_instance_valid(enemy_indicator):
 		return
+
 	var in_active_system_phase : bool = (
 		is_instance_valid(phase_manager)
 		and phase_manager.current_system_state != PhaseManager.SystemState.NONE
@@ -89,14 +116,24 @@ func _update_enemy_indicator(delta : float = 0.0) -> void:
 	if not in_active_system_phase:
 		return
 
-	var resolving : bool = phase_manager.is_resolving_system_phase()
-	_indicator_swing_time += delta * (5.5 if resolving else 1.4)
-	var view_w : float = get_viewport_rect().size.x
-	var norm_adv : float = clampf(phase_manager.nav_advantage / 100.0, -1.0, 1.0)
-	var swing_amp : float = 48.0 if resolving else 10.0
-	var target_x : float = (view_w * 0.5) + (norm_adv * view_w * 0.34) + (sin(_indicator_swing_time) * swing_amp)
-	enemy_indicator.position.x = clampf(target_x - enemy_indicator.size.x * 0.5, 48.0, view_w - 48.0 - enemy_indicator.size.x)
-	enemy_indicator.position.y = 14.0
+	var view_size : Vector2 = get_viewport_rect().size
+	var screen_center : Vector2 = view_size * 0.5
+	var margin_px : float = 28.0
+	var half_bounds : Vector2 = Vector2(
+		maxf(32.0, screen_center.x - margin_px),
+		maxf(32.0, screen_center.y - margin_px)
+	)
+
+	# Ship faces RIGHT (0.0 rad): 0 = right edge, -PI/2 = top edge, +PI/2 = bottom edge, PI = left edge
+	var bearing : float = phase_manager.enemy_bearing_rad
+	var dir : Vector2 = Vector2.from_angle(bearing)
+	var tx : float = absf(half_bounds.x / dir.x) if absf(dir.x) > 0.0001 else INF
+	var ty : float = absf(half_bounds.y / dir.y) if absf(dir.y) > 0.0001 else INF
+	var edge_point : Vector2 = screen_center + dir * minf(tx, ty)
+
+	enemy_indicator.pivot_offset = enemy_indicator.size * 0.5
+	enemy_indicator.position = edge_point - enemy_indicator.pivot_offset
+	enemy_indicator.rotation = bearing
 
 
 func _collect_crew_from_ship(ship : ShipData) -> Array[CrewData]:
@@ -151,6 +188,10 @@ func _format_ship_bbcode(title : String, ship : ShipData, color_hex : String) ->
 		var hp : int = int(ship.system_hp[sys])
 		var status_tag : String = _get_system_operator_tag(ship, sys, hp)
 		lines.append("%s: %d%% %s" % [sys_name, hp, status_tag])
+	if ship == own_ship:
+		lines.append("Weapon Charge: %s" % (_own_weap_status))
+	else:
+		lines.append("Weapon Charge: %s" % (_enemy_weap_status))
 	return "\n".join(lines)
 
 

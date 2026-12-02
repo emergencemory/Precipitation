@@ -282,14 +282,20 @@ func _on_match_over() -> void:
 	)
 
 	var outcome : String = "DRAW"
+	var stage_reward_mult : float = 0.25
+
 	if own_alive.is_empty():
 		outcome = "DEFEAT"
+		stage_reward_mult = 0.0
 	elif not enemy_alive:
 		outcome = "VICTORY"
+		stage_reward_mult = 1.0
 	elif match_manager.phase_manager.disabled_ship == match_manager.other_ship and match_manager.phase_manager.boarding_turns_remaining > 0:
 		outcome = "VICTORY"
+		stage_reward_mult = 1.0
 	elif match_manager.phase_manager.disabled_ship == match_manager.own_ship and match_manager.phase_manager.boarding_turns_remaining > 0:
 		outcome = "DEFEAT"
+		stage_reward_mult = 0.0
 
 	# Update profile win/loss stats and record KIA crew (deduplicated by unique CrewData.id)
 	var profile_stats : Dictionary = current_profile.get("stats", {"wins": 0, "losses": 0, "lost_crew": [], "lost_crew_ids": []})
@@ -307,12 +313,13 @@ func _on_match_over() -> void:
 	profile_stats["lost_crew"] = lost_crew_list
 	profile_stats["lost_crew_ids"] = lost_crew_ids
 	current_profile["stats"] = profile_stats
+	current_profile["money"] = current_profile.get("money", 0.0) + GameData.BASE_MONEY_REWARD * stage_reward_mult
 
 	# Award +100 victory XP to each surviving player crew member
-	if outcome == "VICTORY":
-		for survivor : CrewData in own_alive:
-			survivor.xp += 100.0
-			survivor.xp_earned_this_match += 100.0
+	#if outcome == "VICTORY":
+	for survivor : CrewData in own_alive:
+		survivor.xp += GameData.BASE_XP_REWARD * stage_reward_mult
+		survivor.xp_earned_this_match += GameData.BASE_XP_REWARD * stage_reward_mult
 
 	# Build summary rows for survivors before resetting transient match counters
 	var survivor_summaries : Array[Dictionary] = []

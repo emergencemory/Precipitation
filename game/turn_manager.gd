@@ -32,6 +32,9 @@ var fallen_crew_names : Array[String] = []
 
 var _match_ended : bool = false
 
+#ai
+var objective_defended : bool = false
+
 signal initiative_order_updated
 
 func _ready() -> void:
@@ -114,6 +117,7 @@ func _focus_closest_shoot_target(shooter : CrewData) -> void:
 	_refresh_selection_overlays()
 
 func _refresh_selection_overlays() -> void:
+	
 	if not is_instance_valid(match_manager_ref) or not is_instance_valid(match_manager_ref.grid_overlay):
 		return
 
@@ -820,7 +824,7 @@ func execute_objective_interaction(crew : CrewData, target_cell : CellData) -> b
 # Call this each time the initiative queue completes a full round during Boarding
 func _on_boarding_round_completed() -> void:
 	phase_manager_ref.boarding_turns_remaining -= 1
-
+	objective_defended = false
 	if phase_manager_ref.boarding_turns_remaining <= 0:
 		SignalBus.add_to_log.emit("Reinforcements arrived! Boarding action ended in a Draw.")
 		SignalBus.match_over.emit()
@@ -943,11 +947,13 @@ func _execute_ai_boarding_turn(unit : CrewData) -> void:
 		return
 
 	var obj_cell : CellData = _get_boarding_target_objective_cell()
+	
 	var is_attacking : bool = (
 		is_instance_valid(phase_manager_ref)
 		and is_instance_valid(match_manager_ref)
 		and phase_manager_ref.disabled_ship == match_manager_ref.own_ship
 	)
+	
 
 	# 0. Unbuckle first if the AI unit is seated at a ship station (1 AP)
 	if CrewData.is_restrained_state(unit.current_state) and unit.can_execute_action(CrewData.ActionType.UNSTRAP, unit.current_cell):
@@ -972,7 +978,10 @@ func _execute_ai_boarding_turn(unit : CrewData) -> void:
 		await execute_crew_action(unit, CrewData.ActionType.SHOOT, shot_target.current_cell)
 		return
 
-
+	if not is_attacking and objective_defended == true:
+		obj_cell = _pick_spread_cover_cell_on_enemy_ship(unit)
+	else:
+		objective_defended = true
 	# 4. Move toward the disabled ship's objective—or the closest viable staging tile if blocked (1 AP)
 	if obj_cell != null and unit.current_action_points > 0:
 		var move_steps : int = clampi(int(unit.stats[GameData.StatType.AGILITY] / 12.0) + 3, 2, 7)
@@ -981,7 +990,7 @@ func _execute_ai_boarding_turn(unit : CrewData) -> void:
 			var dest_cell : CellData = match_manager_ref.get_world_cell(sub_path[sub_path.size() - 1])
 			if dest_cell != null and unit.can_execute_action(CrewData.ActionType.MOVE, dest_cell):
 				await execute_crew_action(unit, CrewData.ActionType.MOVE, dest_cell, sub_path)
-
+	
 	# Stop if the unit was killed or spent all AP during movement
 	if not is_instance_valid(unit) or unit.current_state == CrewData.CrewState.DEAD or unit.current_action_points <= 0:
 		return
@@ -1036,10 +1045,9 @@ func _sync_crew_action_bar() -> void:
 	if not is_instance_valid(selected_crew) or not match_manager_ref.own_crew.has(selected_crew):
 		SignalBus.request_free_overlay.emit(UIManager.OverlayType.BOARDING_ACTION)
 		if OS.is_debug_build():
-			printerr("No crew selected")
+			printerr("No crew selected for action bar sync")
 		return
-	if OS.is_debug_build():
-		printerr("Request boarding action")
+
 	await get_tree().create_timer(0.1).timeout
 	SignalBus.request_overlay.emit(UIManager.OverlayType.BOARDING_ACTION, {
 		"crew_data": selected_crew,
@@ -1217,10 +1225,12 @@ func record_crew_death(victim : CrewData) -> void:
 	if not fallen_crew_names.has(victim.crew_name):
 		fallen_crew_names.append(victim.crew_name)
 
-	if victim.current_item != GameData.ItemType.NO_ITEM and randf() <= 0.15:
-		loot_pool.append(victim.current_item)
-		var item_name : String = GameData.convert_enum_to_string(GameData.EnumType.ItemType, victim.current_item)
-		SignalBus.add_to_log.emit("Salvaged %s from %s!" % [item_name, victim.crew_name])
+	# salvage from both sides if is_instance_valid(match_manager_ref) and match_manager_ref.other_crew.has(crew):
+	if victim.current_item != GameData.ItemType.NO_ITEM and victim.current_item != GameData.ItemType.PISTOL:
+		if randf() <= 0.25:
+			loot_pool.append(victim.current_item)
+			var item_name : String = GameData.convert_enum_to_string(GameData.EnumType.ItemType, victim.current_item)
+			SignalBus.add_to_log.emit("Salvaged %s from %s!" % [item_name, victim.crew_name])
 	
 	_check_boarding_wipe_victory()
 
@@ -1250,6 +1260,68 @@ func _check_boarding_wipe_victory() -> bool:
 
 	return false
 
+
+func _pick_spread_cover_cell_on_enemy_ship(unit : CrewData) -> CellData:
+	if not is_instance_valid(match_manager_ref) or match_manager_ref.other_ship == null:
+		return unit.current_cell
+
+	var best_coord : Vector2i = unit.current_cell.world_coords
+	var best_score : float = -INF
+
+	# Gather living player boarders so defenders prefer cover with sightlines toward threats
+	var player_coords : Array[Vector2i] = []
+	for p_crew : CrewData in match_manager_ref.own_crew:
+		if is_instance_valid(p_crew) and p_crew.current_state != CrewData.CrewState.DEAD and p_crew.current_cell != null:
+			player_coords.append(p_crew.current_cell.world_coords)
+
+	for cell : CellData in match_manager_ref.other_ship.cells:
+		if not cell.is_walkable():
+			continue
+		if cell.crew_member != null and cell.crew_member != unit:
+			continue
+
+		var coord : Vector2i = cell.world_coords
+		var cover_bonus : float = 0.0
+		#var has_los_to_boarder : bool = false
+
+		for dir : Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			var adj : CellData = match_manager_ref.get_world_cell(coord + dir)
+			if adj == null:
+				continue
+			if adj.structure_type == CellData.StructureType.HIGH_COVER:
+				cover_bonus = maxf(cover_bonus, 35.0)
+			elif adj.structure_type == CellData.StructureType.LOW_COVER:
+				cover_bonus = maxf(cover_bonus, 26.0)
+			elif adj.structure_type == CellData.StructureType.WALL:
+				cover_bonus = maxf(cover_bonus, 14.0)
+
+		if cover_bonus <= 0.0:
+			continue
+
+		# Sightline & engagement range check against approaching boarders
+		for p_coord : Vector2i in player_coords:
+			if match_manager_ref.has_line_of_sight(coord, p_coord, true):
+				#has_los_to_boarder = true
+				var dist : int = absi(coord.x - p_coord.x) + absi(coord.y - p_coord.y)
+				if dist >= 3 and dist <= 9:
+					cover_bonus += 10.0
+
+		# Anti-clustering penalty: push defenders to spread across different rooms/lanes
+		var ally_penalty : float = 0.0
+		for ally : CrewData in match_manager_ref.other_crew:
+			if ally == unit or not is_instance_valid(ally) or ally.current_state == CrewData.CrewState.DEAD or ally.current_cell == null:
+				continue
+			var ally_dist : int = absi(coord.x - ally.current_cell.world_coords.x) + absi(coord.y - ally.current_cell.world_coords.y)
+			if ally_dist < 4:
+				ally_penalty += float(4 - ally_dist) * 22.0
+
+		var move_cost : float = float(absi(coord.x - unit.current_cell.world_coords.x) + absi(coord.y - unit.current_cell.world_coords.y)) * 1.5
+		var score : float = cover_bonus + (12.0) - ally_penalty - move_cost + randf_range(-4.0, 4.0) #if has_los_to_boarder else 0.0) 
+		if score > best_score:
+			best_score = score
+			best_coord = coord
+
+	return match_manager_ref.get_world_cell(best_coord)
 
 ## Recycle
 

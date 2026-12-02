@@ -18,6 +18,14 @@ enum PowerMode {
 	BOOST,
 }
 
+const POWER_MULTIPLIERS : Dictionary = {
+	PowerMode.CUT: 0.0,
+	PowerMode.MAINTAIN: 1.0,
+	PowerMode.BOOST: 1.35,
+}
+
+
+
 enum SensorMode {
 	DEFENSIVE_ECM, # Reduces incoming hit chance and damage
 	JAMMING,       # Debuffs opponent navigation/maneuvering
@@ -69,10 +77,12 @@ var system_hp : Dictionary[SystemType, float] = {
 	SystemType.WEAPONS: MAX_SYSTEM_HP,
 }
 var power_orders : Dictionary[SystemType, PowerMode] = {
-	SystemType.SENSORS: PowerMode.MAINTAIN,
-	SystemType.HELM: PowerMode.MAINTAIN,
-	SystemType.WEAPONS: PowerMode.MAINTAIN,
+	SystemType.GENERATOR: PowerMode.MAINTAIN, # N/A
+	SystemType.SENSORS: PowerMode.BOOST,
+	SystemType.HELM: PowerMode.BOOST,
+	SystemType.WEAPONS: PowerMode.BOOST,
 }
+
 var sensor_order : SensorMode = SensorMode.WEAPONS_LOCK
 var helm_range_order : RangeBand = RangeBand.MID
 var helm_stance_order : HelmStance = HelmStance.OFFENSIVE
@@ -148,6 +158,13 @@ func get_cell_of_type(cell_type : CellData.CellType) -> CellData:
 		if cell.cell_type == cell_type:
 			return cell
 	return null
+
+func get_system_operator(system_type : SystemType) -> CrewData:
+	var cell_type : CellData.CellType = SYSTEM_TO_CELL_TYPE[system_type]
+	var cell_data : CellData = get_cell_of_type(cell_type)
+	if cell_data == null or cell_data.crew_member == null:
+		return null
+	return cell_data.crew_member
 
 func place_crew_member_in_cell(crew_member : CrewData, cell : CellData) -> Dictionary:
 	var existing_occupant : CrewData = cell.crew_member
@@ -233,3 +250,40 @@ func get_effective_system_power(gen_skill : float) -> Dictionary[SystemType, flo
 		SystemType.WEAPONS: base_multipliers[SystemType.WEAPONS] * get_system_health_ratio(SystemType.WEAPONS),
 	}
 	return final_output
+
+func get_system_efficiency(sys : SystemType) -> float:
+	var hp_ratio : float = clampf(system_hp.get(sys, 0.0) / MAX_SYSTEM_HP, 0.0, 1.0)
+	if hp_ratio <= 0.0:
+		return 0.0
+
+	var p_mode : PowerMode = power_orders.get(sys, PowerMode.BOOST)
+	if p_mode == PowerMode.CUT:
+		return 0.0
+
+	var operator : CrewData = get_system_operator(sys)
+	if not is_instance_valid(operator) or operator.current_state == CrewData.CrewState.DEAD:
+		return 0.0
+
+	var skill_val : float = operator.get_operator_skill_for_system(sys)
+	var base_plus_skill : float = 0.60 + (clampf(skill_val / 100.0, 0.0, 1.0) * 0.55)
+	return base_plus_skill * hp_ratio * float(POWER_MULTIPLIERS[p_mode])
+
+
+func compute_maneuver_g_vector(heading_rad : float) -> Vector2i:
+	var helm_mode : PowerMode = power_orders.get(SystemType.HELM, PowerMode.BOOST)
+	var helm_hp_ratio : float = clampf(system_hp.get(SystemType.HELM, 0.0) / MAX_SYSTEM_HP, 0.0, 1.0)
+	if helm_hp_ratio <= 0.0:
+		var tumble : Vector2 = Vector2.from_angle(randf_range(-PI, PI)) * 6.0
+		return Vector2i(roundi(tumble.x), roundi(tumble.y))
+
+	var g_magnitude : float = 0.0
+	match helm_mode:
+		PowerMode.CUT:
+			g_magnitude = 0.0
+		PowerMode.MAINTAIN:
+			g_magnitude = 2.0
+		PowerMode.BOOST:
+			g_magnitude = 7.5
+
+	var lateral : Vector2 = Vector2.from_angle(heading_rad + PI * 0.5) * g_magnitude
+	return Vector2i(roundi(lateral.x), roundi(lateral.y))

@@ -542,51 +542,7 @@ func focus_camera_on_world_pos(pos_a : Vector2, pos_b : Vector2 = Vector2.INF, d
 	#if is_instance_valid(_camera_tween):
 	#	_camera_tween.kill()
 	camera.position = target_pos
-	#_camera_tween = create_tween()
-	#_camera_tween.tween_property(camera, "global_position", target_pos, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
-#func cancel_camera_focus() -> void:
-#	if is_instance_valid(_camera_tween):
-#		_camera_tween.kill()
-
-# Add to MatchManager.gd
-
-#func spawn_ship_weapon_vfx(
-#	weapon_type : ShipData.ShipWeaponType,
-#	from_player : bool,
-#	target_cell : CellData,
-#	did_hit : bool
-#) -> void:
-#	if not is_instance_valid(own_ship):
-#		return
-#
-#	# Resolve origin on own_ship's Weapons Station (or ship center)
-#	var player_origin : Vector2 = _get_ship_weapon_origin(own_ship)
-#	# Enemy ship sits off-screen above the player's ship during System Phase
-#	var enemy_origin : Vector2 = player_origin + Vector2(randf_range(-180.0, 180.0), -650.0)
-#
-#	var start_pos : Vector2 = player_origin if from_player else enemy_origin
-#	var end_pos : Vector2 = enemy_origin
-#
-#	if not from_player:
-#		if target_cell != null:
-#			end_pos = world_to_local_pos(target_cell.world_coords)
-#		else:
-#			end_pos = player_origin + Vector2(randf_range(-96.0, 96.0), randf_range(-96.0, 96.0))
-#
-#	if not did_hit:
-#		var miss_dir : Vector2 = (end_pos - start_pos).normalized().rotated(PI * 0.5)
-#		end_pos += miss_dir * randf_range(75.0, 140.0) * (-1.0 if randf() < 0.5 else 1.0)
-#
-#	match weapon_type:
-#		ShipData.ShipWeaponType.PDC:
-#			_spawn_ship_pdc_burst(start_pos, end_pos, did_hit)
-#		ShipData.ShipWeaponType.RAILGUN:
-#			_spawn_ship_railgun_slug(start_pos, end_pos, did_hit)
-#		ShipData.ShipWeaponType.TORPEDO:
-#			_spawn_ship_torpedo(start_pos, end_pos, did_hit)
-#
-#
 func _get_ship_weapon_origin(ship : ShipData) -> Vector2:
 	for cell : CellData in ship.cells:
 		if cell.cell_type == CellData.CellType.WEAPONS_STATION:
@@ -594,60 +550,7 @@ func _get_ship_weapon_origin(ship : ShipData) -> Vector2:
 	if not ship.cells.is_empty():
 		return world_to_local_pos(ship.cells[0].world_coords)
 	return Vector2.ZERO
-#
-#
-#func _spawn_ship_pdc_burst(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
-#	SignalBus.request_sfx.emit(GameManager.SFXType.PDC_LONG)
-#	for i : int in range(6):
-#		var spread := Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
-#		spawn_shot_vfx(from_pos + spread * 0.4, to_pos + spread, did_hit and i % 2 == 0)
-#		await get_tree().create_timer(0.05).timeout
-#
-#
-#func _spawn_ship_railgun_slug(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
-#	SignalBus.request_sfx.emit(GameManager.SFXType.SYMBOL_CRASH_1)
-#	var beam := Line2D.new()
-#	beam.width = 5.0
-#	beam.default_color = Color(0.45, 0.92, 1.0, 1.0)
-#	beam.z_index = 25
-#	beam.points = PackedVector2Array([from_pos, to_pos])
-#	add_child(beam)
-#
-#	var tween : Tween = create_tween()
-#	tween.set_parallel(true)
-#	tween.tween_property(beam, "width", 0.5, 0.24)
-#	tween.tween_property(beam, "modulate:a", 0.0, 0.24)
-#	tween.chain().tween_callback(beam.queue_free)
-#
-#	if did_hit:
-#		SignalBus.request_sfx.emit(GameManager.SFXType.EXPLOSION)
-#		_spawn_impact_burst(to_pos, true)
-#
-#
-#func _spawn_ship_torpedo(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
-#	SignalBus.request_sfx.emit(GameManager.SFXType.MISSILE)
-#	var missile := Line2D.new()
-#	missile.width = 4.0
-#	missile.default_color = Color(1.0, 0.65, 0.2, 1.0)
-#	missile.z_index = 24
-#	missile.points = PackedVector2Array([from_pos, from_pos])
-#	add_child(missile)
-#
-#	var tween : Tween = create_tween()
-#	tween.tween_method(func(t : float) -> void:
-#		if is_instance_valid(missile):
-#			var head : Vector2 = from_pos.lerp(to_pos, t)
-#			var tail : Vector2 = from_pos.lerp(to_pos, maxf(0.0, t - 0.18))
-#			missile.points = PackedVector2Array([tail, head])
-#	, 0.0, 1.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-#
-#	tween.tween_callback(func() -> void:
-#		if is_instance_valid(missile):
-#			missile.queue_free()
-#		if did_hit:
-#			SignalBus.request_sfx.emit(GameManager.SFXType.EXPLOSION)
-#			_spawn_impact_burst(to_pos, true)
-#			_spawn_impact_burst(to_pos + Vector2(12, -10), true))
+
 	
 func spawn_ship_weapon_vfx(
 	weapon_type : ShipData.ShipWeaponType,
@@ -659,17 +562,7 @@ func spawn_ship_weapon_vfx(
 		return
 
 	var player_origin : Vector2 = _get_ship_weapon_origin(own_ship)
-
-	# Align enemy off-screen muzzle with the top edge of the active camera view
-	var enemy_origin : Vector2 = player_origin + Vector2(0.0, -320.0)
-	if is_instance_valid(own_ship_map_instance):
-		var view_size : Vector2 = get_viewport_rect().size / own_ship_map_instance.camera_2d.zoom
-		var cam_center : Vector2 = own_ship_map_instance.camera_2d.get_screen_center_position()
-		var adv_ratio : float = clampf((phase_manager.nav_advantage if is_instance_valid(phase_manager) else 0.0) / 100.0, -1.0, 1.0)
-		enemy_origin = Vector2(
-			cam_center.x + (adv_ratio * view_size.x * 0.34),
-			cam_center.y - (view_size.y * 0.52)
-		)
+	var enemy_origin : Vector2 = get_enemy_offscreen_world_pos(48.0)
 
 	var start_pos : Vector2 = player_origin if from_player else enemy_origin
 	var end_pos : Vector2 = enemy_origin
@@ -691,6 +584,7 @@ func spawn_ship_weapon_vfx(
 			await _spawn_ship_railgun_slug(start_pos, end_pos, did_hit)
 		ShipData.ShipWeaponType.TORPEDO:
 			await _spawn_ship_torpedo(start_pos, end_pos, did_hit)
+
 
 
 func _spawn_ship_pdc_burst(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
@@ -757,3 +651,121 @@ func get_adjacent_cells(coord : Vector2i) -> Array[CellData]:
 		if cell != null:
 			neighbors.append(cell)
 	return neighbors
+
+func get_enemy_offscreen_world_pos(margin_px : float = 48.0) -> Vector2:
+	var player_origin : Vector2 = _get_ship_weapon_origin(own_ship) if is_instance_valid(own_ship) else Vector2.ZERO
+	var bearing : float = phase_manager.enemy_bearing_rad if is_instance_valid(phase_manager) else -PI * 0.5
+	var dir : Vector2 = Vector2.from_angle(bearing)
+
+	if not is_instance_valid(own_ship_map_instance) or not is_instance_valid(own_ship_map_instance.camera_2d):
+		return player_origin + dir * 360.0
+
+	var view_size : Vector2 = get_viewport_rect().size / own_ship_map_instance.camera_2d.zoom
+	var cam_center : Vector2 = own_ship_map_instance.camera_2d.get_screen_center_position()
+	var half_extents : Vector2 = (view_size * 0.5) + Vector2(margin_px, margin_px)
+
+	# Ray-box intersection from cam_center along `dir` to the viewport perimeter
+	var tx : float = absf(half_extents.x / dir.x) if absf(dir.x) > 0.0001 else INF
+	var ty : float = absf(half_extents.y / dir.y) if absf(dir.y) > 0.0001 else INF
+	return cam_center + dir * minf(tx, ty)
+
+# recycle
+#
+#
+#func _spawn_ship_pdc_burst(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
+#	SignalBus.request_sfx.emit(GameManager.SFXType.PDC_LONG)
+#	for i : int in range(6):
+#		var spread := Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
+#		spawn_shot_vfx(from_pos + spread * 0.4, to_pos + spread, did_hit and i % 2 == 0)
+#		await get_tree().create_timer(0.05).timeout
+#
+#
+#func _spawn_ship_railgun_slug(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
+#	SignalBus.request_sfx.emit(GameManager.SFXType.SYMBOL_CRASH_1)
+#	var beam := Line2D.new()
+#	beam.width = 5.0
+#	beam.default_color = Color(0.45, 0.92, 1.0, 1.0)
+#	beam.z_index = 25
+#	beam.points = PackedVector2Array([from_pos, to_pos])
+#	add_child(beam)
+#
+#	var tween : Tween = create_tween()
+#	tween.set_parallel(true)
+#	tween.tween_property(beam, "width", 0.5, 0.24)
+#	tween.tween_property(beam, "modulate:a", 0.0, 0.24)
+#	tween.chain().tween_callback(beam.queue_free)
+#
+#	if did_hit:
+#		SignalBus.request_sfx.emit(GameManager.SFXType.EXPLOSION)
+#		_spawn_impact_burst(to_pos, true)
+#
+#
+#func _spawn_ship_torpedo(from_pos : Vector2, to_pos : Vector2, did_hit : bool) -> void:
+#	SignalBus.request_sfx.emit(GameManager.SFXType.MISSILE)
+#	var missile := Line2D.new()
+#	missile.width = 4.0
+#	missile.default_color = Color(1.0, 0.65, 0.2, 1.0)
+#	missile.z_index = 24
+#	missile.points = PackedVector2Array([from_pos, from_pos])
+#	add_child(missile)
+#
+#	var tween : Tween = create_tween()
+#	tween.tween_method(func(t : float) -> void:
+#		if is_instance_valid(missile):
+#			var head : Vector2 = from_pos.lerp(to_pos, t)
+#			var tail : Vector2 = from_pos.lerp(to_pos, maxf(0.0, t - 0.18))
+#			missile.points = PackedVector2Array([tail, head])
+#	, 0.0, 1.0, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+#
+#	tween.tween_callback(func() -> void:
+#		if is_instance_valid(missile):
+#			missile.queue_free()
+#		if did_hit:
+#			SignalBus.request_sfx.emit(GameManager.SFXType.EXPLOSION)
+#			_spawn_impact_burst(to_pos, true)
+#			_spawn_impact_burst(to_pos + Vector2(12, -10), true))
+	#_camera_tween = create_tween()
+	#_camera_tween.tween_property(camera, "global_position", target_pos, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+#func cancel_camera_focus() -> void:
+#	if is_instance_valid(_camera_tween):
+#		_camera_tween.kill()
+
+# Add to MatchManager.gd
+
+#func spawn_ship_weapon_vfx(
+#	weapon_type : ShipData.ShipWeaponType,
+#	from_player : bool,
+#	target_cell : CellData,
+#	did_hit : bool
+#) -> void:
+#	if not is_instance_valid(own_ship):
+#		return
+#
+#	# Resolve origin on own_ship's Weapons Station (or ship center)
+#	var player_origin : Vector2 = _get_ship_weapon_origin(own_ship)
+#	# Enemy ship sits off-screen above the player's ship during System Phase
+#	var enemy_origin : Vector2 = player_origin + Vector2(randf_range(-180.0, 180.0), -650.0)
+#
+#	var start_pos : Vector2 = player_origin if from_player else enemy_origin
+#	var end_pos : Vector2 = enemy_origin
+#
+#	if not from_player:
+#		if target_cell != null:
+#			end_pos = world_to_local_pos(target_cell.world_coords)
+#		else:
+#			end_pos = player_origin + Vector2(randf_range(-96.0, 96.0), randf_range(-96.0, 96.0))
+#
+#	if not did_hit:
+#		var miss_dir : Vector2 = (end_pos - start_pos).normalized().rotated(PI * 0.5)
+#		end_pos += miss_dir * randf_range(75.0, 140.0) * (-1.0 if randf() < 0.5 else 1.0)
+#
+#	match weapon_type:
+#		ShipData.ShipWeaponType.PDC:
+#			_spawn_ship_pdc_burst(start_pos, end_pos, did_hit)
+#		ShipData.ShipWeaponType.RAILGUN:
+#			_spawn_ship_railgun_slug(start_pos, end_pos, did_hit)
+#		ShipData.ShipWeaponType.TORPEDO:
+#			_spawn_ship_torpedo(start_pos, end_pos, did_hit)
+#
+#

@@ -1,6 +1,9 @@
 extends RefCounted
 class_name CrewData
 
+
+
+
 enum CrewState {
 	IDLE,
 	RESTRAINED,
@@ -37,10 +40,12 @@ const STATION_TO_CREW_STATE : Dictionary[CellData.CellType, CrewData.CrewState] 
 	CellData.CellType.HELM_STATION: CrewData.CrewState.HELM,
 	CellData.CellType.AUX_SEAT: CrewData.CrewState.RESTRAINED,
 }
+
 static func _crew_state_from_station(station : CellData.CellType) -> CrewState:
 	if not STATION_TO_CREW_STATE.has(station):
 		return CrewState.IDLE
 	return STATION_TO_CREW_STATE[station]
+
 
 static func is_restrained_state(state : CrewState) -> bool:
 	return state in [
@@ -180,6 +185,20 @@ var stats : Dictionary[GameData.StatType, float] = {
 	GameData.StatType.HELMESMANSHIP: 0.0, # navigaion advantage (combined with power to engines)
 	GameData.StatType.SHIP_WEAPONS: 0.0, # ship weapons effectiveness
 }
+
+const SYSTEM_TO_SKILL_TYPE : Dictionary[ShipData.SystemType, GameData.StatType] = {
+	ShipData.SystemType.GENERATOR	:	GameData.StatType.GENERATORS,
+	ShipData.SystemType.SENSORS	:	GameData.StatType.SENSORS,
+	ShipData.SystemType.HELM	:	GameData.StatType.HELMESMANSHIP,
+	ShipData.SystemType.WEAPONS	:	GameData.StatType.SHIP_WEAPONS,
+}
+
+func get_operator_skill_for_system(sys : ShipData.SystemType) -> float:
+	if not SYSTEM_TO_SKILL_TYPE.has(sys):
+		return 0.0
+	var skill_type : GameData.StatType = SYSTEM_TO_SKILL_TYPE[sys]
+	return stats[skill_type]
+
 var crew_name : String = ""
 var id : String = ""
 var portrait_index : int = 0

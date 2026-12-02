@@ -22,7 +22,11 @@ signal request_overlay(overlay_type : UIManager.OverlayType, context : Dictionar
 signal request_free_overlay(overlay_type : UIManager.OverlayType)
 signal request_sfx(sfx_type : GameManager.SFXType)
 signal inventory_changed(current_profile : Dictionary)
-signal request_equip(crew_data : CrewData, item_type : GameData.ItemType, is_player : bool)
+signal request_equip(
+	crew_data : CrewData, 
+	item_type : GameData.ItemType, 
+	is_player : bool
+)
 signal select_crew(crew_data : CrewData)
 signal prep_crew_reposition(crew_data : CrewData, target_coords : Vector2i)
 signal prep_crew_position_changed
@@ -41,6 +45,32 @@ signal debug_lose
 signal debug_win
 signal request_save_profile
 
+signal tactical_kinematics_updated(
+	enemy_bearing_rad : float, 
+	nav_advantage : float, 
+	radar_norm_pos : Vector2
+)
+signal star_maneuver_updated(
+	active : bool, 
+	turn_angle_rad : float, 
+	speed_mult : float
+)
+signal star_impulse_requested(push_dir : Vector2, magnitude : float)
+signal radar_volley_fired(
+	weapon_type : ShipData.ShipWeaponType, 
+	from_player : bool, 
+	target_norm_pos : Vector2, 
+	did_hit : bool
+)
+signal radar_torpedoes_updated(torpedoes : Array[Dictionary])
+signal weapon_cooldown_updated(
+	own_progress : float,
+	own_ready : bool,
+	enemy_progress : float,
+	enemy_ready : bool,
+	enemy_weapon : ShipData.ShipWeaponType
+)
+signal request_boarding_withdraw
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -82,3 +112,10 @@ func _init_signals() -> void:
 	debug_lose.emit()
 	debug_win.emit()        
 	request_save_profile.emit()  
+	tactical_kinematics_updated.emit(0.0, 0.0, Vector2.ZERO, Vector2i.ZERO)
+	star_maneuver_updated.emit(false, 0.0, 0.0)
+	star_impulse_requested.emit(Vector2.ZERO, 0.0)
+	radar_volley_fired.emit(ShipData.ShipWeaponType.PDC, false, Vector2.ZERO, false)
+	radar_torpedoes_updated.emit([])
+	weapon_cooldown_updated.emit(0.0, false, 0.0, false, ShipData.ShipWeaponType.PDC)
+	request_boarding_withdraw.emit()

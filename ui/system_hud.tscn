@@ -8,6 +8,16 @@
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="6_3n0j5"]
 [ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="7_d1mij"]
 
+[sub_resource type="Gradient" id="Gradient_d1mij"]
+offsets = PackedFloat32Array(0, 0.9101124, 0.9513109, 1)
+colors = PackedColorArray(0, 0, 0, 1, 0.9101124, 0.9101124, 0.9101124, 1, 0.9529412, 0.16862746, 0, 0.5411765, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_d88hm"]
+gradient = SubResource("Gradient_d1mij")
+fill = 1
+fill_from = Vector2(0.51282054, 0.49287748)
+fill_to = Vector2(0.8717949, 0.17663817)
+
 [node name="SystemHud" type="Control" unique_id=688471067]
 layout_mode = 3
 anchors_preset = 15
@@ -60,6 +70,7 @@ size_flags_vertical = 3
 size_flags_stretch_ratio = 3.0
 
 [node name="TacticalRadar" type="Control" parent="RightSidebar/PanelContainer/VBoxContainer" unique_id=708792774]
+custom_minimum_size = Vector2(128, 128)
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("5_665yc")
@@ -96,10 +107,29 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="EnemyBorderIndicator" type="TextureRect" parent="." unique_id=118004679]
-z_index = 1
+self_modulate = Color(1, 1, 1, 0.69803923)
+z_index = 2
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
 texture = ExtResource("7_d1mij")
 expand_mode = 1
 stretch_mode = 5
+flip_v = true
+
+[node name="TextureRect" type="TextureRect" parent="EnemyBorderIndicator" unique_id=1803789462]
+self_modulate = Color(1, 1, 1, 0.47058824)
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = SubResource("GradientTexture2D_d88hm")

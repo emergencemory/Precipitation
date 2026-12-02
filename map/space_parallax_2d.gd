@@ -6,7 +6,10 @@ const TILE_SIZE := Vector2(2048.0, 2048.0)
 var stars : Array[Dictionary] = []
 var resolving_maneuvers : bool = false
 var current_speed_mult : float = 1.0
-var swirl_angle : float = 0.0
+var _target_speed_mult : float = 1.0
+var _turn_twist_rad : float = 0.0
+var _impulse_vel : Vector2 = Vector2.ZERO
+
 
 func _ready() -> void:
 	scroll_scale = Vector2(0.5, 0.5)
@@ -17,44 +20,66 @@ func _ready() -> void:
 	for i : int in range(110):
 		stars.append({
 			"pos": Vector2(randf() * TILE_SIZE.x, randf() * TILE_SIZE.y),
-			"speed": randf_range(14.0, 48.0),
+			"speed": randf_range(18.0, 54.0),
 			"size": randf_range(1.0, 2.6),
 			"alpha": randf_range(0.45, 0.95),
 		})
+	SignalBus.star_maneuver_updated.connect(_on_star_maneuver_updated)
+	SignalBus.star_impulse_requested.connect(apply_impulse)
+
 
 func set_maneuver_resolution(active : bool) -> void:
 	resolving_maneuvers = active
+	if not active:
+		_target_speed_mult = 1.0
+		_turn_twist_rad = 0.0
+
+
+func apply_impulse(push_dir : Vector2, magnitude : float) -> void:
+	if push_dir.length_squared() > 0.001:
+		_impulse_vel += push_dir.normalized() * magnitude
+
 
 func _process(delta : float) -> void:
-	var target_speed : float = 28.0 if resolving_maneuvers else 1.0
-	current_speed_mult = lerpf(current_speed_mult, target_speed, delta * 4.5)
+	current_speed_mult = lerpf(current_speed_mult, _target_speed_mult, clampf(delta * 5.0, 0.0, 1.0))
+	if not resolving_maneuvers:
+		_turn_twist_rad = lerpf(_turn_twist_rad, 0.0, clampf(delta * 4.5, 0.0, 1.0))
 
-	if resolving_maneuvers:
-		swirl_angle += delta * 3.4
-	else:
-		swirl_angle = lerpf(swirl_angle, 0.0, delta * 3.0)
+	# Decay any one-time recoil / impact / thrust surge impulse smoothly back to cruising
+	_impulse_vel = _impulse_vel.move_toward(Vector2.ZERO, 420.0 * delta)
 
-	var drift_dir := Vector2(-1.0, sin(swirl_angle) * 0.45).normalized()
+	# Ship faces RIGHT (+X), so forward cruising drifts stars LEFT (-X) twisted by maneuver turns
+	var cruise_dir : Vector2 = Vector2.LEFT.rotated(_turn_twist_rad)
 
 	for star : Dictionary in stars:
 		var pos : Vector2 = star["pos"]
-		pos += drift_dir * float(star["speed"]) * current_speed_mult * delta
-		# Wrap cleanly within TILE_SIZE so Parallax2D.repeat_size tiles seamlessly
+		var base_vel : Vector2 = cruise_dir * float(star["speed"]) * current_speed_mult
+		pos += (base_vel + _impulse_vel) * delta
 		pos.x = fposmod(pos.x, TILE_SIZE.x)
 		pos.y = fposmod(pos.y, TILE_SIZE.y)
 		star["pos"] = pos
 
 	queue_redraw()
 
+
 func _draw() -> void:
-	var streak_len : float = maxf(0.0, (current_speed_mult - 2.0) * 2.4)
-	var drift_dir := Vector2(-1.0, sin(swirl_angle) * 0.45).normalized()
+	var cruise_vel : Vector2 = Vector2.LEFT.rotated(_turn_twist_rad) * (36.0 * current_speed_mult)
+	var net_vel : Vector2 = cruise_vel + _impulse_vel
+	var net_speed : float = net_vel.length()
+	var streak_dir : Vector2 = net_vel.normalized() if net_speed > 0.01 else Vector2.LEFT
+	var streak_len : float = maxf(0.0, (net_speed - 65.0) * 0.14)
 
 	for star : Dictionary in stars:
 		var pos : Vector2 = star["pos"]
 		var sz : float = star["size"]
 		var col := Color(0.85, 0.92, 1.0, float(star["alpha"]))
-		if streak_len > 1.0:
-			draw_line(pos, pos - drift_dir * streak_len * (sz * 0.7), col, sz)
+		if streak_len > 1.5:
+			draw_line(pos, pos - streak_dir * streak_len * (sz * 0.7), col, sz)
 		else:
 			draw_circle(pos, sz, col)
+
+
+func _on_star_maneuver_updated(active : bool, turn_angle_rad : float, speed_mult : float) -> void:
+	resolving_maneuvers = active
+	_turn_twist_rad = turn_angle_rad
+	_target_speed_mult = speed_mult
