@@ -77,19 +77,20 @@ var debug_fps_label : Label = null
 var message_log : String = ""
 
 func _ready() -> void:
-	var err : Error = Error.OK
-	err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
-	if not err == Error.OK and OS.is_debug_build():
+	var _err : Error = Error.OK
+	_err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
+	if not _err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect add_to_log signal.")
-	err = SignalBus.request_overlay.connect(_on_request_overlay) as Error
-	if not err == Error.OK and OS.is_debug_build():
+	_err = SignalBus.request_overlay.connect(_on_request_overlay) as Error
+	if not _err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request overlay signal.")
-	err = SignalBus.request_free_overlay.connect(_on_request_free_overlay) as Error
-	if not err == Error.OK and OS.is_debug_build():
+	_err = SignalBus.request_free_overlay.connect(_on_request_free_overlay) as Error
+	if not _err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request_free_overlay signal.")
-	err = SignalBus.request_resume.connect(_on_request_resume) as Error
-	if not err == Error.OK and OS.is_debug_build():
+	_err = SignalBus.request_resume.connect(_on_request_resume) as Error
+	if not _err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request resume signal.")
+	_err = SignalBus.back_pressed.connect(_on_back_pressed) as Error
 	if OS.is_debug_build():
 		debug_fps_label = Label.new()
 		add_child(debug_fps_label)
@@ -117,11 +118,14 @@ func _process(_delta : float) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("back"):
-		if current_ui_state == UIState.MENU:
-			var visible_overlay : bool = _free_visible_overlays()
-			if visible_overlay:
-				return
-		_on_request_resume()
+		_on_back_pressed()
+
+func _on_back_pressed() -> void:
+	if current_ui_state == UIState.MENU:
+		var visible_overlay : bool = _free_visible_overlays()
+		if visible_overlay:
+			return
+	_on_request_resume()
 
 func _on_request_resume() -> void:
 	_on_request_ui_state(fallback_ui_state, {})

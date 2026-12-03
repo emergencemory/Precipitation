@@ -4,7 +4,7 @@ class_name SystemHUD
 const PULSE_MODIFIER : float = 0.5
 
 @onready var crew_container: CrewContainer = $CrewContainer
-
+@onready var menu_button: Button = $TopBar/MenuButton
 @onready var radar: Radar = $RightSidebar/PanelContainer/VBoxContainer/TacticalRadar
 @onready var own_status_label: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/OwnShipStatus
 @onready var enemy_status_label: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/EnemyShipStatus
@@ -28,7 +28,7 @@ func _ready() -> void:
 	var _err : Error = OK
 	_err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
 	_err = SignalBus.weapon_cooldown_updated.connect(_on_weapon_cooldown_updated) as Error
-
+	_err = menu_button.pressed.connect(_on_menu_button_pressed) as Error
 
 func _on_weapon_cooldown_updated(
 	own_progress : float,
@@ -222,3 +222,6 @@ func _get_system_operator_tag(ship : ShipData, sys : ShipData.SystemType, hp : i
 func _on_add_to_log(entry : String) -> void:
 	combat_log.append_text(entry + "\n")
 	_refresh_ship_status()
+
+func _on_menu_button_pressed() -> void:
+	SignalBus.back_pressed.emit()

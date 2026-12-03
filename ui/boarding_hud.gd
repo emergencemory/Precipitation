@@ -8,6 +8,8 @@ class_name BoardingHud
 @onready var objective_label: Label = $ObjectiveMarker/Label
 @onready var combat_log: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/CombatLog
 @onready var withdraw_button: Button = $RightSidebar/PanelContainer/VBoxContainer/WithDrawButton
+@onready var menu_button: Button = $TopBar/MenuButton
+
 var match_manager : MatchManager = null
 var phase_manager : PhaseManager = null
 var objective_world_pos : Vector2 = Vector2.ZERO
@@ -19,6 +21,7 @@ func _ready() -> void:
 	_err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
 	_err = SignalBus.request_overlay.connect(_check_can_withdraw) as Error
 	_err = withdraw_button.pressed.connect(_on_withdraw_button_pressed) as Error
+	_err = menu_button.pressed.connect(_on_menu_button_pressed) as Error
 	
 
 func initialize(context : Dictionary) -> void:
@@ -98,3 +101,6 @@ func _check_can_withdraw(overlay_type : UIManager.OverlayType, _context : Dictio
 
 func _on_withdraw_button_pressed() -> void:
 	SignalBus.request_boarding_withdraw.emit()
+
+func _on_menu_button_pressed() -> void:
+	SignalBus.back_pressed.emit()

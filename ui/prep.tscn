@@ -119,3 +119,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_h662m")
 layout_mode = 2
 size_flags_horizontal = 4
 text = "Accept"
+
+[node name="TopBar" type="MarginContainer" parent="." unique_id=956287018]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MenuButton" type="Button" parent="TopBar" unique_id=832138483]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 2
+size_flags_stretch_ratio = 3.0
+text = "Menu"

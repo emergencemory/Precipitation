@@ -2,19 +2,18 @@ extends MarginContainer
 class_name Prep
 
 
-
+@onready var menu_button: Button = $TopBar/MenuButton
 @onready var accept_button: Button = $DialogueBox/PanelContainer/VBoxContainer/AcceptButton
 @onready var prep_crew: CrewContainer = $MarginContainer/PrepCrew
 @onready var prep_stash: PrepStash = $MarginContainer/PrepStash
 @onready var prep_station: PrepStation = $PrepStation
 func _ready() -> void:
-	var err : Error = Error.OK
-	err = accept_button.pressed.connect(_on_accept_button_pressed) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("Prep failed to connect accept button signal")
-	err = SignalBus.toggle_proceed_button_disable.connect(_on_toggle_proceed_button_disable) as Error
-	if not err == Error.OK and OS.is_debug_build():
-		printerr("Prep failed to connect toggle proceed button disable signal")
+	var _err : Error = Error.OK
+	_err = accept_button.pressed.connect(_on_accept_button_pressed) as Error
+	_err = menu_button.pressed.connect(_on_menu_button_pressed) as Error
+	_err = SignalBus.toggle_proceed_button_disable.connect(_on_toggle_proceed_button_disable) as Error
+
+	
 
 func _on_accept_button_pressed() -> void:
 	SignalBus.request_accept_prep.emit()
@@ -40,3 +39,6 @@ func initialize(context : Dictionary) -> void:
 
 func _on_toggle_proceed_button_disable(disable : bool) -> void:
 	accept_button.disabled = disable
+
+func _on_menu_button_pressed() -> void:
+	SignalBus.back_pressed.emit()

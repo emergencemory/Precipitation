@@ -73,6 +73,7 @@ signal weapon_cooldown_updated(
 signal request_boarding_withdraw
 signal request_buy_item(item_type : GameData.ItemType)
 signal request_reroll_crew(crew_data : CrewData)
+signal back_pressed
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -123,3 +124,4 @@ func _init_signals() -> void:
 	request_boarding_withdraw.emit()
 	request_buy_item.emit(GameData.ItemType.NO_ITEM)
 	request_reroll_crew.emit(null)
+	back_pressed.emit()
