@@ -49,40 +49,44 @@ func _on_weapon_cooldown_updated(
 
 func initialize(context : Dictionary) -> void:
 	_unbind_crew_signals()
-
-	var current_profile : Dictionary = context.get("profile_data", {})
-	if OS.is_debug_build():
-		print("System hud init with ship: ", current_profile.get("ship_name", "Invalid"))
-	if is_instance_valid(crew_container):
-		crew_container.initialize(current_profile, MatchManager.MatchState.SYSTEM_PHASE)
-	elif OS.is_debug_build():
-		printerr("System hud initialized without a crew container")
-	# Add inside SystemHUD.initialize(context : Dictionary) right before _refresh_ship_status():
 	if is_instance_valid(combat_log) and context.has("message_log"):
 		combat_log.text = str(context["message_log"])
-	if is_instance_valid(context.get("own_ship", null)):
-		own_ship = context["own_ship"]
-	elif OS.is_debug_build():
-		printerr("Ivalid own ship context: ", context)
-	if is_instance_valid(context.get("other_ship", null)):
-		other_ship = context["other_ship"]
-	elif OS.is_debug_build():
-		printerr("Ivalid other ship context: ", context)
-	if is_instance_valid(context.get("phase_manager", null)):
-		phase_manager = context["phase_manager"]
-	elif OS.is_debug_build():
-		printerr("Ivalid own phase mgr context: ", context)
 
-	# Bind state_changed on all crew (from context arrays if provided, otherwise from ship cells)
-	var own_crew_list : Array = context.get("own_crew", [])
-	var other_crew_list : Array = context.get("other_crew", [])
-	if own_crew_list.is_empty() and own_ship != null:
-		own_crew_list = _collect_crew_from_ship(own_ship)
-	if other_crew_list.is_empty() and other_ship != null:
-		other_crew_list = _collect_crew_from_ship(other_ship)
+	var current_profile : Dictionary = context.get("profile_data", context)
+	if current_profile.has("ship_name"):
 
-	_bind_crew_list(own_crew_list)
-	_bind_crew_list(other_crew_list)
+		if is_instance_valid(crew_container):
+			crew_container.initialize(current_profile, MatchManager.MatchState.SYSTEM_PHASE)
+		elif OS.is_debug_build():
+			printerr("System hud initialized without a crew container")
+	# Add inside SystemHUD.initialize(context : Dictionary) right before _refresh_ship_status():
+	if context.has("own_ship"):
+		if is_instance_valid(context.get("own_ship", null)):
+			own_ship = context["own_ship"]
+		elif OS.is_debug_build():
+			printerr("Invalid own ship context: ", context)
+	if context.has("other_ship"):
+		if is_instance_valid(context.get("other_ship", null)):
+			other_ship = context["other_ship"]
+		elif OS.is_debug_build():
+			printerr("Invalid other ship context: ", context)
+	if context.has("phase_manager"):
+		if is_instance_valid(context.get("phase_manager", null)):
+			phase_manager = context["phase_manager"]
+		elif OS.is_debug_build():
+			printerr("Invalid own phase mgr context: ", context)
+	if context.has("own_crew"):
+		var own_crew_list : Array = context.get("own_crew", [])
+		if own_crew_list.is_empty() and own_ship != null:
+			own_crew_list = _collect_crew_from_ship(own_ship)
+			_bind_crew_list(own_crew_list)
+
+	if context.has("other_crew"):
+		var other_crew_list : Array = context.get("other_crew", [])
+
+		if other_crew_list.is_empty() and other_ship != null:
+			other_crew_list = _collect_crew_from_ship(other_ship)
+			_bind_crew_list(other_crew_list)
 
 	_refresh_ship_status()
 	_update_enemy_indicator()

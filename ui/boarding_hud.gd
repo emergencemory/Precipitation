@@ -22,19 +22,23 @@ func _ready() -> void:
 	
 #TODO fill in various fields and displays
 func initialize(context : Dictionary) -> void:
-	var current_profile : Dictionary = context.get("profile_data", {})
-	if OS.is_debug_build():
-		print("Boarding hud init with ship: ", current_profile.get("ship_name", "Invalid"))
-	if is_instance_valid(crew_container):
-		crew_container.initialize(current_profile, MatchManager.MatchState.BOARDING_PHASE)
-	elif OS.is_debug_build():
-		printerr("Boarding hud initialized without a crew container")
-#TODO hook up phase manager / turn manager signals
-#TODO send out signals affecting game state
+	var current_profile : Dictionary = context.get("profile_data", context)
+	if current_profile.has("ship_name"):
+		if is_instance_valid(crew_container):
+			crew_container.initialize(current_profile, MatchManager.MatchState.BOARDING_PHASE)
+		elif OS.is_debug_build():
+			printerr("Boarding hud initialized without a crew container")
+	if context.has("match_manager"):
+		if is_instance_valid(context.get("match_manager", null)):
+			match_manager = context.get("match_manager", null)
+		elif OS.is_debug_build():
+			printerr("Invalid own match mgr context: ", context)
+	if context.has("phase_manager"):
+		if is_instance_valid(context.get("phase_manager", null)):
+			phase_manager = context["phase_manager"]
+		elif OS.is_debug_build():
+			printerr("Invalid own phase mgr context: ", context)
 
-#TODO show ship vs ship status and combat log
-	match_manager = context.get("match_manager", null)
-	phase_manager = context.get("phase_manager", null)
 	_locate_objective()
 	_refresh_turns_label()
 
