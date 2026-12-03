@@ -71,13 +71,21 @@ func _draw() -> void:
 	draw_line(center, center + Vector2.from_angle(up_angle - BOW_CONE_HALF_ANGLE_RAD) * max_r, Color(0.35, 0.90, 1.0, 0.45), 1.5)
 	draw_line(center, center + Vector2.from_angle(up_angle + BOW_CONE_HALF_ANGLE_RAD) * max_r, Color(0.35, 0.90, 1.0, 0.45), 1.5)
 
-	# 3. Nav Advantage readout at top of radar screen
+# 3. Range Band & Nav Advantage readout at top of radar screen
 	var adv_int : int = roundi(nav_advantage)
 	var adv_sign : String = "+" if adv_int > 0 else ""
+	var band_str : String = ShipData.RangeBand.keys()[range_band]
 	var adv_color : Color = Color(0.4, 1.0, 0.65) if adv_int > 5 else (Color(1.0, 0.42, 0.42) if adv_int < -5 else Color(0.85, 0.92, 0.95))
 	if font != null:
-		draw_string(font, Vector2(0.0, 13.0), "ADV %s%d" % [adv_sign, adv_int], HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, adv_color)
-
+		draw_string(
+			font,
+			Vector2(0.0, 13.0),
+			"%s  •  ADV %s%d" % [band_str, adv_sign, adv_int],
+			HORIZONTAL_ALIGNMENT_CENTER,
+			size.x,
+			11,
+			adv_color
+		)
 	# 4. Player ship fixed in center
 	draw_circle(center, 4.5, Color(0.3, 0.75, 1.0, 1.0))
 

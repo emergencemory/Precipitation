@@ -24,9 +24,11 @@ var dim_overlay : bool = true
 var _own_weap_status : String = "[NONE SELECTED]"
 var _enemy_weap_status : String = "[NONE SELECTED]"
 
+
+
 func _ready() -> void:
 	var _err : Error = OK
-	_err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
+	_err = SignalBus.log_entry_appended.connect(func(_e : String, _r : bool) -> void: _refresh_ship_status())
 	_err = SignalBus.weapon_cooldown_updated.connect(_on_weapon_cooldown_updated) as Error
 	_err = menu_button.pressed.connect(_on_menu_button_pressed) as Error
 
@@ -49,8 +51,9 @@ func _on_weapon_cooldown_updated(
 
 func initialize(context : Dictionary) -> void:
 	_unbind_crew_signals()
-	if is_instance_valid(combat_log) and context.has("message_log"):
-		combat_log.text = str(context["message_log"])
+
+	if is_instance_valid(combat_log):
+		combat_log.initialize(context)
 
 	var current_profile : Dictionary = context.get("profile_data", context)
 	if current_profile.has("ship_name"):
@@ -79,14 +82,14 @@ func initialize(context : Dictionary) -> void:
 		var own_crew_list : Array = context.get("own_crew", [])
 		if own_crew_list.is_empty() and own_ship != null:
 			own_crew_list = _collect_crew_from_ship(own_ship)
-			_bind_crew_list(own_crew_list)
+		_bind_crew_list(own_crew_list)
 
 	if context.has("other_crew"):
 		var other_crew_list : Array = context.get("other_crew", [])
 
 		if other_crew_list.is_empty() and other_ship != null:
 			other_crew_list = _collect_crew_from_ship(other_ship)
-			_bind_crew_list(other_crew_list)
+		_bind_crew_list(other_crew_list)
 
 	_refresh_ship_status()
 	_update_enemy_indicator()
@@ -218,10 +221,6 @@ func _get_system_operator_tag(ship : ShipData, sys : ShipData.SystemType, hp : i
 
 	return "[color=#ffaa44][Unmanned][/color]"
 
-
-func _on_add_to_log(entry : String) -> void:
-	combat_log.append_text(entry + "\n")
-	_refresh_ship_status()
 
 func _on_menu_button_pressed() -> void:
 	SignalBus.back_pressed.emit()

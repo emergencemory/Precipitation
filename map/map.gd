@@ -5,19 +5,61 @@ const ZOOM_IN_MAGNITUDE : float = 1.1
 const ZOOM_OUT_MAGNITUDE : float = 0.9
 const DRAG_THRESHOLD_PX : float = 6.0
 
-#@onready var grid_container: GridContainer = $GridContainer
-@onready var floor_layer: TileMapLayer = $Floor
-@onready var space_parallax : SpaceParallax = $SpaceParallax
-@onready var camera_2d: Camera2D = $Camera2D
+# Station overlay tuning
+const OVERLAY_Z_INDEX : int = 8
+const PULSE_SPEED_NORMAL : float = 2.6
+const PULSE_SPEED_CRITICAL : float = 5.2
+const ALPHA_UNOCCUPIED_MIN : float = 0.22
+const ALPHA_UNOCCUPIED_MAX : float = 0.52
+const ALPHA_OCCUPIED : float = 0.10
 
+const COLOR_HEALTHY : Color = Color(0.19, 0.71, 0.45)    # 100% HP: Muted green
+const COLOR_DAMAGED : Color = Color(0.88, 0.62, 0.24)    #  50% HP: Weathered amber
+const COLOR_CRITICAL : Color = Color(0.86, 0.28, 0.18)   #   1% HP: Rust red
+const COLOR_DESTROYED : Color = Color(0.55, 0.14, 0.14)  #   0% HP: Dead crimson
+
+## Optional custom pixel-art textures (16x16 white silhouettes recommended).
+const SYSTEM_ICONS : Dictionary[ShipData.SystemType, Texture2D] = {
+	ShipData.SystemType.SENSORS: UIManager.SENSOR_ICON,
+	ShipData.SystemType.GENERATOR: UIManager.GENERATOR_ICON,
+	ShipData.SystemType.HELM: UIManager.PILOT_ICON,
+	ShipData.SystemType.WEAPONS: UIManager.CROSSHAIR_ICON,
+}
+
+
+## If left empty, clean procedural silhouettes are generated automatically.
+@export_group("Station Icons")
+@export var helm_icon : Texture2D
+@export var sensors_icon : Texture2D
+@export var weapons_icon : Texture2D
+@export var generators_icon : Texture2D
+
+@onready var floor_layer : TileMapLayer = $Floor
+@onready var space_parallax : SpaceParallax = $SpaceParallax
+@onready var camera_2d : Camera2D = $Camera2D
 
 var ship_data_ref : ShipData = null
 var _drag_button_down : bool = false
 var _is_dragging : bool = false
 var _drag_distance : float = 0.0
 
+var _station_overlay_root : Node2D = null
+var _station_markers : Array[Dictionary] = [] # { "sprite": Sprite2D, "cell": CellData, "sys_type": ShipData.SystemType }
+var _fallback_icons : Dictionary = {}
+var _pulse_time : float = 0.0
+var _overlays_enabled : bool = true
+
+
 func _ready() -> void:
 	SignalBus.request_zoom.connect(_on_request_zoom)
+	SignalBus.log_entry_appended.connect(func(_e : String, _r : bool) -> void: _rebuild_station_markers())
+
+	_station_overlay_root = Node2D.new()
+	_station_overlay_root.name = "StationOverlayRoot"
+	_station_overlay_root.z_index = OVERLAY_Z_INDEX
+	add_child(_station_overlay_root)
+
+	_build_fallback_icons()
 
 
 func initialize(ship_data : ShipData = null) -> void:
@@ -26,17 +68,212 @@ func initialize(ship_data : ShipData = null) -> void:
 			printerr("Map initialize called with no ship data.")
 		return
 	ship_data_ref = ship_data
+	_rebuild_station_markers()
 	if OS.is_debug_build():
-			print("Map initialized with ship data.")
+		print("Map initialized with ship data.")
+
+
+func set_station_overlays_visible(active : bool) -> void:
+	_overlays_enabled = active
+	if is_instance_valid(_station_overlay_root):
+		_station_overlay_root.visible = active
+
+
+func _process(delta : float) -> void:
+	if not visible or not _overlays_enabled or ship_data_ref == null or _station_markers.is_empty():
+		return
+
+	_pulse_time += delta
+
+	for entry : Dictionary in _station_markers:
+		var sprite : Sprite2D = entry["sprite"]
+		var cell : CellData = entry["cell"]
+		var sys_type : ShipData.SystemType = entry["sys_type"]
+
+		if not is_instance_valid(sprite) or cell == null:
+			continue
+
+		var hp : float = float(ship_data_ref.system_hp.get(sys_type, 100.0))
+		var base_color : Color = _get_condition_color(hp)
+		var is_occupied : bool = cell.crew_member != null and CrewData.is_restrained_state(cell.crew_member.current_state)
+		var is_critical : bool = hp > 0.0 and hp < 30.0
+
+		var target_alpha : float = ALPHA_OCCUPIED * pow((ShipData.MAX_SYSTEM_HP / hp), (2.0))
+		var scale_pulse : float = 1.0
+
+		if not is_occupied:
+			var freq : float = PULSE_SPEED_CRITICAL if is_critical else PULSE_SPEED_NORMAL
+			var wave : float = 0.5 + 0.5 * sin(_pulse_time * freq)
+			target_alpha = lerpf(ALPHA_UNOCCUPIED_MIN, ALPHA_UNOCCUPIED_MAX * pow((ShipData.MAX_SYSTEM_HP / hp), (2.0)), wave)
+			scale_pulse = lerpf(0.95, 1.24, wave)
+
+		base_color.a = target_alpha  
+		sprite.modulate = base_color
+		sprite.scale = Vector2(1.0, 1.0) * scale_pulse
+
+
+func _rebuild_station_markers() -> void:
+	for entry : Dictionary in _station_markers:
+		var old_sprite : Sprite2D = entry.get("sprite", null)
+		if is_instance_valid(old_sprite):
+			old_sprite.queue_free()
+	_station_markers.clear()
+
+	if ship_data_ref == null or not is_instance_valid(_station_overlay_root) or not _overlays_enabled:
+		return
+
+	#var ref_layer : TileMapLayer = floor_layer if is_instance_valid(floor_layer) else self
+
+	for cell : CellData in _extract_ship_cells(ship_data_ref):
+		if cell == null or not ShipData.CELL_TO_SYSTEM_TYPE.has(cell.cell_type):
+			continue
+
+		var sys_type : ShipData.SystemType = ShipData.CELL_TO_SYSTEM_TYPE[cell.cell_type]
+		var tex : Texture2D = _get_icon_for_system(sys_type)
+		if tex == null:
+			continue
+
+		var marker : Sprite2D = Sprite2D.new()
+		marker.texture = tex
+		marker.centered = true
+		marker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		marker.position = map_to_local(cell.world_coords)
+		_station_overlay_root.add_child(marker)
+
+		_station_markers.append({
+			"sprite": marker,
+			"cell": cell,
+			"sys_type": sys_type,
+		})
+
+
+func _extract_ship_cells(ship_data : ShipData) -> Array:
+	# Supports Dictionary (Vector2i -> CellData) or Array[CellData] on ShipData
+	for prop : String in ["cells", "ship_cells", "grid"]:
+		var raw : Variant = ship_data.get(prop)
+		if raw is Dictionary:
+			return (raw as Dictionary).values()
+		if raw is Array:
+			return raw
+	return []
+
+
+func _get_condition_color(hp : float) -> Color:
+	if hp <= 0.0:
+		return COLOR_DESTROYED
+	var hp_ratio : float = clampf(hp / ShipData.MAX_SYSTEM_HP, 0.0, 1.0)
+	if hp_ratio >= 0.5:
+		return COLOR_DAMAGED.lerp(COLOR_HEALTHY, (hp_ratio - 0.5) * 2.0)
+	return COLOR_CRITICAL.lerp(COLOR_DAMAGED, hp_ratio * 2.0)
+
+
+func _get_icon_for_system(sys_type : ShipData.SystemType) -> Texture2D:
+	if SYSTEM_ICONS.has(sys_type):
+		return SYSTEM_ICONS[sys_type]
+	return null
+
+
+func _on_match_state_changed(new_state : MatchManager.MatchState) -> void:
+	match new_state:
+		MatchManager.MatchState.SYSTEM_PHASE:
+			set_station_overlays_visible(true)
+		_:
+			set_station_overlays_visible(false)
+
+
+func _build_fallback_icons() -> void:
+	# 16x16 white pixel silhouettes so modulate tints them cleanly
+	_fallback_icons[ShipData.SystemType.HELM] = _rasterize_pattern([
+		".......XX.......",
+		"......XXXX......",
+		".....XX..XX.....",
+		"....XX....XX....",
+		"...XX..XX..XX...",
+		"..XX..XXXX..XX..",
+		".XX..XX..XX..XX.",
+		"XX..XX....XX..XX",
+		"XX..XX....XX..XX",
+		".XX..XX..XX..XX.",
+		"..XX..XXXX..XX..",
+		"...XX..XX..XX...",
+		"....XX....XX....",
+		".....XX..XX.....",
+		"......XXXX......",
+		".......XX.......",
+	])
+	_fallback_icons[ShipData.SystemType.SENSORS] = _rasterize_pattern([
+		"......XXXX......",
+		"....XX....XX....",
+		"...X..XXXX..X...",
+		"..X..X....X..X..",
+		"....X..XX..X....",
+		"......X..X......",
+		".......XX.......",
+		".......XX.......",
+		"......XXXX......",
+		".....XX..XX.....",
+		"....XX....XX....",
+		"...XXXXXXXXXX...",
+		"..XX........XX..",
+		"................",
+		"................",
+		"................",
+	])
+	_fallback_icons[ShipData.SystemType.WEAPONS] = _rasterize_pattern([
+		".......XX.......",
+		".......XX.......",
+		"....XXXXXXXX....",
+		"...XX..XX..XX...",
+		"..XX........XX..",
+		"..XX........XX..",
+		"..XX...XX...XX..",
+		"XXXXXX.XX.XXXXXX",
+		"XXXXXX.XX.XXXXXX",
+		"..XX...XX...XX..",
+		"..XX........XX..",
+		"..XX........XX..",
+		"...XX..XX..XX...",
+		"....XXXXXXXX....",
+		".......XX.......",
+		".......XX.......",
+	])
+	_fallback_icons[ShipData.SystemType.GENERATOR] = _rasterize_pattern([
+		"........XXX.....",
+		".......XXX......",
+		"......XXX.......",
+		".....XXX........",
+		"....XXX.........",
+		"...XXXXXXXXX....",
+		"........XXX.....",
+		".......XXX......",
+		"......XXX.......",
+		".....XXX........",
+		"....XXX.........",
+		"...XXX..........",
+		"..XXX...........",
+		"................",
+		"................",
+		"................",
+	])
+
+
+func _rasterize_pattern(rows : Array[String]) -> ImageTexture:
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	for y : int in range(mini(16, rows.size())):
+		var row : String = rows[y]
+		for x : int in range(mini(16, row.length())):
+			if row[x] == "X":
+				img.set_pixel(x, y, Color.WHITE)
+	return ImageTexture.create_from_image(img)
+
 
 func reposition_camera(pos : Vector2) -> void:
-	#if OS.is_debug_build():
-	#	print("Repositioning camera to ", pos)
 	if is_instance_valid(camera_2d):
 		camera_2d.position = Vector2(
 			clampf(pos.x, -2000.0, 2000.0),
 			clampf(pos.y, -2000.0, 2000.0)
 		)
+
 
 func _unhandled_input(event : InputEvent) -> void:
 	if not visible or not is_instance_valid(camera_2d) or not camera_2d.is_current():
@@ -84,32 +321,3 @@ func _on_request_zoom(zoom_out : bool) -> void:
 	camera_2d.zoom = Vector2(clampf(camera_2d.zoom.x, 0.1, 1.8), clampf(camera_2d.zoom.y, 0.1, 1.8))
 	if amount > 1.0:
 		reposition_camera(camera_2d.position.lerp(get_local_mouse_position(), 0.1))
-
-	#if OS.is_debug_build():
-	#	print("Map ready called.")
-	#var layout_array : Array[String] = []
-	#var x : int = 0
-	#var y : int = 0
-	#var index : int = 0
-	#for button : Button in grid_container.get_children():
-	#	var entry_string : String = ""
-	#	button.text = "B" + str(x + y) +"\n"
-	#	if get_cell_atlas_coords(Vector2i(x, y)) != Vector2i(-1, -1):
-	#		button.text += "Wall"
-	#		button.modulate = Color.RED
-	#		entry_string = "W"
-	#	elif floor_layer.get_cell_atlas_coords(floor_layer.local_to_map(map_to_local(Vector2i(x, y)))) != Vector2i(-1, -1):
-	#		button.text += "Floor"
-	#		button.modulate = Color.GREEN
-	#		entry_string = "F"
-	#	else:
-	#		button.text += "Empty"
-	#		button.modulate = Color.BLACK
-	#		entry_string = "."
-	#	layout_array.append(str(index) + entry_string)
-	#	index += 1
-	#	x += 1
-	#	if x >= 23:
-	#		x = 0
-	#		y += 1
-	#print("Struture layout (. = Empty, W = Wall, F = Floor): " + str(layout_array))

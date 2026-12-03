@@ -6,6 +6,11 @@ signal toggle_touchscreen
 signal toggle_controller
 signal toggle_keyboard_mouse
 signal add_to_log(msg : String)
+signal log_rolls(entry : String)
+signal log_entry_appended(entry : String, is_roll : bool)
+signal request_show_rolls(show : bool)
+signal show_rolls_changed(show : bool, entries : Array[Dictionary])
+
 signal request_ui_state(state : UIManager.UIState)
 signal request_game_state(state : GameManager.GameState)
 signal request_match_state(state : MatchManager.MatchState, context : Dictionary)
@@ -81,6 +86,9 @@ func _init_signals() -> void:
 	toggle_controller.emit()
 	toggle_keyboard_mouse.emit()
 	add_to_log.emit("")
+	log_entry_appended.emit("", false)
+	request_show_rolls.emit(false)
+	show_rolls_changed.emit(false, [])
 	request_ui_state.emit(UIManager.UIState.MENU)
 	request_game_state.emit(GameManager.GameState.READY)
 	request_resume.emit()
@@ -125,3 +133,13 @@ func _init_signals() -> void:
 	request_buy_item.emit(GameData.ItemType.NO_ITEM)
 	request_reroll_crew.emit(null)
 	back_pressed.emit()
+
+func emit_roll_log(category : String, data : Dictionary) -> void:
+	var parts : Array[String] = []
+	for key : Variant in data.keys():
+		var val : Variant = data[key]
+		if val is float:
+			parts.append("%s: %.2f" % [str(key), val])
+		else:
+			parts.append("%s: %s" % [str(key), str(val)])
+	log_rolls.emit("[%s] %s" % [category, " | ".join(parts)])

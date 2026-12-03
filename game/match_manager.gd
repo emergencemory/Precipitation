@@ -161,6 +161,7 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 
 
 		MatchState.BOARDING_PHASE:	
+			
 			other_ship_map_instance = GREEN_SHIP_SCENE.instantiate()
 			add_child(other_ship_map_instance)
 			other_ship_map_instance.name = "OtherShipMap"
@@ -183,6 +184,8 @@ func _on_request_match_state(state : MatchState, context : Dictionary = {}) -> v
 			
 
 	current_match_state = state
+	if is_instance_valid(own_ship_map_instance):
+		own_ship_map_instance._on_match_state_changed(current_match_state)
 	await get_tree().create_timer(0.2).timeout
 	SignalBus.bind_turn_manager.emit(turn_manager)
 	# generator_cell : CellData = own_ship.get_cell_of_type(CellData.CellType.GENERATOR_STATION)

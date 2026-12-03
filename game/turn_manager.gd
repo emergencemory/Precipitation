@@ -526,7 +526,7 @@ func _get_target_cover_penalty(shooter_coord : Vector2i, target_coord : Vector2i
 func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : bool = false) -> bool:
 	if not is_instance_valid(shooter) or not is_instance_valid(target) or shooter.current_cell == null or target.current_cell == null:
 		return false
-
+	
 	var item_props : Dictionary = GameData.ITEM_DATA.get(shooter.current_item, {})
 	var configured_burst : int = maxi(1, int(item_props.get(GameData.ItemAttribute.BURST_COUNT, 1)))
 	var shots_to_fire : int = mini(configured_burst, shooter.current_ammo)
@@ -545,6 +545,9 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 	var any_hit : bool = false
 	var hits_landed : int = 0
 	var total_damage : float = 0.0
+	var target_killed : bool = false
+	var shot_rolls : Array[Dictionary] = []
+
 	if is_instance_valid(shooter_pawn) and is_instance_valid(target_pawn):
 		match_manager_ref.focus_camera_on_world_pos(shooter_pawn.global_position, target_pawn.global_position, 0.20)
 	var shot_sfx : GameManager.SFXType = item_props.get(GameData.ItemAttribute.SFX_TYPE, GameManager.SFXType.PDC_SHORT)
@@ -565,19 +568,30 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 			shooter_pawn._shoot_anim()
 
 		var hit_chance : float = _calculate_shot_hit_chance(shooter, target, origin_coord, shot_idx, is_overwatch)
-		var did_hit : bool = randf() <= hit_chance
+		var shot_roll : float = randf()
+		var did_hit : bool = shot_roll <= hit_chance
 
 		if is_instance_valid(shooter_pawn) and is_instance_valid(target_pawn):
 			match_manager_ref.spawn_shot_vfx(shooter_pawn.get_muzzle_global_pos(), target_pawn.global_position, did_hit)
 
+		var round_dmg : float = 0.0
 		if did_hit:
 			any_hit = true
 			hits_landed += 1
-			var round_dmg : float = base_damage + (shooter.stats[GameData.StatType.MARKSMANSHIP] * 0.12)
+			round_dmg = base_damage + (shooter.stats[GameData.StatType.MARKSMANSHIP] * 0.12)
 			total_damage += round_dmg
 
+		shot_rolls.append({
+			"shot": "%d/%d" % [shot_idx + 1, shots_to_fire],
+			"roll": "%.2f <= %.2f" % [shot_roll, hit_chance],
+			"dmg": "%.1f" % round_dmg if did_hit else "0",
+			"result": "HIT" if did_hit else "MISS",
+		})
+
+		if did_hit:
 			var died : bool = target.apply_damage(round_dmg)
 			if died:
+				target_killed = true
 				shooter.current_kills.append(target)
 				var kill_xp : float = float(maxi(1, target.level)) * 100.0
 				shooter.xp += kill_xp
@@ -593,7 +607,7 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 	await get_tree().create_timer(0.11).timeout
 
 	# Consolidated combat log entry for the burst / single shot
-	if target.current_state != CrewData.CrewState.DEAD:
+	if not target_killed and target.current_state != CrewData.CrewState.DEAD:
 		if hits_landed > 0:
 			if shots_to_fire > 1:
 				SignalBus.add_to_log.emit("%s hit %s (%d/%d shots) for %.0f total damage!" % [shooter.crew_name, target.crew_name, hits_landed, shots_to_fire, total_damage])
@@ -601,6 +615,10 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 				SignalBus.add_to_log.emit("%s hit %s for %.0f damage!" % [shooter.crew_name, target.crew_name, total_damage])
 		else:
 			SignalBus.add_to_log.emit("%s missed %s." % [shooter.crew_name, target.crew_name])
+
+	var shot_tag : String = "%s Overwatch" % shooter.crew_name if is_overwatch else "%s Shot" % shooter.crew_name
+	for entry_data : Dictionary in shot_rolls:
+		SignalBus.emit_roll_log(shot_tag, entry_data)
 
 	return any_hit
 
@@ -651,22 +669,21 @@ func apply_g_force_displacement(ship : ShipData, roster : Array[CrewData], g_vec
 			crew.current_state = CrewData.CrewState.IDLE
 
 		var remaining_steps : int = total_g
+		var tiles_slid : int = 0
 		var slammed_into_obstacle : bool = false
 
 		while remaining_steps > 0:
 			var next_coord : Vector2i = crew.current_cell.world_coords + step_dir
 			var next_cell : CellData = match_manager_ref.get_world_cell(next_coord)
 
-			# Stop and take impact damage if hitting a bulkhead, closed hatch, cover, or another crew member
 			if next_cell == null or not next_cell.is_walkable() or next_cell.crew_member != null:
 				slammed_into_obstacle = true
 				break
 
-			# Advance 1 tile along the G-vector
 			crew.current_cell.crew_member = null
 			next_cell.crew_member = crew
 			crew.current_cell = next_cell
-			any_slid = true
+			tiles_slid += 1
 
 			var pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(crew, null)
 			if is_instance_valid(pawn):
@@ -677,7 +694,6 @@ func apply_g_force_displacement(ship : ShipData, roster : Array[CrewData], g_vec
 			remaining_steps -= 1
 
 		if slammed_into_obstacle:
-			# Severity scales with both total G-force and remaining momentum at impact
 			var impact_dmg : float = roundf((float(total_g) * G_IMPACT_BASE_DMG) + (float(remaining_steps) * 3.5))
 			var died : bool = crew.apply_damage(impact_dmg)
 			SignalBus.add_to_log.emit("%s slammed into a bulkhead at %dG for %.0f damage!" % [
@@ -685,16 +701,28 @@ func apply_g_force_displacement(ship : ShipData, roster : Array[CrewData], g_vec
 				total_g,
 				impact_dmg,
 			])
+			SignalBus.emit_roll_log("G-Impact", {
+				"crew": crew.crew_name,
+				"g": total_g,
+				"slid": tiles_slid,
+				"rem_steps": remaining_steps,
+				"dmg": "%.0f" % impact_dmg,
+			})
 			if died:
 				SignalBus.add_to_log.emit("%s was killed by G-force trauma!" % crew.crew_name)
 				record_crew_death(crew)
-		elif any_slid:
+		elif tiles_slid > 0:
 			SignalBus.add_to_log.emit("%s was thrown %d tile%s by %dG forces!" % [
 				crew.crew_name,
-				total_g,
-				"" if total_g == 1 else "s",
+				tiles_slid,
+				"" if tiles_slid == 1 else "s",
 				total_g,
 			])
+			SignalBus.emit_roll_log("G-Slide", {
+				"crew": crew.crew_name,
+				"g": total_g,
+				"slid": tiles_slid,
+			})
 
 func _is_crew_restrained(crew : CrewData) -> bool:
 	if not is_instance_valid(crew):
@@ -827,6 +855,12 @@ func execute_system_repair(crew : CrewData, ship : ShipData, target_cell : CellD
 
 	var restored : float = ship.repair_system(sys_type, repair_amount)
 	SignalBus.add_to_log.emit("%s repaired %s (+%.1f HP)." % [crew.crew_name, ShipData.SystemType.keys()[sys_type], restored])
+	SignalBus.emit_roll_log("Manual Repair", {
+		"crew": crew.crew_name,
+		"mech": mech_skill,
+		"sys_skill": sys_skill,
+		"restored": "+%.1f HP" % restored,
+	})
 	return true
 
 
@@ -1267,12 +1301,19 @@ func record_crew_death(victim : CrewData) -> void:
 	if not fallen_crew_names.has(victim.crew_name):
 		fallen_crew_names.append(victim.crew_name)
 
-	# salvage from both sides if is_instance_valid(match_manager_ref) and match_manager_ref.other_crew.has(crew):
 	if victim.current_item != GameData.ItemType.NO_ITEM and victim.current_item != GameData.ItemType.PISTOL:
-		if randf() <= 0.25:
+		var item_name : String = GameData.convert_enum_to_string(GameData.EnumType.ItemType, victim.current_item)
+		var salvage_roll : float = randf()
+		var salvaged : bool = salvage_roll <= 0.25
+		if salvaged:
 			loot_pool.append(victim.current_item)
-			var item_name : String = GameData.convert_enum_to_string(GameData.EnumType.ItemType, victim.current_item)
 			SignalBus.add_to_log.emit("Salvaged %s from %s!" % [item_name, victim.crew_name])
+		SignalBus.emit_roll_log("Salvage", {
+			"victim": victim.crew_name,
+			"item": item_name,
+			"roll": "%.2f <= 0.25" % salvage_roll,
+			"result": "SALVAGED" if salvaged else "NONE",
+		})
 	
 	_check_boarding_wipe_victory()
 

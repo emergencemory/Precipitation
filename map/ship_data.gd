@@ -216,41 +216,62 @@ func repair_system(sys : SystemType, amount : float) -> float:
 	var before : float = system_hp[sys]
 	system_hp[sys] = minf(MAX_SYSTEM_HP, before + amount)
 	return system_hp[sys] - before
+	
+func get_effective_system_power(gen_skill : float) -> Dictionary:
+	var powered_systems : Array[ShipData.SystemType] = [
+		ShipData.SystemType.SENSORS,
+		ShipData.SystemType.HELM,
+		ShipData.SystemType.WEAPONS,
+	]
 
-func get_effective_system_power(gen_skill : float) -> Dictionary[SystemType, float]:
-	var gen_integrity : float = get_system_health_ratio(SystemType.GENERATOR)
-	var base_multipliers : Dictionary[SystemType, float] = {}
-	var boosted : Array[SystemType] = []
-	var cut_surplus : float = 0.0
+	var cut_count : int = 0
+	var maintain_count : int = 0
+	var boost_count : int = 0
 
-	for sys : SystemType in [SystemType.SENSORS, SystemType.HELM, SystemType.WEAPONS]:
-		match power_orders[sys]:
+	for sys : ShipData.SystemType in powered_systems:
+		var mode : PowerMode = power_orders.get(sys, PowerMode.MAINTAIN)
+		match mode:
 			PowerMode.CUT:
-				base_multipliers[sys] = 0.5
-				cut_surplus += 0.5
-			PowerMode.MAINTAIN:
-				base_multipliers[sys] = 1.0
+				cut_count += 1
 			PowerMode.BOOST:
-				base_multipliers[sys] = 1.0
-				boosted.append(sys)
+				boost_count += 1
+			_:
+				maintain_count += 1
 
-	# Generator operator skill adds up to +0.60 total boost pool, scaled by Generator HP
-	var operator_bonus : float = (gen_skill / 100.0) * 0.60 * gen_integrity
-	var total_boost_pool : float = (cut_surplus + operator_bonus) * gen_integrity
+	var gen_hp_ratio : float = clampf(float(system_hp.get(SystemType.GENERATOR, 100.0)) / MAX_SYSTEM_HP, 0.0, 1.0)
+	var gen_overdrive : float = ((gen_skill / 100.0) * 0.45) * gen_hp_ratio if gen_hp_ratio > 0.0 else 0.0
 
-	if not boosted.is_empty():
-		var share : float = total_boost_pool / float(boosted.size())
-		for sys : SystemType in boosted:
-			base_multipliers[sys] += share
+	# Guard against all-3 Boost or all-3 Cut: treat as equal Maintain distribution
+	var normalize_all : bool = (boost_count >= 3) or (cut_count >= 3)
+	var cut_surplus : float = 0.0 if normalize_all else (float(cut_count) * 0.5)
 
-	# Scale final output by each individual system's own structural health
-	var final_output : Dictionary[SystemType, float] = {
-		SystemType.GENERATOR: gen_integrity,
-		SystemType.SENSORS: base_multipliers[SystemType.SENSORS] * get_system_health_ratio(SystemType.SENSORS),
-		SystemType.HELM: base_multipliers[SystemType.HELM] * get_system_health_ratio(SystemType.HELM),
-		SystemType.WEAPONS: base_multipliers[SystemType.WEAPONS] * get_system_health_ratio(SystemType.WEAPONS),
-	}
-	return final_output
+	var result : Dictionary = {}
+	for sys : ShipData.SystemType in powered_systems:
+		var sys_hp : float = float(system_hp.get(sys, 100.0))
+		if sys_hp <= 0.0:
+			result[sys] = 0.0
+			continue
+
+		var alloc : float = 1.0
+		if normalize_all:
+			alloc = 1.0 + (gen_overdrive / 3.0)
+		else:
+			var mode : PowerMode = power_orders.get(sys, PowerMode.MAINTAIN)
+			match mode:
+				PowerMode.CUT:
+					alloc = 0.5
+				PowerMode.BOOST:
+					alloc = 1.0 + ((cut_surplus + gen_overdrive) / float(boost_count))
+				PowerMode.MAINTAIN:
+					if boost_count == 0:
+						alloc = 1.0 + ((cut_surplus + gen_overdrive) / float(maxi(1, maintain_count)))
+					else:
+						alloc = 1.0
+
+		var condition_mult : float = lerpf(0.35, 1.0, clampf(sys_hp / MAX_SYSTEM_HP, 0.0, 1.0))
+		result[sys] = alloc * condition_mult
+
+	return result
 
 func get_system_efficiency(sys : SystemType) -> float:
 	var hp_ratio : float = clampf(system_hp.get(sys, 0.0) / MAX_SYSTEM_HP, 0.0, 1.0)
@@ -272,8 +293,12 @@ func get_system_efficiency(sys : SystemType) -> float:
 
 
 func compute_helm_grid_g_vector(has_operator : bool, effective_helm_power : float) -> Vector2i:
+	var _log_rolls : Dictionary = {
+		"has_operator" : has_operator,
+		"effective_helm_power" : effective_helm_power,
+	}
 	var helm_hp_ratio : float = clampf(system_hp.get(SystemType.HELM, 0.0) / MAX_SYSTEM_HP, 0.0, 1.0)
-
+	_log_rolls["helm_hp_ratio"] = helm_hp_ratio
 	# Destroyed Helm causes an uncontrolled 3G thruster tumble regardless of orders
 	if helm_hp_ratio <= 0.0:
 		var tumble_dirs : Array[Vector2i] = [
@@ -281,14 +306,18 @@ func compute_helm_grid_g_vector(has_operator : bool, effective_helm_power : floa
 			Vector2i(-2, -2), Vector2i(-2, 2), Vector2i(2, -2), Vector2i(2, 2),
 		]
 		return tumble_dirs.pick_random()
-
+	_log_rolls["helm_stance_order"] = HelmStance.keys()[helm_stance_order] # does this give a string?
 	if helm_stance_order == HelmStance.HOLD_STEADY:
+		SignalBus.log_rolls.emit(_log_rolls)
 		return Vector2i.ZERO
 
 	var helm_mode : PowerMode = power_orders.get(SystemType.HELM, PowerMode.BOOST)
+	_log_rolls["helm_mode"] = PowerMode.keys()[helm_mode]
+	SignalBus.log_rolls.emit(_log_rolls)
 	if helm_mode == PowerMode.CUT:
 		# Minimal 1G thruster drift
 		var drift_y : int = [-1, 0, 1].pick_random() if helm_stance_order == HelmStance.DEFENSIVE_JINK else 0
+		
 		return Vector2i(-1, drift_y)
 
 	# Base magnitude: 2G on MAINTAIN, 4G on BOOST (scaled slightly by operator presence & reactor output)

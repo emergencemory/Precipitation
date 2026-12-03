@@ -74,7 +74,8 @@ var boarding_hud_instance : BoardingHud = null
 
 var debug_fps_label : Label = null
 
-var message_log : String = ""
+var log_entries : Array[Dictionary] = [] # { "text": String, "is_roll": bool }
+var show_rolls : bool = false
 
 func _ready() -> void:
 	var _err : Error = Error.OK
@@ -91,10 +92,13 @@ func _ready() -> void:
 	if not _err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request resume signal.")
 	_err = SignalBus.back_pressed.connect(_on_back_pressed) as Error
+	_err = SignalBus.log_rolls.connect(_on_log_rolls) as Error
+	_err = SignalBus.request_show_rolls.connect(_on_request_show_rolls) as Error
 	if OS.is_debug_build():
 		debug_fps_label = Label.new()
 		add_child(debug_fps_label)
 		debug_fps_label.z_index = 999
+		show_rolls = true
 	else:
 		set_process(false)
 
@@ -119,6 +123,8 @@ func _process(_delta : float) -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("back"):
 		_on_back_pressed()
+	if OS.is_debug_build() and event.is_action_pressed("dev_key"):
+		visible = !visible
 
 func _on_back_pressed() -> void:
 	if current_ui_state == UIState.MENU:
@@ -203,7 +209,8 @@ func _on_request_ui_state(state: UIState = UIState.MENU, context : Dictionary = 
 			fallback_ui_state = UIState.MENU
 
 	var hud_context : Dictionary = context.duplicate()
-	hud_context["message_log"] = message_log
+	hud_context["log_entries"] = log_entries
+	hud_context["show_rolls"] = show_rolls
 
 	current_ui_instance.visible = true
 	if current_ui_instance.has_method("initialize"):
@@ -234,13 +241,29 @@ func _on_request_free_overlay(overlay_type : UIManager.OverlayType) -> void:
 			overlays.remove_at(i)
 			
 func clear_log() -> void:
-	message_log = ""
+	log_entries.clear()
 	if is_instance_valid(system_hud_instance) and is_instance_valid(system_hud_instance.combat_log):
 		system_hud_instance.combat_log.clear()
 	if is_instance_valid(boarding_hud_instance) and is_instance_valid(boarding_hud_instance.combat_log):
 		boarding_hud_instance.combat_log.clear()
 
-func _on_add_to_log(message: String) -> void:
-	message_log +=  message + "\n"
+
+func _on_add_to_log(message : String) -> void:
+	log_entries.append({ "text": message, "is_roll": false })
+	SignalBus.log_entry_appended.emit(message, false)
 	if OS.is_debug_build():
 		print(message)
+
+
+func _on_log_rolls(message : String) -> void:
+	log_entries.append({ "text": message, "is_roll": true })
+	SignalBus.log_entry_appended.emit(message, true)
+	if OS.is_debug_build() and show_rolls:
+		print("  -> ", message)
+
+
+func _on_request_show_rolls(show : bool) -> void:
+	if show_rolls == show:
+		return
+	show_rolls = show
+	SignalBus.show_rolls_changed.emit(show_rolls, log_entries)

@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="2_x7h84"]
 [ext_resource type="Script" uid="uid://dmtklwl5x0vp0" path="res://ui/radar.gd" id="5_665yc"]
 [ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="6_3n0j5"]
+[ext_resource type="Script" uid="uid://76adamp1tmca" path="res://ui/combat_log.gd" id="6_vj2t8"]
 [ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="7_d1mij"]
 
 [sub_resource type="Gradient" id="Gradient_d1mij"]
@@ -95,6 +96,21 @@ mouse_force_pass_scroll_events = false
 theme_override_font_sizes/normal_font_size = 10
 bbcode_enabled = true
 scroll_following = true
+script = ExtResource("6_vj2t8")
+
+[node name="RollButton" type="CheckButton" parent="RightSidebar/PanelContainer/VBoxContainer/CombatLog" unique_id=1267143952]
+self_modulate = Color(1, 1, 1, 0.49019608)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -79.0
+offset_bottom = 24.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 6
+text = "Show Rolls"
+alignment = 2
+icon_alignment = 2
 
 [node name="Panel" type="Panel" parent="RightSidebar" unique_id=1809460976]
 show_behind_parent = true

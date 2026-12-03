@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bs02v37ugwgqh" path="res://ui/boarding_hud.gd" id="1_y54cf"]
 [ext_resource type="PackedScene" uid="uid://bg7dp5t2rnxfw" path="res://ui/crew_container.tscn" id="2_fxexf"]
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="2_rrxct"]
+[ext_resource type="Script" uid="uid://76adamp1tmca" path="res://ui/combat_log.gd" id="5_q0t40"]
 
 [node name="BoardingHud" type="Control" unique_id=876761979]
 layout_mode = 3
@@ -96,3 +97,18 @@ size_flags_vertical = 3
 theme_override_font_sizes/normal_font_size = 10
 bbcode_enabled = true
 scroll_following = true
+script = ExtResource("5_q0t40")
+
+[node name="RollButton" type="CheckButton" parent="RightSidebar/PanelContainer/VBoxContainer/CombatLog" unique_id=923659801]
+self_modulate = Color(1, 1, 1, 0.49019608)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -79.0
+offset_bottom = 24.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 6
+text = "Show Rolls"
+alignment = 2
+icon_alignment = 2

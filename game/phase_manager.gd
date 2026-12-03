@@ -1,7 +1,30 @@
 extends Node
 class_name PhaseManager
 
-#TODO review this
+const MAX_BOARDING_TURNS : int = 15
+
+const BASE_MANEUVER_DURATION : float = 1.25 # x 1.5
+
+const BASE_STAR_IMPULSE_BOOST : float = 260.0
+const BASE_STAR_IMPULSE_CUT : float = 140.0 * 0.5
+
+const BASE_SPEED_MULT_OFFENSE : float = 4.6
+const BASE_TURN_TWIST_MOD_OFFENSE : float = 0.73 # max angle rad (43 deg) for star streak bends
+
+const BASE_SPEED_MULT_DEFENSE : float = 4.0 * 1.5
+const BASE_SWING_DEFENSE : float = 1.35 * 1.5 # oscillation TAU*2.2
+const BASE_TURN_TWIST_MOD_DEFENSE : float = 0.65 * 2.0
+const BASE_SPEED_MULT_STEADY : float = 1.6
+const BASE_TURN_TWIST_MOD_STEADY : float = 0.12
+const BASE_TURN_TWIST_VERTICAL : float = PI * 0.5 # 90 deg
+
+const BASE_SPEED_MULT_SLEW_RAILGUN : float = 9.5
+const BASE_STAR_IMPULSE_SLEW_RAILGUN : float = 380.0
+const BASE_SLEW_IN_DURATION_RAILGUN : float = 0.20 * 4.0
+const BASE_STAR_IMPULSE_FIRE_RAILGUN : float = 340.0
+const BASE_SLEW_OUT_DURATION_RAILGUN : float = 0.24 * 4.0
+
+const BASE_RESOLUTION_CADENCE : float = 0.20
 
 enum SystemState {
 	NONE,
@@ -77,7 +100,7 @@ var enemy_weapon_cd_max : float = 2.50
 var _last_own_weapon : ShipData.ShipWeaponType = ShipData.ShipWeaponType.NONE
 var _last_enemy_weapon : ShipData.ShipWeaponType = ShipData.ShipWeaponType.NONE
 var player_withdrew : bool = false
-const MAX_BOARDING_TURNS : int = 15
+
 
 var current_system_state : SystemState = SystemState.NONE:
 	set(value):
@@ -122,6 +145,8 @@ var _maneuver_start_radar_pos : Vector2 = Vector2(-0.58, 0.0)
 var _maneuver_target_radar_pos : Vector2 = Vector2(-0.58, 0.0)
 var _maneuver_swing_phase : float = 0.0
 var _is_railgun_slewing : bool = false
+
+
 var active_torpedoes : Array[Dictionary] = []
 var _next_torpedo_id : int = 1
 
@@ -277,6 +302,7 @@ func _on_resolve_phase_requested() -> void:
 	await get_tree().create_timer(_maneuver_duration).timeout
 	_finish_maneuver_motion()
 	await _advance_active_torpedoes()
+	await get_tree().create_timer(BASE_RESOLUTION_CADENCE).timeout
 	# 4. Resolve Weapons & Incoming Damage (systems + crew hits)
 	await _resolve_ship_combat(
 		match_manager_ref.own_ship,
@@ -293,7 +319,7 @@ func _on_resolve_phase_requested() -> void:
 	var own_g : Vector2i = _get_phase_g_vector(match_manager_ref.own_ship, own_ops, own_power)
 	if own_g != Vector2i.ZERO:
 		var own_g_mag : int = maxi(absi(own_g.x), absi(own_g.y))
-		SignalBus.add_to_log.emit("High-G maneuver (%dG) hits our deck!" % own_g_mag)
+		SignalBus.add_to_log.emit("Our ship pulling %dG maneuver." % own_g_mag)
 		await turn_manager_ref.apply_g_force_displacement(match_manager_ref.own_ship, match_manager_ref.own_crew, own_g)
 
 	var enemy_g : Vector2i = _get_phase_g_vector(match_manager_ref.other_ship, enemy_ops, enemy_power)
@@ -368,28 +394,42 @@ func _get_op_skill(ops : Dictionary, sys : ShipData.SystemType, stat : GameData.
 	if is_instance_valid(crew):
 		return crew.stats[stat]
 	return 10.0 # Unmanned baseline
-
+	
 func _resolve_maneuver_and_sensors(
 	own_ship : ShipData, enemy_ship : ShipData,
 	own_ops : Dictionary, enemy_ops : Dictionary,
 	own_power : Dictionary, enemy_power : Dictionary
 ) -> void:
-	var own_helm_score : float = _get_op_skill(own_ops, ShipData.SystemType.HELM, GameData.StatType.HELMESMANSHIP) * own_power[ShipData.SystemType.HELM]
-	var enemy_helm_score : float = _get_op_skill(enemy_ops, ShipData.SystemType.HELM, GameData.StatType.HELMESMANSHIP) * enemy_power[ShipData.SystemType.HELM]
+	var prev_adv : float = nav_advantage
+	var prev_dist : float = engagement_distance
+	nav_advantage *= 0.90 # decay
+
+	var own_helm_raw : float = _get_op_skill(own_ops, ShipData.SystemType.HELM, GameData.StatType.HELMESMANSHIP) * own_power[ShipData.SystemType.HELM]
+	var enemy_helm_raw : float = _get_op_skill(enemy_ops, ShipData.SystemType.HELM, GameData.StatType.HELMESMANSHIP) * enemy_power[ShipData.SystemType.HELM]
+	var own_helm_score : float = own_helm_raw
+	var enemy_helm_score : float = enemy_helm_raw
 
 	var own_sensor_score : float = _get_op_skill(own_ops, ShipData.SystemType.SENSORS, GameData.StatType.SENSORS) * own_power[ShipData.SystemType.SENSORS]
 	var enemy_sensor_score : float = _get_op_skill(enemy_ops, ShipData.SystemType.SENSORS, GameData.StatType.SENSORS) * enemy_power[ShipData.SystemType.SENSORS]
 
 	# Sensor Jamming debuffs opponent helm effectiveness
+	var own_jam_mult : float = 1.0
+	var enemy_jam_mult : float = 1.0
 	if own_ship.sensor_order == ShipData.SensorMode.JAMMING:
-		enemy_helm_score *= maxf(0.4, 1.0 - (own_sensor_score / 150.0))
+		enemy_jam_mult = maxf(0.4, 1.0 - (own_sensor_score / 150.0))
+		enemy_helm_score *= enemy_jam_mult
 	if enemy_ship.sensor_order == ShipData.SensorMode.JAMMING:
-		own_helm_score *= maxf(0.4, 1.0 - (enemy_sensor_score / 150.0))
+		own_jam_mult = maxf(0.4, 1.0 - (enemy_sensor_score / 150.0))
+		own_helm_score *= own_jam_mult
 
 	if own_ship.helm_stance_order == ShipData.HelmStance.HOLD_STEADY:
 		own_helm_score *= 0.25
 	if enemy_ship.helm_stance_order == ShipData.HelmStance.HOLD_STEADY:
 		enemy_helm_score *= 0.25
+	if own_ship.helm_stance_order == ShipData.HelmStance.DEFENSIVE_JINK:
+		own_helm_score *= 0.65
+	if enemy_ship.helm_stance_order == ShipData.HelmStance.DEFENSIVE_JINK:
+		enemy_helm_score *= 0.65
 
 	# Ship with higher helm score pulls engagement distance toward its preferred range band
 	var dominant_ship : ShipData = own_ship if own_helm_score >= enemy_helm_score else enemy_ship
@@ -404,6 +444,15 @@ func _resolve_maneuver_and_sensors(
 
 	var advantage_delta : float = ((own_helm_score * stance_bonus) - enemy_helm_score) * 0.15 * swing_mult
 	nav_advantage = clampf(nav_advantage + advantage_delta, -50.0, 50.0)
+
+	SignalBus.emit_roll_log("Maneuver", {
+		"own_helm": "%.1f (raw %.1f, jam x%.2f)" % [own_helm_score, own_helm_raw, own_jam_mult],
+		"enemy_helm": "%.1f (raw %.1f, jam x%.2f)" % [enemy_helm_score, enemy_helm_raw, enemy_jam_mult],
+		"stance_x": stance_bonus,
+		"band_x": swing_mult,
+		"adv": "%+.1f -> %+.1f (%+.1f)" % [prev_adv, nav_advantage, advantage_delta],
+		"dist": "%.0f -> %.0f" % [prev_dist, engagement_distance],
+	})
 
 func _resolve_ship_combat(
 	own_ship : ShipData,
@@ -436,7 +485,7 @@ func _resolve_ship_combat(
 			if did_fire:
 				own_weapon_cd_max = float(WEAPON_CYCLE_BEATS.get(own_ship.weapon_order, 2.0))
 				own_weapon_cd = own_weapon_cd_max
-
+	await get_tree().create_timer(BASE_RESOLUTION_CADENCE).timeout
 	# 2. Advance & fire Enemy weapons
 	if not other_ship.is_disabled():
 		var enemy_rate : float = _get_weapon_rearm_rate(other_ship, enemy_ops, enemy_power)
@@ -485,7 +534,9 @@ func _attempt_pdc_intercept(
 
 	var min_cap : float = 0.25 if (terminal_last_ditch or turns_left <= 1) else 0.10
 	var max_cap : float = 0.92 if (terminal_last_ditch or turns_left <= 1) else 0.55
-	var shot_down : bool = randf() <= clampf(intercept_chance, min_cap, max_cap)
+	var clamped_pdc : float = clampf(intercept_chance, min_cap, max_cap)
+	var pdc_roll : float = randf()
+	var shot_down : bool = pdc_roll <= clamped_pdc
 
 	var def_label : String = "Our" if defender_is_player else "Enemy"
 	var atk_label : String = "enemy" if defender_is_player else "our"
@@ -497,6 +548,13 @@ func _attempt_pdc_intercept(
 		SignalBus.radar_volley_fired.emit(ShipData.ShipWeaponType.PDC, defender_is_player, torp_radar_pos, shot_down)
 		await match_manager_ref.spawn_ship_weapon_vfx(ShipData.ShipWeaponType.PDC, defender_is_player, null, shot_down)
 
+	var roll_payload : Dictionary = {
+		"roll": "%.2f <= %.2f" % [pdc_roll, clamped_pdc],
+		"gunnery": def_gunnery,
+		"pwr": def_weap_power,
+		"result": "DESTROYED" if shot_down else "MISSED",
+	}
+
 	if shot_down:
 		var idx : int = active_torpedoes.find(torp)
 		if idx != -1:
@@ -507,6 +565,7 @@ func _attempt_pdc_intercept(
 			atk_label,
 			"terminal defense" if (terminal_last_ditch or turns_left <= 1) else "long-range flak",
 		])
+		SignalBus.emit_roll_log("%s PDC Intercept" % def_label, roll_payload)
 		return true
 
 	SignalBus.add_to_log.emit("%s PDC flak missed incoming Torpedo (%d turn%s out)!" % [
@@ -514,6 +573,7 @@ func _attempt_pdc_intercept(
 		maxi(1, turns_left),
 		"" if turns_left <= 1 else "s",
 	])
+	SignalBus.emit_roll_log("%s PDC Intercept" % def_label, roll_payload)
 	return false
 
 
@@ -582,7 +642,7 @@ func _fire_ship_weapon_volley(
 
 		ShipData.ShipWeaponType.RAILGUN:
 			var range_base : float = 0.16 if band == ShipData.RangeBand.CLOSE else (0.56 if band == ShipData.RangeBand.MID else 0.36)
-			hit_chance = (range_base * hardware_factor) + (signed_adv * 0.42)
+			hit_chance = (range_base * hardware_factor) + (signed_adv * 0.3)
 			if attacker.sensor_order == ShipData.SensorMode.WEAPONS_LOCK:
 				hit_chance += 0.06
 			if defender.sensor_order in [ShipData.SensorMode.DEFENSIVE_ECM, ShipData.SensorMode.JAMMING]:
@@ -592,7 +652,9 @@ func _fire_ship_weapon_volley(
 			sys_dmg = 44.0 * clampf(weap_power, 0.6, 1.35)
 			crew_dmg = 36.0 * clampf(weap_power, 0.6, 1.35)
 
-	var did_hit : bool = randf() <= clampf(hit_chance, 0.08, 0.96)
+	var clamped_hit : float = clampf(hit_chance, 0.08, 0.96)
+	var hit_roll : float = randf()
+	var did_hit : bool = hit_roll <= clamped_hit
 	var target_sys : ShipData.SystemType = _pick_target_system(defender)
 	var target_cell : CellData = _get_system_cell(defender, target_sys)
 
@@ -607,32 +669,49 @@ func _fire_ship_weapon_volley(
 		var pre_shot_bearing : float = enemy_bearing_rad
 		var pre_shot_radar : Vector2 = radar_norm_pos
 		var did_railgun_slew : bool = is_player_firing and weapon_type == ShipData.ShipWeaponType.RAILGUN
+		#edits
+		var bearing_delta : float = angle_difference(pre_shot_bearing, 0.0)
+		var slew_scale : float = clampf(absf(bearing_delta) / (PI * 0.5), 0.45, 2.0)
+		var slew_in_dur : float = BASE_SLEW_IN_DURATION_RAILGUN * slew_scale
+		var slew_out_dur : float = BASE_SLEW_OUT_DURATION_RAILGUN * slew_scale
+		# Enemy UP (-bearing) -> ship turns UP -> stars streak DOWN (-PI/2); Enemy DOWN -> stars streak UP (+PI/2)
+		var vertical_twist_in : float = -signf(bearing_delta) * BASE_TURN_TWIST_VERTICAL if absf(bearing_delta) > 0.01 else BASE_TURN_TWIST_VERTICAL
 
 		if did_railgun_slew:
 			_is_railgun_slewing = true
 			var aim_pos : Vector2 = _bearing_to_radar_pos(0.0, _get_band_radius_mult())
 			var slew_in : Tween = create_tween()
 			slew_in.tween_method(func(p : float) -> void:
+				var streak_env : float = sin(p * PI)
 				enemy_bearing_rad = wrapf(lerp_angle(pre_shot_bearing, 0.0, p), -PI, PI)
 				radar_norm_pos = pre_shot_radar.lerp(aim_pos, p)
+				SignalBus.star_maneuver_updated.emit(true, vertical_twist_in * streak_env, lerpf(1.0, BASE_SPEED_MULT_SLEW_RAILGUN, streak_env))
 				SignalBus.tactical_kinematics_updated.emit(enemy_bearing_rad, nav_advantage, radar_norm_pos)
-			, 0.0, 1.0, 0.20).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			, 0.0, 1.0, slew_in_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 			await slew_in.finished
-			SignalBus.star_impulse_requested.emit(Vector2.RIGHT, 340.0)
+			SignalBus.star_maneuver_updated.emit(false, 0.0, 1.0)
+			await get_tree().create_timer(BASE_RESOLUTION_CADENCE * 0.75).timeout
+			SignalBus.star_impulse_requested.emit(Vector2.RIGHT, BASE_STAR_IMPULSE_FIRE_RAILGUN)
 
 		SignalBus.radar_volley_fired.emit(weapon_type, is_player_firing, radar_norm_pos, did_hit)
 		await match_manager_ref.spawn_ship_weapon_vfx(weapon_type, is_player_firing, target_cell, did_hit)
 
 		if did_railgun_slew:
+			# Let the horizontal recoil kick clear before starting the vertical return slew
+			await get_tree().create_timer(BASE_RESOLUTION_CADENCE).timeout
 			var aim_pos : Vector2 = radar_norm_pos
 			var slew_out : Tween = create_tween()
 			slew_out.tween_method(func(p : float) -> void:
+				var streak_env : float = sin(p * PI)
 				enemy_bearing_rad = wrapf(lerp_angle(0.0, pre_shot_bearing, p), -PI, PI)
 				radar_norm_pos = aim_pos.lerp(pre_shot_radar, p)
+				SignalBus.star_maneuver_updated.emit(true, -vertical_twist_in * streak_env, lerpf(1.0, BASE_SPEED_MULT_DEFENSE, streak_env))
 				SignalBus.tactical_kinematics_updated.emit(enemy_bearing_rad, nav_advantage, radar_norm_pos)
-			, 0.0, 1.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+			, 0.0, 1.0, slew_out_dur).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 			await slew_out.finished
+			SignalBus.star_maneuver_updated.emit(false, 0.0, 1.0)
 			_is_railgun_slewing = false
+
 
 	if weapon_type == ShipData.ShipWeaponType.RAILGUN and is_instance_valid(turn_manager_ref):
 		var atk_roster : Array[CrewData] = match_manager_ref.own_crew if is_player_firing else match_manager_ref.other_crew
@@ -641,9 +720,18 @@ func _fire_ship_weapon_volley(
 		var recoil_g : int = 1 if weap_mode == ShipData.PowerMode.CUT else (2 if weap_mode == ShipData.PowerMode.MAINTAIN else 3)
 		SignalBus.add_to_log.emit("%s Railgun recoil slams the deck (-%dG)!" % [ship_label, recoil_g])
 		await turn_manager_ref.apply_g_force_displacement(attacker, atk_roster, Vector2i(-recoil_g, 0))
+	var volley_roll_data : Dictionary = {
+		"roll": "%.2f <= %.2f" % [hit_roll, clamped_hit],
+		"band": ShipData.RangeBand.find_key(band),
+		"hw_x": hardware_factor,
+		"adv": signed_adv,
+		"target": sys_name,
+		"result": "HIT" if did_hit else "MISS",
+	}
 
 	if not did_hit:
 		SignalBus.add_to_log.emit("%s %s missed!" % [atk_label, weap_name])
+		SignalBus.emit_roll_log("%s %s" % [atk_label, weap_name], volley_roll_data)
 		return true
 
 	defender.apply_system_damage(target_sys, sys_dmg)
@@ -654,6 +742,7 @@ func _fire_ship_weapon_volley(
 		sys_dmg,
 		int(defender.system_hp[target_sys]),
 	])
+	SignalBus.emit_roll_log("%s %s" % [atk_label, weap_name], volley_roll_data)
 
 	_apply_compartment_shrapnel(target_cell, defender_crew, crew_dmg)
 	return true
@@ -737,12 +826,18 @@ func _update_ai_orders_for_phase(ai_ship : ShipData, phase : SystemState) -> voi
 			ai_ship.sensor_order = ShipData.SensorMode.WEAPONS_LOCK
 
 		SystemState.HELM:
-			# nav_advantage < 0 favors the opponent; >= 0 favors the player
 			if nav_advantage < 0.0:
 				ai_ship.helm_range_order = ShipData.RangeBand.CLOSE
 			else:
 				ai_ship.helm_range_order = ShipData.RangeBand.FAR
-			ai_ship.helm_stance_order = ShipData.HelmStance.HOLD_STEADY
+
+			var incoming_torp : bool = active_torpedoes.any(func(t : Dictionary) -> bool: return bool(t["from_player"]))
+			if incoming_torp or nav_advantage > 20.0:
+				ai_ship.helm_stance_order = ShipData.HelmStance.DEFENSIVE_JINK
+			elif absf(engagement_distance - (15.0 if ai_ship.helm_range_order == ShipData.RangeBand.CLOSE else 85.0)) <= 10.0 and absf(nav_advantage) < 10.0:
+				ai_ship.helm_stance_order = ShipData.HelmStance.HOLD_STEADY
+			else:
+				ai_ship.helm_stance_order = ShipData.HelmStance.OFFENSIVE
 
 		SystemState.WEAPONS:
 			var band : ShipData.RangeBand = get_current_range_band()
@@ -806,9 +901,11 @@ func _process_ongoing_repairs(ship : ShipData, roster : Array[CrewData]) -> void
 			SignalBus.add_to_log.emit("%s finished repairs." % crew.crew_name)
 			continue
 
-		# Apply this round's automatic repair tick
+# Apply this round's automatic repair tick
 		var sys_type : ShipData.SystemType = ShipData.CELL_TO_SYSTEM_TYPE[target_sys_cell.cell_type]
-		var repair_amount : float = 12.0 + (crew.stats[GameData.StatType.GENERATORS] * 0.20)
+		var prev_hp : int = int(ship.system_hp[sys_type])
+		var gen_stat : float = crew.stats[GameData.StatType.GENERATORS]
+		var repair_amount : float = 12.0 + (gen_stat * 0.20)
 		ship.repair_system(sys_type, repair_amount)
 		var new_hp : int = int(ship.system_hp[sys_type])
 		SignalBus.add_to_log.emit("%s repaired %s to %d%%." % [
@@ -816,6 +913,11 @@ func _process_ongoing_repairs(ship : ShipData, roster : Array[CrewData]) -> void
 			ShipData.SystemType.keys()[sys_type].capitalize(),
 			new_hp,
 		])
+		SignalBus.emit_roll_log("Auto-Repair", {
+			"crew": crew.crew_name,
+			"gen_stat": gen_stat,
+			"repaired": "+%.1f HP (%d%% -> %d%%)" % [repair_amount, prev_hp, new_hp],
+		})
 
 		# If topped off to 100%, immediately free the crew member for next turn's orders
 		if ship.system_hp[sys_type] >= 100.0:
@@ -853,7 +955,7 @@ func _bearing_to_radar_pos(bearing_rad : float, radius_mult : float) -> Vector2:
 
 func _begin_maneuver_motion(own_ship : ShipData) -> void:
 	_maneuver_elapsed = 0.0
-	_maneuver_duration = 0.65
+	_maneuver_duration = BASE_MANEUVER_DURATION # 0.65
 	_maneuver_start_bearing = enemy_bearing_rad
 	_maneuver_start_radar_pos = radar_norm_pos
 	_maneuver_swing_phase = randf() * TAU
@@ -869,11 +971,12 @@ func _begin_maneuver_motion(own_ship : ShipData) -> void:
 	_maneuver_target_radar_pos = _bearing_to_radar_pos(_maneuver_target_bearing, radius_mult)
 
 	# Trigger starfield impulse when Helm surges or cuts thrust
+	#if own_ship.helm_stance_order != ShipData.HelmStance.DEFENSIVE_JINK:
 	var helm_mode : ShipData.PowerMode = own_ship.power_orders.get(ShipData.SystemType.HELM, ShipData.PowerMode.BOOST)
 	if helm_mode == ShipData.PowerMode.BOOST:
-		SignalBus.star_impulse_requested.emit(Vector2.LEFT, 260.0)
+		SignalBus.star_impulse_requested.emit(Vector2.LEFT, BASE_STAR_IMPULSE_BOOST)
 	elif helm_mode == ShipData.PowerMode.CUT:
-		SignalBus.star_impulse_requested.emit(Vector2.RIGHT, 140.0)
+		SignalBus.star_impulse_requested.emit(Vector2.RIGHT, BASE_STAR_IMPULSE_CUT)
 
 
 func _update_tactical_kinematics(delta : float) -> void:
@@ -882,7 +985,7 @@ func _update_tactical_kinematics(delta : float) -> void:
 
 	_maneuver_elapsed = minf(_maneuver_elapsed + delta, _maneuver_duration)
 	var t : float = clampf(_maneuver_elapsed / maxf(0.01, _maneuver_duration), 0.0, 1.0)
-	var smooth_t : float = smoothstep(0.0, 1.0, t)
+	var smooth_t : float = ease(t, 0.6)#-1.6)#smoothstep(0.0, 1.0, t)
 	var stance : ShipData.HelmStance = match_manager_ref.own_ship.helm_stance_order
 	var turn_twist : float = 0.0
 	var speed_mult : float = 2.2
@@ -895,25 +998,27 @@ func _update_tactical_kinematics(delta : float) -> void:
 				enemy_bearing_rad = wrapf(radar_norm_pos.angle() + PI * 0.5, -PI, PI)
 			else:
 				enemy_bearing_rad = lerpf(_maneuver_start_bearing, _maneuver_target_bearing, smooth_t)
-			turn_twist = sin(t * PI) * 0.75 * _flank_side
-			speed_mult = 4.6
+			turn_twist = sin(t * PI) * BASE_TURN_TWIST_MOD_OFFENSE * _flank_side
+			speed_mult = BASE_SPEED_MULT_OFFENSE
 
 		ShipData.HelmStance.DEFENSIVE_JINK:
-			# Wild angular swings that damp onto the settled advantage bearing
-			var damping : float = pow(1.0 - t, 1.6)
-			var swing : float = sin(_maneuver_swing_phase + t * TAU * 2.2) * 1.35 * damping
-			var base_bearing : float = lerp_angle(_maneuver_start_bearing, _maneuver_target_bearing, smooth_t)
-			enemy_bearing_rad = wrapf(base_bearing + swing, -PI, PI)
-			radar_norm_pos = _bearing_to_radar_pos(enemy_bearing_rad, _get_band_radius_mult())
-			turn_twist = swing * 0.65
-			speed_mult = 4.0
+			var decel_t : float = ease(t, 0.45)
+			radar_norm_pos = _maneuver_start_radar_pos.lerp(_maneuver_target_radar_pos, decel_t)
+			if radar_norm_pos.length_squared() > 0.0004:
+				enemy_bearing_rad = wrapf(radar_norm_pos.angle() + PI * 0.5, -PI, PI)
+			else:
+				enemy_bearing_rad = lerp_angle(_maneuver_start_bearing, _maneuver_target_bearing, decel_t)
+			turn_twist = -sin(t * PI) * BASE_TURN_TWIST_MOD_DEFENSE * _flank_side
+			speed_mult = lerpf(BASE_SPEED_MULT_DEFENSE, 1.0, t)
+
+
 
 		ShipData.HelmStance.HOLD_STEADY:
 			# Smooth, steady flight glide
 			enemy_bearing_rad = wrapf(lerp_angle(_maneuver_start_bearing, _maneuver_target_bearing, smooth_t), -PI, PI)
 			radar_norm_pos = _bearing_to_radar_pos(enemy_bearing_rad, _get_band_radius_mult())
-			turn_twist = sin(t * PI) * 0.12
-			speed_mult = 1.6
+			turn_twist = sin(t * PI) * BASE_TURN_TWIST_MOD_STEADY
+			speed_mult = BASE_SPEED_MULT_STEADY
 
 	SignalBus.star_maneuver_updated.emit(true, turn_twist, speed_mult)
 	SignalBus.tactical_kinematics_updated.emit(enemy_bearing_rad, nav_advantage, radar_norm_pos)
@@ -1037,7 +1142,9 @@ func _detonate_torpedo_impact(
 		var def_helm_power : float = float(def_power.get(ShipData.SystemType.HELM, 1.0))
 		hit_chance -= 0.24 * clampf(def_helm_power, 0.5, 1.35)
 
-	var did_hit : bool = randf() <= clampf(hit_chance, 0.08, 0.95)
+	var clamped_torp_hit : float = clampf(hit_chance, 0.08, 0.95)
+	var torp_roll : float = randf()
+	var did_hit : bool = torp_roll <= clamped_torp_hit
 	var target_sys : ShipData.SystemType = _pick_target_system(defender)
 	var target_cell : CellData = _get_system_cell(defender, target_sys)
 	var sys_name : String = ShipData.SystemType.keys()[target_sys].capitalize()
@@ -1047,12 +1154,22 @@ func _detonate_torpedo_impact(
 			match_manager_ref.focus_camera_on_world_pos(match_manager_ref.world_to_local_pos(target_cell.world_coords), Vector2.INF, 0.20)
 		await match_manager_ref.spawn_ship_weapon_vfx(ShipData.ShipWeaponType.TORPEDO, is_player_firing, target_cell, did_hit)
 
+	var torp_roll_data : Dictionary = {
+		"roll": "%.2f <= %.2f" % [torp_roll, clamped_torp_hit],
+		"degraded": degraded_guidance,
+		"def_sensor": ShipData.SensorMode.find_key(defender.sensor_order),
+		"def_stance": ShipData.HelmStance.find_key(defender.helm_stance_order),
+		"target": sys_name,
+		"result": "HIT" if did_hit else "MISS",
+	}
+
 	if not did_hit:
 		SignalBus.add_to_log.emit("%s Torpedo lost lock and missed!" % atk_label)
+		SignalBus.emit_roll_log("%s Torpedo" % atk_label, torp_roll_data)
 		return
 
 	if not is_player_firing:
-		SignalBus.star_impulse_requested.emit(Vector2.from_angle(enemy_bearing_rad + PI * 0.5), 280.0)
+		SignalBus.star_impulse_requested.emit(Vector2.from_angle(enemy_bearing_rad + PI * 0.5), BASE_STAR_IMPULSE_BOOST + 20.0)
 
 	var atk_weap_power : float = clampf(float(atk_power.get(ShipData.SystemType.WEAPONS, 1.0)), 0.6, 1.35)
 	var sys_dmg : float = 56.0 * atk_weap_power
@@ -1063,6 +1180,7 @@ func _detonate_torpedo_impact(
 		sys_dmg,
 		int(defender.system_hp[target_sys]),
 	])
+	SignalBus.emit_roll_log("%s Torpedo" % atk_label, torp_roll_data)
 
 	_apply_compartment_shrapnel(target_cell, defender_crew, 22.0)
 
@@ -1100,6 +1218,11 @@ func _apply_compartment_shrapnel(target_cell : CellData, defender_crew : Array[C
 				SignalBus.add_to_log.emit("%s was killed by hull shrapnel!" % crew.crew_name)
 				if is_instance_valid(turn_manager_ref):
 					turn_manager_ref.record_crew_death(crew)
+			SignalBus.emit_roll_log("Shrapnel", {
+				"crew": crew.crew_name,
+				"raw_dmg": crew_dmg,
+				"hp_left": "%.0f" % maxf(0.0, crew.current_health),
+			})
 
 func can_player_withdraw_from_boarding() -> bool:
 	if current_system_state != SystemState.BOARDING or not is_instance_valid(match_manager_ref) or disabled_ship == match_manager_ref.own_ship:
@@ -1130,6 +1253,50 @@ func _on_request_boarding_withdraw() -> void:
 	SignalBus.match_over.emit()
 
 # recycle
+			#var damping : float = pow(1.0 - t, 1.6)
+			#var jink_angle : float = _maneuver_swing_phase + t * TAU * 2.2
+			#var swing : float = sin(jink_angle) * BASE_SWING_DEFENSE * damping
+			#var base_bearing : float = lerp_angle(_maneuver_start_bearing, _maneuver_target_bearing, smooth_t)
+			#enemy_bearing_rad = wrapf(base_bearing + swing, -PI, PI)
+			#radar_norm_pos = _bearing_to_radar_pos(enemy_bearing_rad, _get_band_radius_mult())
+
+			# Snap rotational velocity to straight vertical (+/- PI/2) during jink reversals, then settle at the end
+			#var rot_wave : float = clampf(cos(jink_angle) * 2.6, -1.0, 1.0)
+			#var end_settle : float = ease(t, 0.6)#1.0 - smoothstep(0.78, 1.0, t)
+			#turn_twist = rot_wave * BASE_TURN_TWIST_VERTICAL * end_settle
+			#speed_mult = lerpf(1.0, BASE_SPEED_MULT_DEFENSE, end_settle)
+			#var damping : float = pow(1.0 - t, 1.6)
+			#var swing : float = sin(_maneuver_swing_phase + t * TAU * 2.2) * BASE_SWING_DEFENSE * damping
+			#var base_bearing : float = lerp_angle(_maneuver_start_bearing, _maneuver_target_bearing, smooth_t)
+			#enemy_bearing_rad = wrapf(base_bearing + swing, -PI, PI)
+			#radar_norm_pos = _bearing_to_radar_pos(enemy_bearing_rad, _get_band_radius_mult())
+			#turn_twist = swing * BASE_TURN_TWIST_MOD_DEFENSE
+			#speed_mult = BASE_SPEED_MULT_DEFENSE
+		#if did_railgun_slew:
+		#	_is_railgun_slewing = true
+		#	var aim_pos : Vector2 = _bearing_to_radar_pos(0.0, _get_band_radius_mult())
+		#	var slew_in : Tween = create_tween()
+		#	slew_in.tween_method(func(p : float) -> void:
+		#		enemy_bearing_rad = wrapf(lerp_angle(pre_shot_bearing, 0.0, p), -PI, PI)
+		#		radar_norm_pos = pre_shot_radar.lerp(aim_pos, p)
+		#		SignalBus.tactical_kinematics_updated.emit(enemy_bearing_rad, nav_advantage, radar_norm_pos)
+		#	, 0.0, 1.0, BASE_SLEW_IN_DURATION_RAILGUN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		#	await slew_in.finished
+		#	SignalBus.star_impulse_requested.emit(Vector2.RIGHT, BASE_STAR_IMPULSE_RAILGUN)
+		#await get_tree().create_timer(0.18).timeout
+		#SignalBus.radar_volley_fired.emit(weapon_type, is_player_firing, radar_norm_pos, did_hit)
+		#await match_manager_ref.spawn_ship_weapon_vfx(weapon_type, is_player_firing, target_cell, did_hit)
+#
+		#if did_railgun_slew:
+		#	var aim_pos : Vector2 = radar_norm_pos
+		#	var slew_out : Tween = create_tween()
+		#	slew_out.tween_method(func(p : float) -> void:
+		#		enemy_bearing_rad = wrapf(lerp_angle(0.0, pre_shot_bearing, p), -PI, PI)
+		#		radar_norm_pos = aim_pos.lerp(pre_shot_radar, p)
+		#		SignalBus.tactical_kinematics_updated.emit(enemy_bearing_rad, nav_advantage, radar_norm_pos)
+		#	, 0.0, 1.0, BASE_SLEW_OUT_DURATION_RAILGUN).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		#	await slew_out.finished
+		#	_is_railgun_slewing = false
 #func _resolve_ship_combat(
 #	own_ship : ShipData,
 #	other_ship : ShipData,

@@ -18,7 +18,6 @@ var pulse_timer : float = 0.0
 
 func _ready() -> void:
 	var _err : Error = OK
-	_err = SignalBus.add_to_log.connect(_on_add_to_log) as Error
 	_err = SignalBus.request_overlay.connect(_check_can_withdraw) as Error
 	_err = withdraw_button.pressed.connect(_on_withdraw_button_pressed) as Error
 	_err = menu_button.pressed.connect(_on_menu_button_pressed) as Error
@@ -41,6 +40,8 @@ func initialize(context : Dictionary) -> void:
 			phase_manager = context["phase_manager"]
 		elif OS.is_debug_build():
 			printerr("Invalid own phase mgr context: ", context)
+	if is_instance_valid(combat_log):
+		combat_log.initialize(context)
 
 	_locate_objective()
 	_refresh_turns_label()
@@ -89,9 +90,6 @@ func _refresh_turns_label() -> void:
 		turns_label.text = "Backup Arrives In: %d Turns" % phase_manager.boarding_turns_remaining
 	else:
 		turns_label.text = "Enemy Reinforcements In: %d Turns" % phase_manager.boarding_turns_remaining
-
-func _on_add_to_log(entry : String) -> void:
-	combat_log.append_text(entry + "\n")
 
 
 func _check_can_withdraw(overlay_type : UIManager.OverlayType, _context : Dictionary = {}) -> void:
