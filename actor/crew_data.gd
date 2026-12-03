@@ -150,8 +150,8 @@ var current_state : CrewState =  CrewState.IDLE:
 		current_state = value
 var current_action :  ActionType = ActionType.PASS:
 	set(value):
-		if OS.is_debug_build():
-			print(crew_name + " action from " + _action_string(current_action) + " to " + _action_string(value))
+		#if OS.is_debug_build():
+		#	print(crew_name + " action from " + _action_string(current_action) + " to " + _action_string(value))
 		current_action = value
 
 static var _next_overwatch_order_id : int = 1
@@ -352,8 +352,11 @@ func can_prime_action(action_type : ActionType, adjacent_cells : Array[CellData]
 					return true
 			return false
 		ActionType.INTERACT:
-			for cell : CellData in [current_cell] + adjacent_cells:
+			for cell : CellData in adjacent_cells:
 				if cell != null and cell.cell_type == CellData.CellType.OBJECTIVE:
+					# Cannot interact with the objective on your own ship
+					if ship != null and ship.cells.has(cell):
+						continue
 					return true
 			return false
 		ActionType.MOVE, ActionType.HUNKER, ActionType.SET_OVERWATCH:

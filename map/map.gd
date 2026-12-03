@@ -30,8 +30,8 @@ func initialize(ship_data : ShipData = null) -> void:
 			print("Map initialized with ship data.")
 
 func reposition_camera(pos : Vector2) -> void:
-	if OS.is_debug_build():
-		print("Repositioning camera to ", pos)
+	#if OS.is_debug_build():
+	#	print("Repositioning camera to ", pos)
 	if is_instance_valid(camera_2d):
 		camera_2d.position = Vector2(
 			clampf(pos.x, -2000.0, 2000.0),

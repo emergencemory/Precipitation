@@ -45,8 +45,8 @@ func set_item(_item_type : GameData.ItemType = GameData.ItemType.PISTOL) -> void
 	#	count_label.text = ""
 	item_type = _item_type
 	texture =  item_data[GameData.ItemAttribute.ICON]
-	if OS.is_debug_build():
-		print("Inventory slot item: ", GameData.convert_enum_to_string(GameData.EnumType.ItemType, _item_type), " Ammo: ", current_ammo, "/", item_ammo_cap)
+	#if OS.is_debug_build():
+	#	print("Inventory slot item: ", GameData.convert_enum_to_string(GameData.EnumType.ItemType, _item_type), " Ammo: ", current_ammo, "/", item_ammo_cap)
 
 func set_ammo(_ammo : int) -> void:
 	if _ammo < 0 or  _ammo > item_ammo_cap:

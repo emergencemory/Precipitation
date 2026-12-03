@@ -23,8 +23,8 @@ func _on_accept_button_pressed() -> void:
 
 func initialize(context : Dictionary) -> void:
 	var current_profile : Dictionary = context.get("profile_data", {})
-	if OS.is_debug_build():
-		print("Prep init with ship: ", current_profile.get("ship_name", "Invalid"))
+	#if OS.is_debug_build():
+	#	print("Prep init with ship: ", current_profile.get("ship_name", "Invalid"))
 	if is_instance_valid(prep_crew):
 		prep_crew.initialize(current_profile, MatchManager.MatchState.PREP)
 	elif OS.is_debug_build():

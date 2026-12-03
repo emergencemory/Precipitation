@@ -133,8 +133,8 @@ func _bind_level_up_buttons() -> void:
 
 
 func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
-	if OS.is_debug_build():
-		print("Loading crew member: " + crew_data.crew_name)
+	#if OS.is_debug_build():
+	#	print("Loading crew member: " + crew_data.crew_name)
 
 	_current_match_state = match_state
 	_unbind_crew_data_signals()
@@ -501,8 +501,8 @@ func _update_stats(crew_data : CrewData = null) -> void:
 
 func set_inventory(context : Dictionary) -> void:
 	var current_profile : Dictionary = context.get("profile_data", context)
-	if OS.is_debug_build():
-		print("Prep stash init with ship: ", current_profile.get("ship_name", "Invalid"))
+	#if OS.is_debug_build():
+	#	print("Prep stash init with ship: ", current_profile.get("ship_name", "Invalid"))
 	for _crew_data : Variant in current_profile.get("crew", []):
 		if not _crew_data is CrewData:
 			if OS.is_debug_build():

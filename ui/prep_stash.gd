@@ -82,8 +82,8 @@ func _build_shop_controls() -> void:
 
 func initialize(context : Dictionary) -> void:
 	var current_profile : Dictionary = context.get("profile_data", context)
-	if OS.is_debug_build():
-		print("Prep stash init with ship: ", current_profile.get("ship_name", "Invalid"))
+	#if OS.is_debug_build():
+	#	print("Prep stash init with ship: ", current_profile.get("ship_name", "Invalid"))
 
 	var inventory : Dictionary = current_profile.get("inventory", {})
 	pistol_count.text = str(inventory.get(GameData.ItemType.PISTOL, 0))

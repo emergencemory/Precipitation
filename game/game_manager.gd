@@ -133,6 +133,7 @@ func _ready() -> void:
 func reset_game_state() -> void:
 	if OS.is_debug_build():
 		print("Resetting game state.")
+		
 	if is_instance_valid(ui_manager):
 		ui_manager.queue_free()
 		ui_manager = null
@@ -177,6 +178,8 @@ func _enter_prep_phase() -> void:
 	ui_manager._on_request_overlay(UIManager.OverlayType.PREP, context)
 	SignalBus.inventory_changed.emit(current_profile)
 	_on_request_music_track(MusicTrack.SHIPYARD)
+	current_game_state = GameState.IN_GAME
+	ui_manager.game_state_changed(current_game_state, _build_match_context())
 
 
 func _on_request_prep_phase() -> void:
@@ -198,11 +201,12 @@ func _on_request_game_state(state: GameState) -> void:
 			ui_manager._on_request_overlay(UIManager.OverlayType.NONE, ready_ctx)
 			ProfileModule.save_profile(current_profile)
 			match_manager._on_request_match_state(MatchManager.MatchState.NONE, ready_ctx)
+			current_game_state = state
+			ui_manager.game_state_changed(state, _build_match_context())
 		GameState.IN_GAME:
 			await _enter_prep_phase()
 
-	current_game_state = state
-	ui_manager.game_state_changed(state, _build_match_context())
+	
 
 
 func _on_request_sfx(sfx_type: SFXType = SFXType.NONE) -> void:

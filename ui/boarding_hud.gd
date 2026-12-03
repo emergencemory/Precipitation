@@ -20,7 +20,7 @@ func _ready() -> void:
 	_err = SignalBus.request_overlay.connect(_check_can_withdraw) as Error
 	_err = withdraw_button.pressed.connect(_on_withdraw_button_pressed) as Error
 	
-#TODO fill in various fields and displays
+
 func initialize(context : Dictionary) -> void:
 	var current_profile : Dictionary = context.get("profile_data", context)
 	if current_profile.has("ship_name"):

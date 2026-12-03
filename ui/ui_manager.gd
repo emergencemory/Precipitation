@@ -136,8 +136,8 @@ func _free_visible_overlays() -> bool:
 		if overlay.is_visible_in_tree():
 			found = true
 			to_remove.append(overlay)
-	if OS.is_debug_build():
-		print("Visible overlays freed: ", to_remove)
+	#if OS.is_debug_build():
+	#	print("Visible overlays freed: ", to_remove)
 	for overlay : Control in to_remove:
 		overlays.erase(overlay)
 		if is_instance_valid(overlay) and not overlay.is_queued_for_deletion():
@@ -171,8 +171,8 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 
 	if is_instance_valid(overlay_instance):
 		overlay_instance.name = "Overlay_" + _overlay_string(overlay_type)
-		if OS.is_debug_build():
-			print("Showing overlay: " + overlay_instance.name)
+		#if OS.is_debug_build():
+		#	print("Showing overlay: " + overlay_instance.name)
 		if overlay_instance.has_method("initialize"):
 			overlay_instance.initialize(context)
 		overlay_instance.set_meta("overlay_type", overlay_type)
@@ -210,6 +210,7 @@ func _on_request_ui_state(state: UIState = UIState.MENU, context : Dictionary = 
 
 func game_state_changed(game_state : GameManager.GameState, _context : Dictionary = {}) -> void:
 	if is_instance_valid(main_menu_instance):
+		await get_tree().create_timer(0.1).timeout
 		main_menu_instance.game_state_changed(game_state)
 
 func _on_request_free_overlay(overlay_type : UIManager.OverlayType) -> void:

@@ -173,8 +173,8 @@ func place_crew_member_in_cell(crew_member : CrewData, cell : CellData) -> Dicti
 	cell.crew_member = crew_member
 	crew_member.current_cell = cell
 	crew_member.current_state = CrewData._crew_state_from_station(cell.cell_type)
-	if OS.is_debug_build():
-		print("Crew member " + crew_member.crew_name + " placed in cell " + str(cell.coords))
+	#if OS.is_debug_build():
+	#	print("Crew member " + crew_member.crew_name + " placed in cell " + str(cell.coords))
 	return {
 		"existing_occupant" : existing_occupant,
 		"former_cell" : former_cell

@@ -832,7 +832,7 @@ func execute_system_repair(crew : CrewData, ship : ShipData, target_cell : CellD
 
 # Boarding Phase: Attacker interacts with the disabled ship's OBJECTIVE cell to win
 func execute_objective_interaction(crew : CrewData, target_cell : CellData) -> bool:
-	if target_cell.cell_type != CellData.CellType.OBJECTIVE:
+	if target_cell == null or target_cell.cell_type != CellData.CellType.OBJECTIVE:
 		return false
 	var delta : Vector2i = (target_cell.world_coords - crew.current_cell.world_coords).abs()
 	if (delta.x + delta.y) > 1:
@@ -840,17 +840,23 @@ func execute_objective_interaction(crew : CrewData, target_cell : CellData) -> b
 
 	var is_player_crew : bool = match_manager_ref.own_crew.has(crew)
 
-	# Only the non-disabled (attacking) team wins by interacting with the objective
-	if is_player_crew and phase_manager_ref.disabled_ship == match_manager_ref.other_ship:
+	# Only the non-disabled (attacking) team wins by interacting with the OPPOSING ship's objective
+	if is_player_crew:
+		if phase_manager_ref.disabled_ship != match_manager_ref.other_ship:
+			return false
+		if match_manager_ref.other_ship == null or not match_manager_ref.other_ship.cells.has(target_cell):
+			return false
 		SignalBus.add_to_log.emit("%s secured the enemy objective! Victory!" % crew.crew_name)
 		SignalBus.match_over.emit()
 		return true
-	elif not is_player_crew and phase_manager_ref.disabled_ship == match_manager_ref.own_ship:
+	else:
+		if phase_manager_ref.disabled_ship != match_manager_ref.own_ship:
+			return false
+		if match_manager_ref.own_ship == null or not match_manager_ref.own_ship.cells.has(target_cell):
+			return false
 		SignalBus.add_to_log.emit("Enemy breached and captured our objective! Defeat!")
 		SignalBus.match_over.emit()
 		return true
-
-	return false
 
 # Call this each time the initiative queue completes a full round during Boarding
 func _on_boarding_round_completed() -> void:

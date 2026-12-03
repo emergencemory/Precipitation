@@ -82,24 +82,24 @@ const MAX_BOARDING_TURNS : int = 15
 var current_system_state : SystemState = SystemState.NONE:
 	set(value):
 		if value == current_system_state:
-			if OS.is_debug_build():
-				print("System state did not change: ", _system_string(current_system_state))
+			#if OS.is_debug_build():
+			#	print("System state did not change: ", _system_string(current_system_state))
 			return
 		else:
-			if OS.is_debug_build():
-				print("System state changed from " + _system_string(current_system_state) + " to " + _system_string(value))
+			#if OS.is_debug_build():
+			#	print("System state changed from " + _system_string(current_system_state) + " to " + _system_string(value))
 			current_system_state = value
 			
 		
 var current_crew_state : CrewState = CrewState.NONE:
 	set(value):
 		if value == current_crew_state:
-			if OS.is_debug_build():
-				print("Crew state did not change: ", _crew_string(current_crew_state))
+			#if OS.is_debug_build():
+			#	print("Crew state did not change: ", _crew_string(current_crew_state))
 			return
 		else:
-			if OS.is_debug_build():
-				print("Crew state changed from " + _crew_string(current_crew_state) + " to " + _crew_string(value))
+			#if OS.is_debug_build():
+			#	print("Crew state changed from " + _crew_string(current_crew_state) + " to " + _crew_string(value))
 			current_crew_state = value
 
 #var engagement_distance : float = 55.0  # 0..33 = CLOSE, 34..66 = MID, 67..100 = FAR

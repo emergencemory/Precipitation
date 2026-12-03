@@ -9,8 +9,8 @@ var coord_button_map : Dictionary[Vector2i, Button] = {}
 var ship_data_ref : ShipData = null
 var selected_crew_ref : CrewData = null:
 	set(value):
-		if OS.is_debug_build():
-			print("PrepStation selected crew from ", selected_crew_ref, " to ", value)
+		#if OS.is_debug_build():
+		#	print("PrepStation selected crew from ", selected_crew_ref, " to ", value)
 		selected_crew_ref = value
 
 func _ready() -> void:
