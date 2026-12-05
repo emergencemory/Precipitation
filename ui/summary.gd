@@ -59,6 +59,7 @@ func initialize(context : Dictionary = {}) -> void:
 		for item : Variant in loot:
 			names.append(GameData.convert_enum_to_string(GameData.EnumType.ItemType, item as GameData.ItemType))
 		loot_label.text += "Loot Salvaged: " + ", ".join(names)
+	accept_button.grab_focus()
 
 func _on_accept_button_pressed() -> void:
 

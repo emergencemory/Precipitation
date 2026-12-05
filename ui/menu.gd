@@ -48,7 +48,7 @@ func _ready() -> void:
 		for btn : Button in menu_buttons:
 			if is_instance_valid(btn):
 				btn.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-				btn.focus_mode = Control.FOCUS_NONE
+				#btn.focus_mode = Control.FOCUS_NONE
 
 	resume_button.pressed.connect(_on_resume_button_pressed)
 	play_button.pressed.connect(_on_play_button_pressed)

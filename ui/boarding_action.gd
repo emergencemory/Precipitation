@@ -88,15 +88,15 @@ func _ready() -> void:
 		btn.mouse_exited.connect(_set_ap_label_visible.bind(btn, false))
 		_set_ap_label_visible(btn, false)
 	
-	if OS.is_debug_build():
-		debug_lose = Button.new()
-		debug_lose.text = "Debug lose / draw"
-		debug_lose.pressed.connect(SignalBus.debug_lose.emit)
-		action_container.add_child(debug_lose)
-		debug_win = Button.new()
-		debug_win.text = "Debug win / draw"
-		debug_win.pressed.connect(SignalBus.debug_win.emit)
-		action_container.add_child(debug_win)
+	#if OS.is_debug_build():
+	#	debug_lose = Button.new()
+	#	debug_lose.text = "Debug lose / draw"
+	#	debug_lose.pressed.connect(SignalBus.debug_lose.emit)
+	#	action_container.add_child(debug_lose)
+	#	debug_win = Button.new()
+	#	debug_win.text = "Debug win / draw"
+	#	debug_win.pressed.connect(SignalBus.debug_win.emit)
+	#	action_container.add_child(debug_win)
 
 
 func initialize(context : Dictionary = {}) -> void:
