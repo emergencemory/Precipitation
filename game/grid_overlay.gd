@@ -1,11 +1,6 @@
 extends Node2D
 class_name GridOverlay
 
-#TODO review this
-
-signal cell_hovered(world_coord : Vector2i, cell_data : CellData)
-signal cell_clicked(world_coord : Vector2i, cell_data : CellData)
-
 const TILE_SIZE : float = MatchManager.TILE_SIZE
 const HALF_TILE : Vector2 = Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5)
 
@@ -18,80 +13,59 @@ const INVALID_HOVER_COLOR : Color = Color(1.0, 0.3, 0.3, 0.6)
 const PATH_COLOR : Color = Color(0.55, 0.92, 1.0, 0.9)
 const END_TURN_MOVE_FILL_COLOR : Color = Color(0.95, 0.78, 0.15, 0.22)
 const END_TURN_MOVE_BORDER_COLOR : Color = Color(1.0, 0.85, 0.25, 0.9)
-const END_TURN_PATH_COLOR : Color = Color(1.0, 0.88, 0.35, 0.95)
 
 var match_manager : MatchManager = null
 var hovered_coord : Vector2i = WorldModule.INVALID_POS
 var move_ends_turn : bool = false
-# Active tactical overlays (keyed/stored in unified world_coords)
-var reachable_cells : Dictionary[Vector2i, int] = {} # world_coord -> step cost
+
+var reachable_cells : Dictionary[Vector2i, int] = {}
 var targetable_cells : Dictionary[Vector2i, bool] = {}
 var preview_path : Array[Vector2i] = []
+var preview_waypoints : Array[Vector2i] = []
 
 func _ready() -> void:
 	z_index = 5
 	match_manager = get_parent() as MatchManager
 
-func _unhandled_input(event : InputEvent) -> void:
-	if not visible or not is_instance_valid(match_manager):
-		return
 
-	if event is InputEventMouseMotion:
-		var new_coord : Vector2i = match_manager.local_pos_to_world(get_local_mouse_position())
-		if new_coord != hovered_coord:
-			hovered_coord = new_coord
-			var cell : CellData = match_manager.get_world_cell(hovered_coord)
-			cell_hovered.emit(hovered_coord, cell)
-			queue_redraw()
-
-	elif event is InputEventMouseButton:
-		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			var cell : CellData = match_manager.get_world_cell(hovered_coord)
-			#if cell != null:
-			cell_clicked.emit(hovered_coord, cell)
-			get_viewport().set_input_as_handled()
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			SignalBus.request_zoom.emit(false)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			SignalBus.request_zoom.emit(true)
+func set_hovered_coord(coord : Vector2i) -> void:
+	if hovered_coord != coord:
+		hovered_coord = coord
+		queue_redraw()
 
 
-
-
-# ==============================================================================
-# PUBLIC API FOR TURN MANAGER / HUD
-# ==============================================================================
-
-#func set_move_range(cells_with_cost : Dictionary[Vector2i, int]) -> void:
 func set_move_range(cells_with_cost : Dictionary[Vector2i, int], ends_turn : bool = false) -> void:
 	reachable_cells = cells_with_cost
 	move_ends_turn = ends_turn
 	queue_redraw()
+
+
 func set_targetable_cells(coords_list : Array[Vector2i]) -> void:
 	targetable_cells.clear()
 	for c : Vector2i in coords_list:
 		targetable_cells[c] = true
 	queue_redraw()
 
-func set_preview_path(path : Array[Vector2i]) -> void:
+
+func set_preview_path(path : Array[Vector2i], waypoints : Array[Vector2i] = []) -> void:
 	preview_path = path
+	preview_waypoints = waypoints
 	queue_redraw()
+
 
 func clear_overlays() -> void:
 	reachable_cells.clear()
 	targetable_cells.clear()
 	preview_path.clear()
+	preview_waypoints.clear()
 	queue_redraw()
 
-# ==============================================================================
-# RENDERING (Single Batched Draw Pass)
-# ==============================================================================
 
 func _draw() -> void:
-	if not is_instance_valid(match_manager):
+	if not is_instance_valid(match_manager) or not is_instance_valid(match_manager.own_ship_map_instance):
 		return
 
-	# 1. Draw XCOM-style movement range fill + outer perimeter outline
+	# 1. Movement range fill + outer perimeter outline
 	var fill_col : Color = END_TURN_MOVE_FILL_COLOR if move_ends_turn else MOVE_FILL_COLOR
 	var border_col : Color = END_TURN_MOVE_BORDER_COLOR if move_ends_turn else MOVE_BORDER_COLOR
 	for coord : Vector2i in reachable_cells:
@@ -99,13 +73,13 @@ func _draw() -> void:
 		draw_rect(rect, fill_col, true)
 		_draw_perimeter_edges(coord, rect, reachable_cells, border_col, 2.0)
 
-	# 2. Draw attack / interactable target cells
+	# 2. Attack / interactable target cells
 	for coord : Vector2i in targetable_cells:
 		var rect : Rect2 = _get_tile_rect(coord)
 		draw_rect(rect, ATTACK_FILL_COLOR, true)
 		draw_rect(rect.grow(-3.0), ATTACK_BORDER_COLOR, false, 2.0)
-		
-	# 3. Draw breadcrumb movement path preview
+
+	# 3. Breadcrumb movement path & waypoint pins
 	if preview_path.size() >= 2:
 		var points := PackedVector2Array()
 		for coord : Vector2i in preview_path:
@@ -113,23 +87,34 @@ func _draw() -> void:
 		draw_polyline(points, PATH_COLOR, 3.0, true)
 		draw_circle(points[points.size() - 1], 6.0, PATH_COLOR)
 
-	# 4. Draw crisp corner brackets on hovered valid ship tile
+		for wp : Vector2i in preview_waypoints:
+			var wp_pos : Vector2 = match_manager.world_to_local_pos(wp)
+			var r : float = 5.0
+			var pin := PackedVector2Array([
+				wp_pos + Vector2(0.0, -r),
+				wp_pos + Vector2(r, 0.0),
+				wp_pos + Vector2(0.0, r),
+				wp_pos + Vector2(-r, 0.0),
+			])
+			draw_colored_polygon(pin, Color(0.35, 0.85, 1.0, 0.9))
+			draw_polyline(pin + PackedVector2Array([pin[0]]), Color(0.05, 0.1, 0.14, 0.95), 1.2)
+
+	# 4. Corner brackets on hovered ship tile
 	var hovered_cell : CellData = match_manager.get_world_cell(hovered_coord)
 	if hovered_cell != null and hovered_cell.structure_type != CellData.StructureType.EMPTY:
 		var rect : Rect2 = _get_tile_rect(hovered_coord)
-		var bracket_color : Color = HOVER_COLOR if hovered_cell.is_walkable()  else INVALID_HOVER_COLOR #and not hovered_cell.has_living_crew()
+		var bracket_color : Color = HOVER_COLOR if hovered_cell.is_walkable() else INVALID_HOVER_COLOR
 		_draw_corner_reticle(rect.grow(-2.0), bracket_color, 12.0, 2.5)
-	
-	# 5. Draw contextual cover shields on hovered move destination or valid SHOOT targets
+
+	# 5. Contextual cover shields
 	_draw_contextual_cover_shields()
 
 
 func _get_tile_rect(world_coord : Vector2i) -> Rect2:
-	# world_to_local_pos() returns tile center via map_to_local(), so offset by HALF_TILE
 	var top_left : Vector2 = match_manager.world_to_local_pos(world_coord) - HALF_TILE
 	return Rect2(top_left, Vector2(TILE_SIZE, TILE_SIZE))
 
-# Draws borders only on edges adjacent to tiles outside the highlighted set
+
 func _draw_perimeter_edges(coord : Vector2i, rect : Rect2, active_set : Dictionary, color : Color, width : float) -> void:
 	var tl : Vector2 = rect.position
 	var tr : Vector2 = rect.position + Vector2(rect.size.x, 0.0)
@@ -145,6 +130,7 @@ func _draw_perimeter_edges(coord : Vector2i, rect : Rect2, active_set : Dictiona
 	if not active_set.has(coord + Vector2i.RIGHT):
 		draw_line(tr, br, color, width)
 
+
 func _draw_corner_reticle(rect : Rect2, color : Color, arm_len : float, width : float) -> void:
 	var tl : Vector2 = rect.position
 	var tr : Vector2 = rect.position + Vector2(rect.size.x, 0.0)
@@ -156,13 +142,14 @@ func _draw_corner_reticle(rect : Rect2, color : Color, arm_len : float, width : 
 	draw_polyline(PackedVector2Array([bl + Vector2(0, -arm_len), bl, bl + Vector2(arm_len, 0)]), color, width)
 	draw_polyline(PackedVector2Array([br + Vector2(-arm_len, 0), br, br + Vector2(0, -arm_len)]), color, width)
 
+
 func _draw_contextual_cover_shields() -> void:
 	if not is_instance_valid(match_manager) or not is_instance_valid(match_manager.turn_manager):
 		return
 
 	var tm : TurnManager = match_manager.turn_manager
 	var active_crew : CrewData = tm.selected_crew
-	if not is_instance_valid(active_crew) or active_crew.current_cell == null:
+	if not is_instance_valid(active_crew) or active_crew.current_cell == null or not match_manager.own_crew.has(active_crew):
 		return
 
 	var focus_coords : Array[Vector2i] = []
@@ -201,5 +188,4 @@ func _draw_shield_badge(pos : Vector2, full_cover : bool) -> void:
 		draw_colored_polygon(pts, col)
 	else:
 		draw_polyline(pts + PackedVector2Array([pts[0]]), col, 1.8)
-		# Half-fill lower triangle for half cover
 		draw_colored_polygon(PackedVector2Array([pts[2], pts[3], pts[4]]), col)

@@ -37,6 +37,7 @@ var fallen_crew_names : Array[String] = []
 
 var _match_ended : bool = false
 
+var _system_phase_completed_crew : Array[CrewData] = []
 #ai
 var objective_defended : bool = false
 
@@ -72,7 +73,9 @@ func _on_request_prime_crew_action(action_type : CrewData.ActionType) -> void:
 		return
 
 	var crew_ship : ShipData = _get_ship_for_crew(selected_crew)
-	var adj_cells : Array[CellData] = match_manager_ref.get_adjacent_cells(selected_crew.current_cell.world_coords) if selected_crew.current_cell != null else []
+	var adj_cells : Array[CellData] = []
+	if selected_crew.current_cell != null:
+		adj_cells = match_manager_ref.get_adjacent_cells(selected_crew.current_cell.world_coords)
 
 	if not selected_crew.can_prime_action(action_type, adj_cells, crew_ship):
 		SignalBus.request_sfx.emit(GameManager.SFXType.INVALID)
@@ -122,15 +125,20 @@ func _focus_closest_shoot_target(shooter : CrewData) -> void:
 	_refresh_selection_overlays()
 
 func _refresh_selection_overlays() -> void:
-	
 	if not is_instance_valid(match_manager_ref) or not is_instance_valid(match_manager_ref.grid_overlay):
 		return
 
 	match_manager_ref.grid_overlay.clear_overlays()
+	if is_instance_valid(match_manager_ref.own_ship_map_instance) and is_instance_valid(match_manager_ref.own_ship_map_instance.preview_overlay):
+		match_manager_ref.own_ship_map_instance.preview_overlay.clear_all()
+
+	# Never render player movement/target grids when nothing is selected or an AI unit is active
 	if not is_instance_valid(selected_crew) or selected_crew.current_state == CrewData.CrewState.DEAD or selected_crew.current_cell == null:
 		_sync_crew_action_bar()
 		return
-
+	if not match_manager_ref.own_crew.has(selected_crew):
+		_sync_crew_action_bar()
+		return
 	if is_instance_valid(match_manager_ref.own_ship_map_instance):
 		match_manager_ref.own_ship_map_instance.reposition_camera(
 			match_manager_ref.world_to_local_pos(selected_crew.current_cell.world_coords)
@@ -159,7 +167,7 @@ func _refresh_selection_overlays() -> void:
 
 	# 2. Default MOVE mode: compute reachable floor tiles
 	if not _is_crew_restrained(selected_crew) and selected_crew.current_action_points > 0:
-		var move_steps : int = clampi(int(selected_crew.stats[GameData.StatType.AGILITY] / 12.0) + 3, 2, 7)
+		var move_steps : int = get_crew_move_steps(selected_crew)#clampi(int(selected_crew.stats[GameData.StatType.AGILITY] / 12.0) + 3, 2, 7)
 		var reachable : Dictionary[Vector2i, int] = match_manager_ref.compute_reachable_cells(
 			selected_crew.current_cell.world_coords,
 			move_steps
@@ -177,6 +185,7 @@ func _refresh_selection_overlays() -> void:
 
 
 func begin_system_phase_turn(own_crew : Array[CrewData]) -> void:
+	_system_phase_completed_crew.clear()
 	for crew : CrewData in own_crew:
 		if is_instance_valid(crew) and crew.current_state != CrewData.CrewState.DEAD:
 			crew.current_action_points = CrewData.MAX_ACTION_POINTS
@@ -184,21 +193,34 @@ func begin_system_phase_turn(own_crew : Array[CrewData]) -> void:
 	turn_state = TurnState.READY
 	auto_select_unrestrained_crew()
 
-func auto_select_unrestrained_crew() -> void:
-	if not is_instance_valid(match_manager_ref):
+func auto_select_unrestrained_crew(after_crew : CrewData = null) -> void:
+	if not is_instance_valid(match_manager_ref) or match_manager_ref.own_crew.is_empty():
 		return
 
-	var first_unrestrained : CrewData = null
-	for crew : CrewData in match_manager_ref.own_crew:
-		if is_instance_valid(crew) and crew.current_state != CrewData.CrewState.DEAD and not _is_crew_restrained(crew):
-			first_unrestrained = crew
-			break
+	var count : int = match_manager_ref.own_crew.size()
+	var start_idx : int = 0
+	if is_instance_valid(after_crew):
+		var found_idx : int = match_manager_ref.own_crew.find(after_crew)
+		if found_idx != -1:
+			start_idx = (found_idx + 1) % count
 
-	selected_crew = first_unrestrained
-	primed_action = TurnManager._get_default_action_for_crew(first_unrestrained)
+	var next_unrestrained : CrewData = null
+	for offset : int in range(count):
+		var candidate : CrewData = match_manager_ref.own_crew[(start_idx + offset) % count]
+		if not is_instance_valid(candidate) or candidate.current_state == CrewData.CrewState.DEAD:
+			continue
+		if _is_crew_restrained(candidate) or candidate.current_action_points <= 0:
+			continue
+		if _system_phase_completed_crew.has(candidate):
+			continue
+		next_unrestrained = candidate
+		break
+
+	selected_crew = next_unrestrained
+	primed_action = TurnManager._get_default_action_for_crew(next_unrestrained)
 	turn_state = TurnState.READY
 	_refresh_selection_overlays()
-	SignalBus.select_crew.emit(first_unrestrained)
+	SignalBus.select_crew.emit(next_unrestrained)
 
 func _on_select_crew(crew : CrewData) -> void:
 	#var phase_manager : PhaseManager = get_parent().phase_manager
@@ -262,10 +284,9 @@ func execute_crew_action(crew : CrewData, action_type : CrewData.ActionType, tar
 		if action_type == CrewData.ActionType.MOVE:
 			await _execute_interruptible_move(crew, move_path)
 		else:
-			var is_peeking_shot : bool = (action_type == CrewData.ActionType.SHOOT)
-			if is_peeking_shot:
+			if crew.is_peeking_from_cover():
 				await _begin_pawn_peek(crew, target_cell)
-			await _trigger_overwatch_chain(crew, crew.current_cell, is_peeking_shot)
+			await _trigger_overwatch_chain(crew, crew.current_cell)
 
 		# Only apply world effects & complete action if apply_damage() didn't interrupt or kill the unit
 		if crew.current_state == CrewData.CrewState.ACTING:
@@ -287,28 +308,32 @@ func execute_crew_action(crew : CrewData, action_type : CrewData.ActionType, tar
 	
 	match_manager_ref.refresh_all_line_of_sight()
 	
-	#SignalBus.crew_state_changed.emit()
 	primed_action = TurnManager._get_default_action_for_crew(crew)
-	var activation_ended : bool = false
-	if crew.current_state == CrewData.CrewState.DEAD or crew.current_action_points <= 0 or CrewData.ends_unit_activation(action_type):
-		activation_ended = true
-	
-	# In boarding mode, advance initiative queue automatically once AP is spent or turn-ending action taken
-	#var phase_manager : PhaseManager = get_parent().phase_manager
+	var activation_ended : bool = (
+		crew.current_state == CrewData.CrewState.DEAD
+		or crew.current_action_points <= 0
+		or CrewData.ends_unit_activation(action_type)
+	)
+	var is_player_crew : bool = match_manager_ref.own_crew.has(crew)
+
 	if is_instance_valid(phase_manager_ref) and phase_manager_ref.current_crew_state == PhaseManager.CrewState.INITIATIVE_ORDER:
 		if activation_ended:
 			advance_boarding_turn()
-		else:
+		elif is_player_crew:
 			turn_state = TurnState.READY
 			_refresh_selection_overlays()
+		# If AI still has AP left, keep turn_state = ACTION and overlays cleared until AI finishes
 	else:
 		turn_state = TurnState.READY
 		if activation_ended:
-			SignalBus.select_crew.emit(null)
+			if not _system_phase_completed_crew.has(crew):
+				_system_phase_completed_crew.append(crew)
+			auto_select_unrestrained_crew(crew)
 		else:
 			_refresh_selection_overlays()
 
 	return true
+
 func _execute_interruptible_move(crew : CrewData, move_path : Array[Vector2i]) -> void:
 	if not is_instance_valid(crew) or move_path.size() < 2:
 		return
@@ -344,7 +369,7 @@ func _execute_interruptible_move(crew : CrewData, move_path : Array[Vector2i]) -
 			await get_tree().create_timer(MOVE_STEP_DURATION).timeout
 
 		# Check overwatch triggers tile-by-tile along the movement path
-		var interrupted : bool = await _trigger_overwatch_chain(crew, step_cell, false)
+		var interrupted : bool = await _trigger_overwatch_chain(crew, step_cell)
 		if interrupted or crew.current_state != CrewData.CrewState.ACTING:
 			break
 
@@ -377,11 +402,11 @@ func _end_pawn_peek(shooter : CrewData) -> void:
 	if is_instance_valid(shooter_pawn):
 		await shooter_pawn.peek_back()
 
-func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData, target_is_peeking : bool = false) -> bool:
+func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData) -> bool:
 	if not is_instance_valid(subject) or subject.current_state == CrewData.CrewState.DEAD or trigger_cell == null:
 		return false
 
-	var watchers : Array[CrewData] = _get_sorted_overwatchers_for_cell(subject, trigger_cell, target_is_peeking)
+	var watchers : Array[CrewData] = _get_sorted_overwatchers_for_cell(subject, trigger_cell)
 	if watchers.is_empty():
 		return false
 
@@ -393,8 +418,9 @@ func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData, targe
 		if subject.current_state == CrewData.CrewState.DEAD:
 			break
 
-		# Commit watcher to ACTING so counter-overwatch hits can interrupt its shot
+		# Commit watcher to ACTING + SHOOT so CrewData.is_peeking_from_cover() is true
 		watcher.current_state = CrewData.CrewState.ACTING
+		watcher.current_action = CrewData.ActionType.SHOOT
 		watcher.overwatch_order_id = -1
 
 		var watcher_pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(watcher, null)
@@ -404,14 +430,14 @@ func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData, targe
 
 		SignalBus.add_to_log.emit("%s triggers overwatch on %s!" % [watcher.crew_name, subject.crew_name])
 
-		# Watcher leans out and holds aim briefly so the player registers the ambush
 		await _begin_pawn_peek(watcher, trigger_cell)
 		await get_tree().create_timer(OVERWATCH_PEEK_HOLD_DELAY).timeout
 
-		var watcher_interrupted : bool = await _trigger_overwatch_chain(watcher, watcher.current_cell, true)
+		var watcher_interrupted : bool = await _trigger_overwatch_chain(watcher, watcher.current_cell)
 		if watcher_interrupted or watcher.current_state != CrewData.CrewState.ACTING:
 			if watcher.current_state != CrewData.CrewState.DEAD:
 				watcher.current_state = CrewData.CrewState.IDLE
+				watcher.current_action = CrewData.ActionType.PASS
 				SignalBus.add_to_log.emit("%s was hit and their overwatch shot was interrupted!" % watcher.crew_name)
 			await _end_pawn_peek(watcher)
 			continue
@@ -424,23 +450,24 @@ func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData, targe
 
 		if watcher.current_state == CrewData.CrewState.ACTING:
 			watcher.current_state = CrewData.CrewState.IDLE
+			watcher.current_action = CrewData.ActionType.PASS
 		await _end_pawn_peek(watcher)
 
 	return subject_hit
-# Resolves all overwatch reactions watching `trigger_cell` from OLDEST to NEWEST.
-# Each triggered watcher peeks out first, checks counter-overwatch, then fires and unpeeks as the stack unwinds.
 
-func _get_sorted_overwatchers_for_cell(subject : CrewData, trigger_cell : CellData, target_is_peeking : bool = false) -> Array[CrewData]:
+
+func _get_sorted_overwatchers_for_cell(subject : CrewData, trigger_cell : CellData) -> Array[CrewData]:
 	var subject_is_own : bool = match_manager_ref.own_crew.has(subject)
 	var candidates : Array[CrewData] = match_manager_ref.other_crew if subject_is_own else match_manager_ref.own_crew
 	var valid_watchers : Array[CrewData] = []
+	var subject_peeking : bool = subject.is_peeking_from_cover()
 
 	for unit : CrewData in candidates:
 		if not is_instance_valid(unit) or unit.current_state != CrewData.CrewState.OVERWATCH:
 			continue
 		if unit.current_ammo <= 0 or unit.current_cell == null:
 			continue
-		if match_manager_ref.has_line_of_sight(unit.current_cell.world_coords, trigger_cell.world_coords, target_is_peeking):
+		if match_manager_ref.has_line_of_sight(unit.current_cell.world_coords, trigger_cell.world_coords, subject_peeking):
 			valid_watchers.append(unit)
 
 	valid_watchers.sort_custom(func(a : CrewData, b : CrewData) -> bool:
@@ -461,67 +488,126 @@ func _apply_action_world_effects(crew : CrewData, action_type : CrewData.ActionT
 			execute_system_repair(crew, target_ship, target_cell)
 		CrewData.ActionType.INTERACT:
 			execute_objective_interaction(crew, target_cell)
-# Replace _resolve_ranged_shot() in TurnManager.gd (and add _calculate_shot_hit_chance)
 
 func _calculate_shot_hit_chance(
 	shooter : CrewData,
 	target : CrewData,
 	origin_coord : Vector2i,
 	shot_index : int,
-	is_overwatch : bool
+	is_overwatch : bool,
+	out_details : Dictionary = {},
+	target_coord_override : Vector2i = Vector2i(-9999, -9999),
+	assumed_target_action : CrewData.ActionType = CrewData.ActionType.PASS
 ) -> float:
 	var item_props : Dictionary = GameData.ITEM_DATA.get(shooter.current_item, {})
-	# Map ACCURACY_MOD (0.2 Shotgun .. 0.9 Carbine) into a 0.45 .. 1.35 range multiplier
+
 	var acc_mod : float = float(item_props.get(GameData.ItemAttribute.ACCURACY_MOD, 0.5))
 	var range_acc_factor : float = clampf(0.35 + (acc_mod * 1.15), 0.45, 1.45)
 
 	var base_pen : float = float(item_props.get(GameData.ItemAttribute.BASE_PENETRATION, 0.0))
 	var pen_mitigation : float = clampf(base_pen / 100.0, 0.0, 0.85)
-	var marksmanship : float = shooter.stats[GameData.StatType.MARKSMANSHIP]
+	var marksmanship : float = float(shooter.stats.get(GameData.StatType.MARKSMANSHIP, 0.0))
 
-	# Point-blank (<= 1.5 tiles) has 0 distance penalty -> near-guaranteed hit
-	var raw_dist : float = Vector2(origin_coord).distance_to(Vector2(target.current_cell.world_coords))
+	var target_coord : Vector2i = target.current_cell.world_coords if target_coord_override.x == -9999 else target_coord_override
+
+	# 1. Point-blank (<= 1.5 tiles) starts at 100%; beyond 1.5 tiles, falloff trends to 0%
+	var raw_dist : float = Vector2(origin_coord).distance_to(Vector2(target_coord))
 	var effective_dist : float = maxf(0.0, raw_dist - 1.5)
 
+	var base_falloff_per_tile : float = 0.055 / range_acc_factor
 	var skill_scale : float = clampf(1.0 - (marksmanship / 200.0), 0.45, 1.0)
-	var falloff_per_tile : float = clampf((0.055 * skill_scale) / range_acc_factor, 0.015, 0.11)
+	var actual_falloff_per_tile : float = maxf(0.015, base_falloff_per_tile * skill_scale)
 
-	var point_blank_base : float = clampf(0.97 + (marksmanship * 0.0003), 0.97, 1.0)
-	var hit_chance : float = point_blank_base - (effective_dist * falloff_per_tile)
+	var raw_dropoff : float = effective_dist * base_falloff_per_tile
+	var actual_dropoff : float = effective_dist * actual_falloff_per_tile
+	var skill_recovery : float = raw_dropoff - actual_dropoff
 
-	# Cover penalty mitigated by weapon BASE_PENETRATION
-	var cover_pen : float = _get_target_cover_penalty(origin_coord, target.current_cell.world_coords)
-	hit_chance -= cover_pen * (1.0 - pen_mitigation)
+	var hit_chance : float = 1.0 - actual_dropoff
 
-	# Subsequent shot recoil penalty (Shot 2: -12%, Shot 3: -24%)
-	hit_chance -= float(shot_index) * BURST_SUBSEQUENT_SHOT_PENALTY
+	# 2. Directional cover scaled by target state/action (1.0 stationary, 0.5 peeking, 0.0 moving)
+	var raw_cover_pen : float = _get_target_cover_penalty(origin_coord, target_coord)
+	var cover_mult : float = target.get_cover_multiplier(assumed_target_action)
+	var active_cover_pen : float = raw_cover_pen * cover_mult
+	var pen_bonus : float = active_cover_pen * pen_mitigation
+	hit_chance -= (active_cover_pen - pen_bonus)
 
-	if is_overwatch:
-		hit_chance -= 0.08
-	if target.current_state == CrewData.CrewState.HUNKERED_DOWN:
-		hit_chance -= 0.20
+	# 3. Situational & stance modifiers
+	var recoil_pen : float = float(shot_index) * BURST_SUBSEQUENT_SHOT_PENALTY
+	var ow_pen : float = 0.08 if is_overwatch else 0.0
+	var hunker_pen : float = 0.20 if target.current_state == CrewData.CrewState.HUNKERED_DOWN else 0.0
+	hit_chance -= (recoil_pen + ow_pen + hunker_pen)
 
-	return clampf(hit_chance, 0.08, 0.99)
+	# 4. Exact additive breakdown for log_rolls & hover tooltip
+	out_details["skill"] = "%+d%%" % roundi(skill_recovery * 100.0)
+	out_details["dropoff"] = "%+d%% (%.0ft)" % [roundi(-raw_dropoff * 100.0), raw_dist]
+	if raw_cover_pen > 0.0 and is_zero_approx(cover_mult):
+		out_details["cover"] = "0% (moving)"
+	elif raw_cover_pen > 0.0 and cover_mult < 1.0:
+		out_details["cover"] = "%+d%% (exposed)" % roundi(-active_cover_pen * 100.0)
+	else:
+		out_details["cover"] = "%+d%%" % roundi(-active_cover_pen * 100.0)
+
+	if pen_bonus > 0.0:
+		out_details["penetration"] = "%+d%%" % roundi(pen_bonus * 100.0)
+	if hunker_pen > 0.0:
+		out_details["hunker"] = "%+d%%" % roundi(-hunker_pen * 100.0)
+	if recoil_pen > 0.0:
+		out_details["recoil"] = "%+d%%" % roundi(-recoil_pen * 100.0)
+	if ow_pen > 0.0:
+		out_details["ow"] = "%+d%%" % roundi(-ow_pen * 100.0)
+
+	return clampf(hit_chance, 0.0, 1.0)
 
 func _get_target_cover_penalty(shooter_coord : Vector2i, target_coord : Vector2i) -> float:
 	if not is_instance_valid(match_manager_ref):
 		return 0.0
 
-	# Check the adjacent cover cell on the side of the target facing the shooter
 	var delta : Vector2 = Vector2(shooter_coord - target_coord)
 	if delta.length_squared() <= 2.25:
 		return 0.0 # Point-blank flanks adjacent cover
 
-	var primary_dir := Vector2i(signi(int(round(delta.x))), 0) if absf(delta.x) >= absf(delta.y) else Vector2i(0, signi(int(round(delta.y))))
-	var cover_cell : CellData = match_manager_ref.get_world_cell(target_coord + primary_dir)
-	if cover_cell == null:
-		return 0.0
+	var best_penalty : float = 0.0
+	for dir : Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+		# Cover must be on the hemisphere facing the shooter
+		if delta.dot(Vector2(dir)) <= 0.0:
+			continue
 
-	if cover_cell.structure_type == CellData.StructureType.HIGH_COVER:
-		return 0.40
-	if cover_cell.structure_type == CellData.StructureType.LOW_COVER:
-		return 0.20
-	return 0.0
+		var cover_cell : CellData = match_manager_ref.get_world_cell(target_coord + dir)
+		if cover_cell == null:
+			continue
+
+		var cell_pen : float = 0.0
+		if cover_cell.structure_type in [CellData.StructureType.HIGH_COVER, CellData.StructureType.WALL]:
+			cell_pen = 0.40
+		elif cover_cell.structure_type == CellData.StructureType.LOW_COVER:
+			cell_pen = 0.20
+
+		if cell_pen <= best_penalty:
+			continue
+
+		# Verify the shot line actually passes across this adjacent cover edge (not flanked from the side)
+		if _segment_intersects_adjacent_cover(delta, dir):
+			best_penalty = cell_pen
+
+	return best_penalty
+
+# Checks whether the ray from target (0,0) to shooter (delta) passes across the adjacent cover tile at `dir`
+func _segment_intersects_adjacent_cover(delta : Vector2, dir : Vector2i) -> bool:
+	var dir_f : Vector2 = Vector2(dir)
+	var perp_f : Vector2 = Vector2(-dir_f.y, dir_f.x)
+
+	var along : float = delta.dot(dir_f)
+	if along <= 0.5:
+		return false
+
+	# Lateral offset of the shot ray at the cover plane (distance 0.5 to 1.5 from target center)
+	var t_near : float = 0.5 / along
+	var t_far : float = minf(1.0, 1.5 / along)
+	var lat_near : float = absf(delta.dot(perp_f)) * t_near
+	var lat_far : float = absf(delta.dot(perp_f)) * t_far
+
+	# 0.65 half-width catches diagonal shots clipping the corner of an adjacent cover tile while ignoring flanks
+	return minf(lat_near, lat_far) <= 0.65
 
 func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : bool = false) -> bool:
 	if not is_instance_valid(shooter) or not is_instance_valid(target) or shooter.current_cell == null or target.current_cell == null:
@@ -566,8 +652,8 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 		SignalBus.request_sfx.emit(shot_sfx)
 		if is_instance_valid(shooter_pawn):
 			shooter_pawn._shoot_anim()
-
-		var hit_chance : float = _calculate_shot_hit_chance(shooter, target, origin_coord, shot_idx, is_overwatch)
+		var roll_details : Dictionary = {}
+		var hit_chance : float = _calculate_shot_hit_chance(shooter, target, origin_coord, shot_idx, is_overwatch, roll_details)
 		var shot_roll : float = randf()
 		var did_hit : bool = shot_roll <= hit_chance
 
@@ -580,13 +666,15 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 			hits_landed += 1
 			round_dmg = base_damage + (shooter.stats[GameData.StatType.MARKSMANSHIP] * 0.12)
 			total_damage += round_dmg
-
-		shot_rolls.append({
+		var log_entry : Dictionary = {
 			"shot": "%d/%d" % [shot_idx + 1, shots_to_fire],
 			"roll": "%.2f <= %.2f" % [shot_roll, hit_chance],
-			"dmg": "%.1f" % round_dmg if did_hit else "0",
-			"result": "HIT" if did_hit else "MISS",
-		})
+		}
+		log_entry.merge(roll_details)
+		log_entry["dmg"] = "%.1f" % round_dmg if did_hit else "0"
+		log_entry["result"] = "HIT" if did_hit else "MISS"
+		shot_rolls.append(log_entry)
+
 
 		if did_hit:
 			var died : bool = target.apply_damage(round_dmg)
@@ -621,6 +709,8 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 		SignalBus.emit_roll_log(shot_tag, entry_data)
 
 	return any_hit
+
+
 
 func _move_crew_to_cell(crew : CrewData, target_cell : CellData) -> void:
 	if not is_instance_valid(crew) or target_cell == null:
@@ -1060,7 +1150,7 @@ func _execute_ai_boarding_turn(unit : CrewData) -> void:
 
 	# 4. Move toward the disabled ship's objective—or spread cover when defending (1 AP)
 	if obj_cell != null and unit.current_action_points > 0:
-		var move_steps : int = clampi(int(unit.stats[GameData.StatType.AGILITY] / 12.0) + 3, 2, 7)
+		var move_steps : int = get_crew_move_steps(unit)#clampi(int(unit.stats[GameData.StatType.AGILITY] / 12.0) + 3, 2, 7)
 		var sub_path : Array[Vector2i] = _find_best_ai_move_path(unit, obj_cell, move_steps)
 		if sub_path.size() >= 2:
 			var dest_cell : CellData = match_manager_ref.get_world_cell(sub_path[sub_path.size() - 1])
@@ -1405,6 +1495,124 @@ func _pick_spread_cover_cell_on_enemy_ship(unit : CrewData) -> CellData:
 			best_coord = coord
 
 	return match_manager_ref.get_world_cell(best_coord)
+
+func preview_overwatch_triggers(
+	acting_crew : CrewData,
+	action_type : CrewData.ActionType,
+	planned_path : Array[Vector2i] = []
+) -> Array[Dictionary]:
+	var triggers : Array[Dictionary] = []
+	if not is_instance_valid(acting_crew) or acting_crew.current_cell == null:
+		return triggers
+	if not CrewData._provokes_overwatch(action_type):
+		return triggers
+
+	var exposure_coords : Array[Vector2i] = []
+	if action_type == CrewData.ActionType.MOVE:
+		for i : int in range(1, planned_path.size()):
+			exposure_coords.append(planned_path[i])
+	else:
+		exposure_coords.append(acting_crew.current_cell.world_coords)
+
+	var subject_is_own : bool = match_manager_ref.own_crew.has(acting_crew)
+	var enemies : Array[CrewData] = match_manager_ref.other_crew if subject_is_own else match_manager_ref.own_crew
+	var is_peeking : bool = (action_type != CrewData.ActionType.MOVE)
+
+	for watcher : CrewData in enemies:
+		if not is_instance_valid(watcher) or watcher.current_state != CrewData.CrewState.OVERWATCH:
+			continue
+		if watcher.current_ammo <= 0 or watcher.current_cell == null:
+			continue
+
+		var watcher_coord : Vector2i = watcher.current_cell.world_coords
+		for step_coord : Vector2i in exposure_coords:
+			if not match_manager_ref.has_line_of_sight(watcher_coord, step_coord, is_peeking):
+				continue
+
+			var peek_origin : Vector2i = match_manager_ref.get_peek_world_coord(watcher_coord, step_coord)
+			var ow_hit : float = _calculate_shot_hit_chance(
+				watcher,
+				acting_crew,
+				peek_origin,
+				0,
+				true,
+				{},
+				step_coord,
+				action_type # Evaluates with 0% cover for MOVE, 50% cover for SHOOT
+			)
+			triggers.append({
+				"watcher": watcher,
+				"watcher_coord": watcher_coord,
+				"trigger_coord": step_coord,
+				"hit_chance": ow_hit,
+			})
+			break
+
+	return triggers
+
+func evaluate_shot_breakdown(
+	shooter : CrewData,
+	target : CrewData,
+	origin_coord : Vector2i,
+	shot_index : int = 0,
+	is_overwatch : bool = false,
+	target_coord_override : Vector2i = Vector2i(-9999, -9999),
+	assumed_target_action : CrewData.ActionType = CrewData.ActionType.PASS
+) -> Dictionary:
+	var details : Dictionary = {}
+	var hit_chance : float = _calculate_shot_hit_chance(
+		shooter,
+		target,
+		origin_coord,
+		shot_index,
+		is_overwatch,
+		details,
+		target_coord_override,
+		assumed_target_action
+	)
+	var target_coord : Vector2i = target.current_cell.world_coords if target_coord_override.x == -9999 else target_coord_override
+	var has_los : bool = match_manager_ref.has_line_of_sight(origin_coord, target_coord, true)
+
+	details["hit_chance"] = hit_chance
+	details["hit_pct"] = roundi(hit_chance * 100.0)
+	details["has_los"] = has_los
+	details["blocked"] = not has_los
+	return details
+
+static func get_crew_move_steps(crew : CrewData) -> int:
+	if not is_instance_valid(crew):
+		return 0
+	return clampi(int(crew.stats[GameData.StatType.AGILITY] / 12.0) + 3, 2, 7)
+
+#func _preview_overwatch_hit_at_tile(
+#	watcher : CrewData,
+#	target : CrewData,
+#	watcher_coord : Vector2i,
+#	tile_coord : Vector2i
+#) -> float:
+#	var ballistics : Dictionary = _get_weapon_ballistics(watcher.current_item)
+#	var dist : float = Vector2(watcher_coord).distance_to(Vector2(tile_coord))
+#	var base_acc : float = float(ballistics["base_acc"])
+#	var marksmanship : float = float(watcher.stats.get(GameData.StatType.MARKSMANSHIP, BASELINE_MARKSMANSHIP))
+#	var skill_mod : float = (marksmanship - BASELINE_MARKSMANSHIP) * SKILL_BONUS_PER_POINT
+#	var falloff_tiles : float = maxf(0.0, dist - float(ballistics["optimal_range"]))
+#	var range_mod : float = -(falloff_tiles * float(ballistics["falloff_per_tile"]))
+#	var cover_pen : float = float(_evaluate_directional_cover(watcher_coord, tile_coord)["penalty"])
+#	return clampf(base_acc + skill_mod + range_mod - cover_pen - OVERWATCH_HIT_PENALTY, 0.05, 0.95)
+#
+#
+#func _get_opposing_overwatch_units(acting_crew : CrewData) -> Array[CrewData]:
+#	var watchers : Array[CrewData] = []
+#	for crew : CrewData in match_manager_ref.crew_pawn_lookup.keys():
+#		if not is_instance_valid(crew) or crew.current_state == CrewData.CrewState.DEAD:
+#			continue
+#		if crew.is_player_crew == acting_crew.is_player_crew:
+#			continue
+#		if crew.current_state == CrewData.CrewState.OVERWATCH:
+#			watchers.append(crew)
+#	return watchers
+
+
 
 ## Recycle
 

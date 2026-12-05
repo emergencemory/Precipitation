@@ -69,6 +69,7 @@ var opponent_profile : Dictionary = {}
 var _match_over_handled : bool = false
 
 func _ready() -> void:
+	Globals.debug_print_input_map()
 	#if OS.is_debug_build():
 	#	for item : String in GameData.STRING_TO_ITEM_TYPE:
 	#		print((item))

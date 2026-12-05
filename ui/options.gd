@@ -2,12 +2,13 @@ extends MarginContainer
 class_name Options
 
 
-@onready var music_slider: HSlider = $PanelContainer/VBoxContainer/MusicSlider
-@onready var music_mute_check_box: CheckBox = $PanelContainer/VBoxContainer/MusicMuteCheckBox
-@onready var sfxslider: HSlider = $PanelContainer/VBoxContainer/SFXSlider
-@onready var sfxmute_check_box: CheckBox = $PanelContainer/VBoxContainer/SFXMuteCheckBox
-@onready var close_button: Button = $PanelContainer/VBoxContainer/CloseButton
+@onready var music_slider: HSlider = $PanelContainer/OptionsContainer/TabContainer/Audio/MusicSlider
+@onready var music_mute_check_box: CheckBox = $PanelContainer/OptionsContainer/TabContainer/Audio/MusicMuteCheckBox
+@onready var sfxslider: HSlider = $PanelContainer/OptionsContainer/TabContainer/Audio/SFXSlider
+@onready var sfxmute_check_box: CheckBox = $PanelContainer/OptionsContainer/TabContainer/Audio/SFXMuteCheckBox
+@onready var close_button: Button = $PanelContainer/OptionsContainer/TabContainer/Audio/CloseButton
 @onready var sample_audio_stream_player: AudioStreamPlayer = $SampleAudioStreamPlayer
+
 
 func _ready() -> void:
 	var err : Error = Error.OK
@@ -62,6 +63,7 @@ func _on_music_mute_check_box_toggled(toggled : bool) -> void:
 		music_slider.value = -100.0
 	else:
 		music_slider.set_value_no_signal(Globals.stored_music_level)
+		Globals.set_music_volume(Globals.stored_music_level)
 	SignalBus.request_sfx.emit(GameManager.SFXType.HUM)
 
 
@@ -71,6 +73,7 @@ func _on_sfxmute_check_box_toggled(toggled : bool) -> void:
 		sfxslider.value = -100.0
 	else:
 		sfxslider.set_value_no_signal(Globals.stored_sfx_level)
+		Globals.set_sfx_volume(Globals.stored_sfx_level)
 	SignalBus.request_sfx.emit(GameManager.SFXType.HUM)
 
 

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cr02pr1hejq57" path="res://ui/menu.gd" id="1_bwjgb"]
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_udkah"]
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="3_4c782"]
-[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="4_fcydj"]
+[ext_resource type="Material" uid="uid://cysrrvs837e1f" path="res://ui/effects/panel_material_dark.tres" id="4_fcydj"]
 [ext_resource type="StyleBox" uid="uid://db8ltl18fdi1n" path="res://ui/effects/base_stylebox.tres" id="5_jbsda"]
 
 [node name="Menu" type="Control" unique_id=235038962]
@@ -108,3 +108,14 @@ text = "Credits"
 visible = false
 layout_mode = 2
 text = "Quit"
+
+[node name="FullscreenButton" type="Button" parent="." unique_id=409959006]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -8.0
+offset_bottom = 8.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 10
+text = "Fullscreen"

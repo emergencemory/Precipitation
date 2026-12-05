@@ -9,6 +9,7 @@ const PULSE_MODIFIER : float = 0.5
 @onready var own_status_label: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/OwnShipStatus
 @onready var enemy_status_label: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/EnemyShipStatus
 @onready var combat_log: RichTextLabel = $RightSidebar/PanelContainer/VBoxContainer/CombatLog
+@onready var right_sidebar: MarginContainer = $RightSidebar
 #TODO update enemy ship hud marker
 #margin_px = -28.0—inset 28px inside the screen edge—and set indicator.rotation = enemy_bearing_rad + PI * 0.5 on SignalBus.tactical_kinematics_updated.)
 

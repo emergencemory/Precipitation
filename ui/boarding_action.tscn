@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_1vkdj"]
 [ext_resource type="Script" uid="uid://ipiv70na6sh2" path="res://ui/boarding_action.gd" id="1_uohh0"]
-[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_xwj75"]
+[ext_resource type="Shader" uid="uid://b2ns1om2bov7s" path="res://ui/effects/glass_panel_dark.gdshader" id="3_fcye0"]
 [ext_resource type="Texture2D" uid="uid://b406yyexu6tib" path="res://ui/assets/crosshair.png" id="4_whosr"]
 [ext_resource type="Texture2D" uid="uid://blrhvly34icqf" path="res://ui/assets/down.png" id="5_4t8ui"]
 [ext_resource type="Texture2D" uid="uid://cyklsaaq4bxov" path="res://ui/assets/star.png" id="5_fcye0"]
@@ -14,6 +14,17 @@
 [ext_resource type="Texture2D" uid="uid://chiwfesqhuudf" path="res://ui/assets/buckled.png" id="11_asce8"]
 [ext_resource type="Texture2D" uid="uid://f0in3p2skgb4" path="res://ui/assets/unbuckle.png" id="12_uone4"]
 [ext_resource type="Texture2D" uid="uid://dq6ej6ex5e0s6" path="res://ui/assets/pilot.png" id="14_ebhih"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q0t40"]
+shader = ExtResource("3_fcye0")
+shader_parameter/brightness = -0.5
+shader_parameter/chromatic_shift_amount = 0.2
+shader_parameter/bend_amount = 0.4
+shader_parameter/blur_amount = 0.10000000149012
+shader_parameter/grain_amount = 0.05
+shader_parameter/curve_light_blend = 0.5
+shader_parameter/rim_light_blend = 0.8
+shader_parameter/shadow_color = Color(0, 0, 0, 1)
 
 [node name="BoardingAction" type="MarginContainer" unique_id=633918769]
 anchors_preset = 7
@@ -40,7 +51,7 @@ script = ExtResource("1_uohh0")
 layout_mode = 2
 
 [node name="Panel" type="Panel" parent="PanelContainer" unique_id=682450880]
-material = ExtResource("3_xwj75")
+material = SubResource("ShaderMaterial_q0t40")
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=291329491]

@@ -453,6 +453,18 @@ texture = ExtResource("7_i4bsy")
 stretch_mode = 3
 flip_h = true
 
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer13/InventoryEmpty" unique_id=2095130202]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -6.0
+offset_bottom = 9.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 6
+text = "III"
+horizontal_alignment = 1
+
 [node name="CountLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer13/InventoryEmpty" unique_id=1449596432]
 layout_mode = 1
 anchors_preset = 15
@@ -796,6 +808,18 @@ theme_override_font_sizes/font_size = 6
 text = "30/30"
 horizontal_alignment = 2
 vertical_alignment = 2
+
+[node name="ItemLabel" type="Label" parent="VBoxContainer/Inventory/InventoryGrid/InventoryContainer25/InventoryIcon" unique_id=1617340251]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -6.0
+offset_bottom = 9.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 6
+text = "II"
+horizontal_alignment = 1
 
 [node name="InventoryContainer26" type="PanelContainer" parent="VBoxContainer/Inventory/InventoryGrid" unique_id=214940150]
 custom_minimum_size = Vector2(48, 24)

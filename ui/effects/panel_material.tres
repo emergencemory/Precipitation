@@ -1,6 +1,6 @@
 [gd_resource type="ShaderMaterial" format=3 uid="uid://dvijpt13dsrqf"]
 
-[ext_resource type="Shader" uid="uid://cp56g87sva5nt" path="res://ui/effects/glass_panel.gdshader" id="1_xpiu6"]
+[ext_resource type="Shader" uid="uid://b2ns1om2bov7s" path="res://ui/effects/glass_panel_dark.gdshader" id="1_xpiu6"]
 
 [resource]
 shader = ExtResource("1_xpiu6")

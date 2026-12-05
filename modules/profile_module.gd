@@ -248,8 +248,16 @@ static func generate_new_profile(ship_name : String = "") -> Dictionary:
 	new_profile["profile_id"] = ship_name + "_" + HelperModule.get_random_string(16)
 	new_profile["created_at"] = Time.get_unix_time_from_system()
 
+	GlobalSettings.reset_all_input_bindings()
+	new_profile["mouse_keyboard_inputs"] = GlobalSettings.mouse_keyboard_inputs.duplicate(true)
+	new_profile["controller_inputs"] = GlobalSettings.controller_inputs.duplicate(true)
+	new_profile["control_mode"] = int(GlobalSettings.current_control_mode)
+	new_profile["control_mode_locked"] = GlobalSettings.control_mode_locked
+
 	save_profile(new_profile)
 	return new_profile
+
+
 
 static func _serialize_profile(profile : Dictionary) -> Dictionary:
 	var serialized_profile : Dictionary = profile.duplicate(true)
@@ -259,8 +267,17 @@ static func _serialize_profile(profile : Dictionary) -> Dictionary:
 		var serialized_crew_data : Dictionary = deserialized_crew_data.serialize()
 		serialized_crew.append(serialized_crew_data)
 	serialized_profile["crew"] = serialized_crew
-	
+
+	serialized_profile["mouse_keyboard_inputs"] = GlobalSettings.mouse_keyboard_inputs.duplicate(true)
+	serialized_profile["controller_inputs"] = GlobalSettings.controller_inputs.duplicate(true)
+	serialized_profile["control_mode"] = int(GlobalSettings.current_control_mode)
+	serialized_profile["control_mode_locked"] = GlobalSettings.control_mode_locked
+
 	return serialized_profile
+
+
+
+
 
 static func _deserialize_profile(profile : Dictionary) -> Dictionary:
 	var deserialized_profile : Dictionary = profile.duplicate(true)
@@ -284,7 +301,7 @@ static func _deserialize_profile(profile : Dictionary) -> Dictionary:
 			if OS.is_debug_build():
 				printerr("Too many crew members in profile, " + str(profile))
 			break
-				
+
 	deserialized_profile["crew"] = deserialized_crew
 	var serialized_inventory : Dictionary = profile.get("inventory", {})
 
@@ -301,7 +318,52 @@ static func _deserialize_profile(profile : Dictionary) -> Dictionary:
 			var item_count : int = serialized_inventory[_item_type]
 			deserialized_inventory[item_type] = item_count
 	deserialized_profile["inventory"] = deserialized_inventory
+
+	# Restore keybindings & control mode (defaults cleanly if profile predates input saving)
+	GlobalSettings.mouse_keyboard_inputs = _restore_binding_map(
+		profile.get("mouse_keyboard_inputs", null),
+		GlobalSettings.MOUSE_KEYBOARD_DEFAULT_INPUTS
+	)
+	GlobalSettings.controller_inputs = _restore_binding_map(
+		profile.get("controller_inputs", null),
+		GlobalSettings.CONTROLLER_DEFAULT_INPUTS
+	)
+
+	GlobalSettings.control_mode_locked = bool(profile.get("control_mode_locked", false))
+	var saved_mode : int = int(profile.get("control_mode", GlobalSettings.ControlMode.AUTO))
+	if saved_mode >= 0 and saved_mode <= GlobalSettings.ControlMode.TOUCH:
+		GlobalSettings.current_control_mode = saved_mode as GlobalSettings.ControlMode
+
+	GlobalSettings.apply_input_bindings()
+	deserialized_profile["mouse_keyboard_inputs"] = GlobalSettings.mouse_keyboard_inputs.duplicate(true)
+	deserialized_profile["controller_inputs"] = GlobalSettings.controller_inputs.duplicate(true)
+	deserialized_profile["control_mode"] = int(GlobalSettings.current_control_mode)
+	deserialized_profile["control_mode_locked"] = GlobalSettings.control_mode_locked
+
 	return deserialized_profile
+
+
+static func _restore_binding_map(saved_raw : Variant, defaults : Dictionary[String, Array]) -> Dictionary[String, Array]:
+	var result : Dictionary[String, Array] = {}
+	for action_name : String in defaults.keys():
+		result[action_name] = (defaults[action_name] as Array).duplicate()
+
+	if not (saved_raw is Dictionary):
+		return result
+
+	for action_name : String in defaults.keys():
+		if not saved_raw.has(action_name):
+			continue
+		var entry : Variant = saved_raw[action_name]
+		if entry is Array:
+			var cleaned : Array = []
+			for item : Variant in entry:
+				var token : String = str(item)
+				if not token.is_empty():
+					cleaned.append(token)
+			result[action_name] = cleaned
+
+	return result
 
 static func fill_missing_crew(crew : Array[CrewData]) -> Array[CrewData]:
 	#var duplicate_profile : Dictionary = profile.duplicate(true)

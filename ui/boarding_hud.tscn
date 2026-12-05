@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bg7dp5t2rnxfw" path="res://ui/crew_container.tscn" id="2_fxexf"]
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="2_rrxct"]
 [ext_resource type="Script" uid="uid://76adamp1tmca" path="res://ui/combat_log.gd" id="5_q0t40"]
+[ext_resource type="Material" uid="uid://cysrrvs837e1f" path="res://ui/effects/panel_material_dark.tres" id="6_ru3t1"]
 
 [node name="BoardingHud" type="Control" unique_id=876761979]
 layout_mode = 3
@@ -49,6 +50,7 @@ text = "Menu"
 
 [node name="TurnsRemainingLabel" type="Label" parent="TopBar" unique_id=919996079]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.654902, 1, 1, 0.627451)
 text = "Turns Remaining: "
 horizontal_alignment = 2
 
@@ -112,3 +114,9 @@ theme_override_font_sizes/font_size = 6
 text = "Show Rolls"
 alignment = 2
 icon_alignment = 2
+
+[node name="Panel" type="Panel" parent="RightSidebar/PanelContainer" unique_id=2060438479]
+show_behind_parent = true
+material = ExtResource("6_ru3t1")
+layout_mode = 2
+mouse_filter = 2

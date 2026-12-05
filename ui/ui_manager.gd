@@ -91,13 +91,14 @@ func _ready() -> void:
 	_err = SignalBus.request_resume.connect(_on_request_resume) as Error
 	if not _err == Error.OK and OS.is_debug_build():
 		printerr("UIManager failed to connect request resume signal.")
+
 	_err = SignalBus.back_pressed.connect(_on_back_pressed) as Error
 	_err = SignalBus.log_rolls.connect(_on_log_rolls) as Error
 	_err = SignalBus.request_show_rolls.connect(_on_request_show_rolls) as Error
 	if OS.is_debug_build():
-		debug_fps_label = Label.new()
-		add_child(debug_fps_label)
-		debug_fps_label.z_index = 999
+		#debug_fps_label = Label.new()
+		#add_child(debug_fps_label)
+		#debug_fps_label.z_index = 999
 		show_rolls = true
 	else:
 		set_process(false)
@@ -158,8 +159,8 @@ func _free_visible_overlays() -> bool:
 func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context : Dictionary = {}) -> void:
 	if overlay_type == OverlayType.NONE:
 		var _visible_overlay : bool = _free_visible_overlays()
-		#if not visible_overlay and OS.is_debug_build():
-		#	printerr("Request no overlay, but no overlay is visible.")
+		#if is_instance_valid(system_hud_instance):
+		#	system_hud_instance.right_sidebar.visible = true
 		return
 	if not OVERLAY_SCENES[overlay_type] is PackedScene:
 		printerr("No overlay scene found for overlay type: " + _overlay_string(overlay_type))
@@ -175,7 +176,9 @@ func _on_request_overlay(overlay_type: OverlayType = OverlayType.NONE, context :
 
 		OverlayType.PREP, OverlayType.SYSTEM_ACTION, OverlayType.BOARDING_ACTION, OverlayType.SUMMARY:
 			if current_ui_state == UIState.SYSTEM_PHASE_HUD or fallback_ui_state == UIState.SYSTEM_PHASE_HUD:
-				system_hud_instance.add_child(overlay_instance)
+				if is_instance_valid(system_hud_instance):
+					system_hud_instance.right_sidebar.visible = !overlay_type == OverlayType.PREP
+					system_hud_instance.add_child(overlay_instance)
 			elif current_ui_state == UIState.BOARDING_PHASE_HUD or fallback_ui_state == UIState.BOARDING_PHASE_HUD:
 				boarding_hud_instance.add_child(overlay_instance)
 
@@ -267,3 +270,5 @@ func _on_request_show_rolls(show : bool) -> void:
 		return
 	show_rolls = show
 	SignalBus.show_rolls_changed.emit(show_rolls, log_entries)
+
+

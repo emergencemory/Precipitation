@@ -5,9 +5,9 @@
 [ext_resource type="PackedScene" uid="uid://bg7dp5t2rnxfw" path="res://ui/crew_container.tscn" id="2_h4338"]
 [ext_resource type="Texture2D" uid="uid://bih1lho4msbtj" path="res://map/starfield00.png" id="2_x7h84"]
 [ext_resource type="Script" uid="uid://dmtklwl5x0vp0" path="res://ui/radar.gd" id="5_665yc"]
-[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="6_3n0j5"]
 [ext_resource type="Script" uid="uid://76adamp1tmca" path="res://ui/combat_log.gd" id="6_vj2t8"]
 [ext_resource type="Texture2D" uid="uid://d3s74rqgabpx6" path="res://map/green_ship.png" id="7_d1mij"]
+[ext_resource type="Material" uid="uid://cysrrvs837e1f" path="res://ui/effects/panel_material_dark.tres" id="7_vj2t8"]
 
 [sub_resource type="Gradient" id="Gradient_d1mij"]
 offsets = PackedFloat32Array(0, 0.9101124, 0.9513109, 1)
@@ -114,7 +114,7 @@ icon_alignment = 2
 
 [node name="Panel" type="Panel" parent="RightSidebar" unique_id=1809460976]
 show_behind_parent = true
-material = ExtResource("6_3n0j5")
+material = ExtResource("7_vj2t8")
 layout_mode = 2
 mouse_filter = 2
 

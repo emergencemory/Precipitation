@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://dhhee0xi81wwl"]
+
+[ext_resource type="Shader" uid="uid://b2ns1om2bov7s" path="res://ui/effects/glass_panel_dark.gdshader" id="1_5ld3k"]
+
+[resource]
+shader = ExtResource("1_5ld3k")
+shader_parameter/brightness = 0.05
+shader_parameter/chromatic_shift_amount = 0.0499999988824
+shader_parameter/bend_amount = 0.83999998122432
+shader_parameter/blur_amount = 0.10000000149012
+shader_parameter/grain_amount = 0.10000000149012
+shader_parameter/curve_light_blend = 0.15000000223518
+shader_parameter/rim_light_blend = 0.30000000447036
+shader_parameter/shadow_color = Color(0, 0, 0, 1)

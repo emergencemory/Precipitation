@@ -5,7 +5,19 @@ const COLOR_REMAINS_AP : Color = Color(0.65, 0.90, 1.0, 1.0)
 const COLOR_ENDS_TURN : Color = Color(1.0, 0.88, 0.35, 1.0)
 const COLOR_PRIMED : Color = Color(0.45, 1.0, 0.55, 1.0)
 const COLOR_DISABLED : Color = Color(0.55, 0.55, 0.55, 0.65)
-
+const HOTKEY_TO_ACTION : Dictionary[StringName, CrewData.ActionType] = {
+	&"man_station": CrewData.ActionType.MAN_SYSTEM,
+	&"repair": CrewData.ActionType.REPAIR,
+	&"unstrap": CrewData.ActionType.UNSTRAP,
+	&"strap_in": CrewData.ActionType.STRAP_IN,
+	&"overwatch": CrewData.ActionType.SET_OVERWATCH,
+	&"prime_shoot": CrewData.ActionType.SHOOT,
+	&"prime_move": CrewData.ActionType.MOVE,
+	&"reload": CrewData.ActionType.RELOAD,
+	&"interact": CrewData.ActionType.INTERACT,
+	&"pass": CrewData.ActionType.PASS,
+	&"hunker": CrewData.ActionType.HUNKER,
+}
 # Actions that execute immediately without needing a second grid click
 const INSTANT_SELF_ACTIONS : Array[CrewData.ActionType] = [
 	CrewData.ActionType.UNSTRAP,
@@ -75,6 +87,7 @@ func _ready() -> void:
 		btn.mouse_entered.connect(_set_ap_label_visible.bind(btn, true))
 		btn.mouse_exited.connect(_set_ap_label_visible.bind(btn, false))
 		_set_ap_label_visible(btn, false)
+	
 	if OS.is_debug_build():
 		debug_lose = Button.new()
 		debug_lose.text = "Debug lose / draw"
@@ -106,6 +119,30 @@ func initialize(context : Dictionary = {}) -> void:
 
 	visible = true
 	_refresh_buttons()
+
+
+
+func _unhandled_input(event : InputEvent) -> void:
+	if not is_visible_in_tree() or not is_instance_valid(bound_crew):
+		return
+
+	for action_name : StringName in HOTKEY_TO_ACTION:
+		if event.is_action_pressed(action_name):
+			var action_type : CrewData.ActionType = HOTKEY_TO_ACTION[action_name]
+			if _is_action_button_available(action_type):
+				_on_action_button_pressed(action_type)
+			else:
+				SignalBus.request_sfx.emit(GameManager.SFXType.INVALID)
+			get_viewport().set_input_as_handled()
+			return
+
+
+func _is_action_button_available(action_type : CrewData.ActionType) -> bool:
+	for btn : Button in button_to_action:
+		if button_to_action[btn] == action_type:
+			return btn.visible and not btn.disabled
+	return false
+
 
 
 func _unbind_crew() -> void:

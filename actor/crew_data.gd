@@ -128,6 +128,7 @@ const ENDS_ACTIVATION : Array[ActionType] = [
 	ActionType.MAN_SYSTEM,
 	ActionType.INTERACT,
 	ActionType.REPAIR,
+	ActionType.RELOAD,
 ]
 
 static func ends_unit_activation(action_type : ActionType) -> bool:
@@ -620,3 +621,25 @@ func can_level_up() -> bool:
 #var sensors : float = 0.0 
 #var helmsmanship : float = 0.0 
 #var ship_weapons : float = 0.0 
+
+
+func is_peeking_from_cover() -> bool:
+	if current_state != CrewState.ACTING:
+		return false
+	# Any non-move overwatch-provoking action (currently SHOOT) leans out from cover
+	return _provokes_overwatch(current_action) and current_action != ActionType.MOVE
+
+const MOVING_COVER_MULT : float = 0.0 # Set to 0.5 if you prefer halved cover while moving
+
+func get_cover_multiplier(assumed_action : ActionType = ActionType.PASS) -> float:
+	var effective_state : CrewState = CrewState.ACTING if assumed_action != ActionType.PASS else current_state
+	var effective_action : ActionType = assumed_action if assumed_action != ActionType.PASS else current_action
+
+	if effective_state == CrewState.OVERWATCH:
+		return 0.5
+	if effective_state == CrewState.ACTING:
+		if effective_action == ActionType.MOVE:
+			return MOVING_COVER_MULT
+		if _provokes_overwatch(effective_action):
+			return 0.5
+	return 1.0

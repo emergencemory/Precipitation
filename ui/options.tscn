@@ -3,7 +3,8 @@
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_dnk7n"]
 [ext_resource type="Script" uid="uid://w22sftu13aqo" path="res://ui/options.gd" id="1_ymcv4"]
 [ext_resource type="AudioStream" uid="uid://b7jw31cmhqiwg" path="res://audio/sfx/Sci-Fi Digi Wurb.wav" id="2_usno6"]
-[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="3_04syq"]
+[ext_resource type="Material" uid="uid://cysrrvs837e1f" path="res://ui/effects/panel_material_dark.tres" id="3_04syq"]
+[ext_resource type="PackedScene" uid="uid://bxcthehi1riv7" path="res://ui/input_menu.tscn" id="4_bnx2y"]
 
 [node name="Options" type="MarginContainer" unique_id=1677553951]
 z_index = 2
@@ -28,43 +29,56 @@ layout_mode = 2
 material = ExtResource("3_04syq")
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=333351896]
+[node name="OptionsContainer" type="VBoxContainer" parent="PanelContainer" unique_id=770840229]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1298615051]
+[node name="Label" type="Label" parent="PanelContainer/OptionsContainer" unique_id=1425508098]
 layout_mode = 2
 text = "Options"
 horizontal_alignment = 1
 
-[node name="Label2" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1545590527]
+[node name="TabContainer" type="TabContainer" parent="PanelContainer/OptionsContainer" unique_id=1720531404]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+current_tab = 1
+
+[node name="Inputs" parent="PanelContainer/OptionsContainer/TabContainer" unique_id=1032535703 instance=ExtResource("4_bnx2y")]
+visible = false
+layout_mode = 2
+
+[node name="Audio" type="VBoxContainer" parent="PanelContainer/OptionsContainer/TabContainer" unique_id=333351896]
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="Label2" type="Label" parent="PanelContainer/OptionsContainer/TabContainer/Audio" unique_id=1545590527]
 layout_mode = 2
 text = "Music Volume:"
 
-[node name="MusicSlider" type="HSlider" parent="PanelContainer/VBoxContainer" unique_id=868309523]
+[node name="MusicSlider" type="HSlider" parent="PanelContainer/OptionsContainer/TabContainer/Audio" unique_id=868309523]
 layout_mode = 2
 min_value = -50.0
 max_value = 50.0
 step = 0.1
 
-[node name="MusicMuteCheckBox" type="CheckBox" parent="PanelContainer/VBoxContainer" unique_id=1166740097]
+[node name="MusicMuteCheckBox" type="CheckBox" parent="PanelContainer/OptionsContainer/TabContainer/Audio" unique_id=1166740097]
 layout_mode = 2
 text = "Mute Music"
 
-[node name="Label3" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1878847827]
+[node name="Label3" type="Label" parent="PanelContainer/OptionsContainer/TabContainer/Audio" unique_id=1878847827]
 layout_mode = 2
 text = "SFX Volume:"
 
-[node name="SFXSlider" type="HSlider" parent="PanelContainer/VBoxContainer" unique_id=709536551]
+[node name="SFXSlider" type="HSlider" parent="PanelContainer/OptionsContainer/TabContainer/Audio" unique_id=709536551]
 layout_mode = 2
 min_value = -50.0
 max_value = 50.0
 step = 0.1
 
-[node name="SFXMuteCheckBox" type="CheckBox" parent="PanelContainer/VBoxContainer" unique_id=1538493128]
+[node name="SFXMuteCheckBox" type="CheckBox" parent="PanelContainer/OptionsContainer/TabContainer/Audio" unique_id=1538493128]
 layout_mode = 2
 text = "Mute SFX"
 
-[node name="CloseButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1687965299]
+[node name="CloseButton" type="Button" parent="PanelContainer/OptionsContainer/TabContainer/Audio" unique_id=1687965299]
 layout_mode = 2
 text = "Close"
 

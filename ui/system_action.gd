@@ -135,6 +135,9 @@ func _ready() -> void:
 		debug_win.pressed.connect(SignalBus.debug_disable_other.emit)
 		hbox.add_child(debug_win)
 
+func _unhandled_input(event: InputEvent) -> void:
+	if self.is_visible_in_tree() and event is InputEventKey and event.is_pressed() and event.is_action_pressed("execute"):
+		_on_accept_button_pressed()
 
 func _on_accept_button_pressed() -> void:
 	visible = false
@@ -174,17 +177,22 @@ func initialize(context : Dictionary) -> void:
 	header_row.add_child(_eval_label)
 	dynamic_container.add_child(header_row)
 
+	visible = true
 	match active_system:
 		PhaseManager.SystemState.GENERATOR:
 			_build_generator_controls()
+			await get_tree().create_timer(0.2).timeout
+			_refresh_generator_state()
 		PhaseManager.SystemState.SENSORS:
 			_build_sensor_controls()
 		PhaseManager.SystemState.HELM:
 			_build_helm_controls()
 		PhaseManager.SystemState.WEAPONS:
 			_build_weapon_controls(context.get("predicted_ranges", []))
+	
+	
 
-	visible = true
+	#visible = true
 
 
 # ==============================================================================
@@ -275,7 +283,7 @@ func _build_generator_controls() -> void:
 			active_ship.power_orders[s] = ShipData.PowerMode.MAINTAIN
 
 	for sys : ShipData.SystemType in systems:
-		var row := HBoxContainer.new()
+		var row : HBoxContainer = HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 
 		var name_lbl := Label.new()
@@ -290,12 +298,13 @@ func _build_generator_controls() -> void:
 		row.add_child(readout_lbl)
 		_gen_readout_labels[sys] = readout_lbl
 
-		var opt := _make_order_dropdown(POWER_CONFIG, active_ship.power_orders[sys], _on_power_changed.bind(sys))
+		var opt : OptionButton = _make_order_dropdown(POWER_CONFIG, active_ship.power_orders[sys], _on_power_changed.bind(sys))
 		row.add_child(opt)
+		
 		_gen_dropdowns[sys] = opt
 
 		dynamic_container.add_child(row)
-
+		#opt.grab_focus()
 	_refresh_generator_state()
 
 
@@ -341,6 +350,8 @@ func _refresh_generator_state() -> void:
 			cut_idx,
 			"Unavailable: cannot cut power to all 3 systems." if lock_cut else POWER_CONFIG[ShipData.PowerMode.CUT]["tip"]
 		)
+		opt.grab_focus()
+		
 
 	# Update per-system Output % (HP stays on SystemHUD)
 	var eff : Dictionary = active_ship.get_effective_system_power(gen_skill)
@@ -376,6 +387,7 @@ func _refresh_generator_state() -> void:
 func _build_sensor_controls() -> void:
 	var opt := _make_order_dropdown(SENSOR_CONFIG, active_ship.sensor_order, _on_sensor_changed)
 	dynamic_container.add_child(opt)
+	opt.grab_focus()
 
 	var cfg : Dictionary = SENSOR_CONFIG[active_ship.sensor_order]
 	_detail_label = _make_sublabel(cfg["summary"], cfg["tip"])
@@ -426,6 +438,7 @@ func _refresh_sensor_eval() -> void:
 func _build_helm_controls() -> void:
 	var range_opt := _make_order_dropdown(RANGE_CONFIG, active_ship.helm_range_order, _on_helm_range_changed)
 	dynamic_container.add_child(range_opt)
+	range_opt.grab_focus()
 
 	var stance_opt := _make_order_dropdown(STANCE_CONFIG, active_ship.helm_stance_order, _on_helm_stance_changed)
 	dynamic_container.add_child(stance_opt)
@@ -499,6 +512,7 @@ func _build_weapon_controls(forecast : Array) -> void:
 		var torp_idx : int = weap_opt.get_item_index(ShipData.ShipWeaponType.TORPEDO)
 		weap_opt.set_item_tooltip(torp_idx, "Locked out at Close range — minimum Mid range required to arm warhead.")
 	dynamic_container.add_child(weap_opt)
+	weap_opt.grab_focus()
 
 	var cfg : Dictionary = WEAPON_CONFIG[active_ship.weapon_order]
 	_detail_label = _make_sublabel(

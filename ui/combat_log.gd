@@ -52,6 +52,6 @@ func _rebuild(entries : Array) -> void:
 
 func _append_formatted(entry : String, is_roll : bool) -> void:
 	if is_roll:
-		append_text("[color=#88b4dc][i]  -> %s[/i][/color]\n" % entry)
+		append_text("[color=a7ffffa0][i]  -> %s[/i][/color]\n" % entry) ##88b4dc
 	else:
 		append_text(entry + "\n")

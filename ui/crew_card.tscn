@@ -3,8 +3,8 @@
 [ext_resource type="Shader" uid="uid://colhmjoldl62j" path="res://vfx/outline.gdshader" id="1_814fo"]
 [ext_resource type="Theme" uid="uid://c7rkri1b0thyn" path="res://ui/default_theme.tres" id="1_h662m"]
 [ext_resource type="Texture2D" uid="uid://diog0twsnysk0" path="res://ui/portraits/male_1.png" id="2_3raof"]
-[ext_resource type="Material" uid="uid://dvijpt13dsrqf" path="res://ui/effects/panel_material.tres" id="2_ey53m"]
 [ext_resource type="Script" uid="uid://dh06lqmtfn1tn" path="res://ui/crew_card.gd" id="2_ogl1i"]
+[ext_resource type="Material" uid="uid://cysrrvs837e1f" path="res://ui/effects/panel_material_dark.tres" id="3_5rfxh"]
 [ext_resource type="Texture2D" uid="uid://d3xxksfkgeyui" path="res://ui/equipment/smg.png" id="3_ieyn0"]
 [ext_resource type="Texture2D" uid="uid://dyh4tasock4u1" path="res://ui/assets/tick_empty_2.png" id="3_vh4t8"]
 [ext_resource type="Texture2D" uid="uid://bkh8rhr3svq0a" path="res://ui/assets/tick_full_2.png" id="4_vth10"]
@@ -207,7 +207,7 @@ layout_mode = 2
 [node name="Panel" type="Panel" parent="HBoxContainer/OverviewContainer" unique_id=1466218596]
 show_behind_parent = true
 z_index = 1
-material = ExtResource("2_ey53m")
+material = ExtResource("3_5rfxh")
 layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/OverviewContainer" unique_id=1553425607]
@@ -378,7 +378,7 @@ layout_mode = 2
 
 [node name="Panel" type="Panel" parent="HBoxContainer/Inventory" unique_id=1369080920]
 show_behind_parent = true
-material = ExtResource("2_ey53m")
+material = ExtResource("3_5rfxh")
 layout_mode = 2
 mouse_filter = 1
 
@@ -582,7 +582,7 @@ layout_mode = 2
 
 [node name="Panel" type="Panel" parent="HBoxContainer/StatCard" unique_id=741300412]
 show_behind_parent = true
-material = ExtResource("2_ey53m")
+material = ExtResource("3_5rfxh")
 layout_mode = 2
 mouse_filter = 1
 
@@ -936,7 +936,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_ochdy")
 [node name="Panel2" type="Panel" parent="HBoxContainer/LevelUp" unique_id=1734445676]
 show_behind_parent = true
 z_index = 1
-material = ExtResource("2_ey53m")
+material = ExtResource("3_5rfxh")
 layout_mode = 2
 mouse_filter = 1
 
