@@ -206,11 +206,11 @@ var portrait_index : int = 0
 var level : int = 0
 var xp : float = 0.0
 var assigned_station : CellData.CellType = CellData.CellType.NONE
-var assigned_coords : Vector2i = WorldModule.INVALID_POS:
-	set(value):
-		assigned_coords = value
-		if OS.is_debug_build():
-			print("Crew " + crew_name + " assigned to " + str(assigned_coords))
+var assigned_coords : Vector2i = WorldModule.INVALID_POS#:
+	#set(value):
+	#	assigned_coords = value
+	#	if OS.is_debug_build():
+	#		print_verbose("Crew " + crew_name + " assigned to " + str(assigned_coords))
 #var inventory : Dictionary[GameData.ItemType, int] = {
 #	GameData.ItemType.PISTOL : 1,
 #	GameData.ItemType.AMMO_PISTOL : 70,
