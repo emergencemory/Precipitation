@@ -189,6 +189,9 @@ func _on_request_overlay(overlay_type : OverlayType = OverlayType.NONE, context 
 					system_hud_instance.right_sidebar.visible = (overlay_type != OverlayType.PREP)
 					system_hud_instance.add_child(overlay_instance)
 			elif current_ui_state == UIState.BOARDING_PHASE_HUD or fallback_ui_state == UIState.BOARDING_PHASE_HUD:
+				var summary_screen : Control =  _get_visible_overlay(OverlayType.SUMMARY)
+				if is_instance_valid(summary_screen):
+					return
 				boarding_hud_instance.add_child(overlay_instance)
 
 	if is_instance_valid(overlay_instance):

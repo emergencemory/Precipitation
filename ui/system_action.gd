@@ -112,12 +112,16 @@ var _eval_label : Label = null
 var _detail_label : Label = null
 var _gen_readout_labels : Dictionary[ShipData.SystemType, Label] = {}
 var _gen_dropdowns : Dictionary[ShipData.SystemType, OptionButton] = {}
-
+var _turn_manager_ref : TurnManager = null
+var _base_accept_text : String = "Accept"
 
 func _ready() -> void:
 	var err : Error = accept_button.pressed.connect(_on_accept_button_pressed)
 	if err != OK and OS.is_debug_build():
 		printerr("System Action failed to connect accept button signal")
+
+	if not accept_button.text.is_empty():
+		_base_accept_text = accept_button.text
 
 	dynamic_container = VBoxContainer.new()
 	dynamic_container.name = "DynamicControls"
@@ -125,21 +129,81 @@ func _ready() -> void:
 	vbox.add_child(dynamic_container)
 	vbox.move_child(dynamic_container, hbox.get_index())
 
-	#if OS.is_debug_build():
-	#	debug_lose = Button.new()
-	#	debug_lose.text = "(Ends "
-	#	debug_lose.pressed.connect(SignalBus.debug_disable_self.emit)
-	#	hbox.add_child(debug_lose)
-	#	debug_win = Button.new()
-	#	debug_win.text = "turn)"
-	#	debug_win.pressed.connect(SignalBus.debug_disable_other.emit)
-	#	hbox.add_child(debug_win)
+	SignalBus.bind_turn_manager.connect(_on_bind_turn_manager)
+	SignalBus.select_crew.connect(_on_select_crew_changed)
+	var settings_node : Node = get_node_or_null("/root/GlobalSettings")
+	if is_instance_valid(settings_node) and settings_node.has_signal("input_mode_changed"):
+		settings_node.input_mode_changed.connect(_refresh_accept_button_label)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if self.is_visible_in_tree() and event is InputEventKey and event.is_pressed() and event.is_action_pressed("execute"):
+	_refresh_accept_button_label()
+
+
+func _on_bind_turn_manager(turn_manager : TurnManager) -> void:
+	_turn_manager_ref = turn_manager
+	_refresh_accept_button_label()
+
+
+func _on_select_crew_changed(_crew_data : CrewData) -> void:
+	_refresh_accept_button_label()
+
+
+func _is_controlling_character() -> bool:
+	return is_instance_valid(_turn_manager_ref) and is_instance_valid(_turn_manager_ref.selected_crew)
+
+
+func _get_hotkey_display(action_name : StringName) -> String:
+	var use_controller : bool = (GlobalSettings.current_control_mode == GlobalSettings.ControlMode.CONTROLLER)
+	var binding_dict : Dictionary[String, Array] = (
+		GlobalSettings.controller_inputs
+		if use_controller else
+		GlobalSettings.mouse_keyboard_inputs
+	)
+	var tokens : Array = binding_dict.get(String(action_name), [])
+	if tokens.is_empty():
+		return ""
+	var ev : InputEvent = GlobalSettings.create_input_event_from_string(str(tokens[0]))
+	if ev == null:
+		return ""
+	return GlobalSettings.format_event_display_string(ev)
+
+
+func _refresh_accept_button_label() -> void:
+	if not is_instance_valid(accept_button):
+		return
+
+	if _is_controlling_character():
+		var hud_key : String = _get_hotkey_display(&"focus_hud")
+		if hud_key.is_empty():
+			hud_key = _get_hotkey_display(&"cancel")
+		accept_button.text = "%s (refocus - %s)" % [_base_accept_text, hud_key] if not hud_key.is_empty() else _base_accept_text
+	else:
+		var exec_key : String = _get_hotkey_display(&"execute")
+		accept_button.text = "%s [%s]" % [_base_accept_text, exec_key] if not exec_key.is_empty() else _base_accept_text
+
+func _can_accept_hud_hotkeys() -> bool:
+	if not visible or not is_inside_tree():
+		return false
+	var parent_hud : CanvasItem = get_parent() as CanvasItem
+	if is_instance_valid(parent_hud) and not parent_hud.visible:
+		return false
+	return true
+
+
+func _unhandled_input(event : InputEvent) -> void:
+	if not _can_accept_hud_hotkeys():
+		return
+
+	if not _is_controlling_character() and event.is_action_pressed("execute"):
 		_on_accept_button_pressed()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("cancel"):
 		accept_button.grab_focus()
+		get_viewport().set_input_as_handled()
+#func _unhandled_input(event: InputEvent) -> void:
+#	if self.is_visible_in_tree() and event is InputEventKey and event.is_pressed() and event.is_action_pressed("execute"):
+#		_on_accept_button_pressed()
+#	elif event.is_action_pressed("cancel"):
+#		accept_button.grab_focus()
 
 
 func _on_accept_button_pressed() -> void:
@@ -181,6 +245,7 @@ func initialize(context : Dictionary) -> void:
 	dynamic_container.add_child(header_row)
 
 	visible = true
+	_refresh_accept_button_label()
 	match active_system:
 		PhaseManager.SystemState.GENERATOR:
 			_build_generator_controls()

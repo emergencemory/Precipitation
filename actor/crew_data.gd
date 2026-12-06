@@ -205,7 +205,12 @@ var id : String = ""
 var portrait_index : int = 0
 var level : int = 0
 var xp : float = 0.0
-
+var assigned_station : CellData.CellType = CellData.CellType.NONE
+var assigned_coords : Vector2i = WorldModule.INVALID_POS:
+	set(value):
+		assigned_coords = value
+		if OS.is_debug_build():
+			print("Crew " + crew_name + " assigned to " + str(assigned_coords))
 #var inventory : Dictionary[GameData.ItemType, int] = {
 #	GameData.ItemType.PISTOL : 1,
 #	GameData.ItemType.AMMO_PISTOL : 70,
@@ -295,6 +300,13 @@ static func deserialize(data : Dictionary) -> CrewData:
 	crew_member.equip_item(weapon)
 	crew_member.reload_current_item()
 	#crew_member.calc_encumberance()
+	var saved_station : int = int(data.get("assigned_station", CellData.CellType.NONE))
+	if CellData.CellType.values().has(saved_station):
+		crew_member.assigned_station = saved_station as CellData.CellType
+	var saved_x : int = int(data.get("assigned_cell_x", WorldModule.INVALID_POS.x))
+	var saved_y : int = int(data.get("assigned_cell_y", WorldModule.INVALID_POS.y))
+	crew_member.assigned_coords = Vector2i(saved_x, saved_y)
+	
 	return crew_member
 
 func serialize() -> Dictionary:
@@ -304,7 +316,9 @@ func serialize() -> Dictionary:
 	crew_dict["xp"] = xp
 	crew_dict["stats"] = stats
 	crew_dict["current_item"] = current_item
-	#crew_dict["inventory"] = inventory
+	crew_dict["assigned_station"] = assigned_station
+	crew_dict["assigned_cell_x"] = assigned_coords.x
+	crew_dict["assigned_cell_y"] = assigned_coords.y
 	return crew_dict
 
 func reset_state() -> void:

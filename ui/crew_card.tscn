@@ -599,7 +599,12 @@ horizontal_alignment = 1
 [node name="RerollButton" type="Button" parent="HBoxContainer/StatCard/VBoxContainer/Title" unique_id=1809173834]
 visible = false
 modulate = Color(0.65882355, 1, 0.6117647, 1)
-layout_mode = 0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_font_sizes/font_size = 7
 text = "Reroll for 1000
 "

@@ -2,6 +2,7 @@ extends MarginContainer
 class_name Prep
 
 
+
 @onready var menu_button: Button = $TopBar/MenuButton
 @onready var accept_button: Button = $DialogueBox/PanelContainer/VBoxContainer/AcceptButton
 @onready var prep_crew: CrewContainer = $MarginContainer/PrepCrew

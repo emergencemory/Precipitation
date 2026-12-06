@@ -49,10 +49,12 @@ script = ExtResource("1_uohh0")
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=2095730426]
 layout_mode = 2
+mouse_filter = 2
 
 [node name="Panel" type="Panel" parent="PanelContainer" unique_id=682450880]
 material = SubResource("ShaderMaterial_q0t40")
 layout_mode = 2
+mouse_filter = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=291329491]
 layout_mode = 2
@@ -70,8 +72,9 @@ alignment = 1
 
 [node name="Unbuckle" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1713042106]
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("12_uone4")
-autowrap_mode = 1
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Unbuckle" unique_id=1837787756]
@@ -81,10 +84,11 @@ anchor_right = 1.0
 offset_bottom = 23.0
 grow_horizontal = 2
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 10
 text = "Release
 Restraints"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Unbuckle" unique_id=980242474]
 visible = false
@@ -97,15 +101,17 @@ offset_top = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 10
 text = "AP: 1"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Objective" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=33352980]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("5_fcye0")
-autowrap_mode = 1
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Objective" unique_id=1382077655]
@@ -115,9 +121,10 @@ anchor_right = 1.0
 offset_bottom = 23.0
 grow_horizontal = 2
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 10
 text = "Objective"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Objective" unique_id=1828170204]
 visible = false
@@ -130,15 +137,17 @@ offset_top = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 10
 text = "AP: 1"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Move" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1216333266]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("9_j0dpu")
-autowrap_mode = 1
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Move" unique_id=151406577]
@@ -148,9 +157,10 @@ anchor_right = 1.0
 offset_bottom = 23.0
 grow_horizontal = 2
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 10
 text = "Move"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Move" unique_id=335754689]
 visible = false
@@ -163,14 +173,17 @@ offset_top = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 10
 text = "AP: 1"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Attack" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=2048070561]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("4_whosr")
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Attack" unique_id=2120198365]
@@ -180,9 +193,10 @@ anchor_right = 1.0
 offset_bottom = 23.0
 grow_horizontal = 2
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 10
 text = "Attack"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Attack" unique_id=813943042]
 visible = false
@@ -195,15 +209,17 @@ offset_top = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 10
 text = "AP: 0"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Overwatch" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1660848188]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("10_yl1br")
-autowrap_mode = 1
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Overwatch" unique_id=167719366]
@@ -235,7 +251,9 @@ horizontal_alignment = 1
 [node name="HunkerDown" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=420882976]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("5_4t8ui")
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/HunkerDown" unique_id=1375858872]
@@ -267,7 +285,9 @@ horizontal_alignment = 1
 [node name="Reload" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1552038048]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("7_2dneh")
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Reload" unique_id=1116899607]
@@ -299,7 +319,9 @@ horizontal_alignment = 1
 [node name="Repair" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1590316014]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("6_btui3")
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Repair" unique_id=770210733]
@@ -331,8 +353,9 @@ horizontal_alignment = 1
 [node name="Helm" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=450742133]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("14_ebhih")
-autowrap_mode = 1
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/ActionContainer/Helm" unique_id=2033129369]
@@ -376,8 +399,9 @@ horizontal_alignment = 1
 [node name="Buckle" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=331292086]
 visible = false
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("11_asce8")
-autowrap_mode = 1
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Buckle" unique_id=1258289219]
@@ -408,8 +432,9 @@ horizontal_alignment = 1
 
 [node name="Skip" type="Button" parent="PanelContainer/VBoxContainer/ActionContainer" unique_id=1918251235]
 layout_mode = 2
+theme_override_font_sizes/font_size = 10
 icon = ExtResource("8_x7g7h")
-autowrap_mode = 1
+autowrap_mode = 2
 icon_alignment = 1
 
 [node name="Label" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Skip" unique_id=373565809]
@@ -419,9 +444,10 @@ anchor_right = 1.0
 offset_bottom = 23.0
 grow_horizontal = 2
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 10
 text = "Pass Turn"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="APLabel" type="Label" parent="PanelContainer/VBoxContainer/ActionContainer/Skip" unique_id=1658518641]
 visible = false
@@ -434,12 +460,14 @@ offset_top = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/outline_size = 4
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 10
 text = "AP: 0"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="AcceptButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=1875640538]
 visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 10
 text = "Accept"
+autowrap_mode = 2

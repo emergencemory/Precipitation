@@ -86,7 +86,7 @@ func _process(delta : float) -> void:
 		var factor : float = 1.0 + (zoom_axis * KEYBOARD_ZOOM_SPEED * delta)
 		var focal : Vector2 = (
 			grid_overlay_ref.get_viewport().get_mouse_position()
-			if GlobalSettings.current_control_mode == GlobalSettings.ControlMode.KEYBOARD_MOUSE else
+			if GlobalSettings.current_control_mode not in [GlobalSettings.ControlMode.CONTROLLER, GlobalSettings.ControlMode.TOUCH] else
 			grid_overlay_ref.get_viewport().get_visible_rect().size * 0.5
 		)
 		SignalBus.request_camera_zoom.emit(factor, focal)

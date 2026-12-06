@@ -429,7 +429,11 @@ static func debug_print_input_map(include_builtin_ui : bool = false) -> void:
 # ==============================================================================
 
 func init_audio_settings() -> void:
-	set_music_volume(0.0)
+	if OS.is_debug_build():
+		set_music_volume(-100.0)
+	else:
+		set_music_volume(0.0)
+
 	set_sfx_volume(2.5)
 
 

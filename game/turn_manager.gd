@@ -18,9 +18,11 @@ const ROUND_BANNER_DELAY : float = 0.45
 const AI_PRE_ACTION_DELAY : float = 0.35
 const AI_POST_MOVE_DELAY : float = 0.25
 const MOVE_STEP_DURATION : float = 0.20
-#const MOVE_STEP_CADENCE_DELAY : float = 0.03
-const OVERWATCH_PEEK_HOLD_DELAY : float = 0.28
-const OVERWATCH_POST_SHOT_DELAY : float = 0.32
+const SHOT_CAM_PAN_SEC : float = 0.20
+const SHOT_CAM_BEAT_SEC : float = 0.32
+const POST_SHOT_PAUSE_SEC : float = 0.65
+const OVERWATCH_PEEK_HOLD_DELAY : float = 0.60
+const OVERWATCH_POST_SHOT_DELAY : float = 0.60
 
 var turn_state : TurnState = TurnState.NONE
 var selected_crew : CrewData = null
@@ -98,7 +100,6 @@ func _on_request_prime_crew_action(action_type : CrewData.ActionType) -> void:
 	if action_type == CrewData.ActionType.SHOOT:
 		_focus_closest_shoot_target(selected_crew)
 
-
 func _focus_closest_shoot_target(shooter : CrewData) -> void:
 	if not is_instance_valid(shooter) or shooter.current_cell == null or not is_instance_valid(match_manager_ref):
 		return
@@ -120,11 +121,11 @@ func _focus_closest_shoot_target(shooter : CrewData) -> void:
 	if closest_target != null:
 		var target_pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(closest_target, null)
 		if is_instance_valid(target_pawn):
-			
-			match_manager_ref.focus_camera_on_world_pos(target_pawn.global_position, match_manager_ref.world_to_local_pos(shooter.current_cell.world_coords), 0.11)
-	_refresh_selection_overlays()
+			match_manager_ref.focus_camera_on_world_pos(target_pawn.global_position, Vector2.INF, 0.15)
 
 func _refresh_selection_overlays() -> void:
+	if turn_state == TurnState.ACTION:
+		return
 	if not is_instance_valid(match_manager_ref) or not is_instance_valid(match_manager_ref.grid_overlay):
 		return
 
@@ -139,7 +140,7 @@ func _refresh_selection_overlays() -> void:
 	if not match_manager_ref.own_crew.has(selected_crew):
 		_sync_crew_action_bar()
 		return
-	if is_instance_valid(match_manager_ref.own_ship_map_instance):
+	if primed_action != CrewData.ActionType.SHOOT and is_instance_valid(match_manager_ref.own_ship_map_instance):
 		match_manager_ref.own_ship_map_instance.reposition_camera(
 			match_manager_ref.world_to_local_pos(selected_crew.current_cell.world_coords)
 		)
@@ -361,7 +362,7 @@ func _execute_interruptible_move(crew : CrewData, move_path : Array[Vector2i]) -
 			if face_dir != Vector2i.ZERO:
 				pawn.set_dir(face_dir)
 			var dest_global : Vector2 = match_manager_ref.world_to_local_pos(step_coord)
-			match_manager_ref.focus_camera_on_world_pos(pawn.global_position, dest_global, MOVE_STEP_DURATION)
+			match_manager_ref.focus_camera_on_world_pos(dest_global, Vector2.INF, MOVE_STEP_DURATION)
 			var walk_tween : Tween = create_tween()
 			walk_tween.tween_property(pawn, "global_position", dest_global, MOVE_STEP_DURATION).set_trans(Tween.TRANS_LINEAR)
 			await walk_tween.finished
@@ -424,9 +425,8 @@ func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData) -> bo
 		watcher.overwatch_order_id = -1
 
 		var watcher_pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(watcher, null)
-		var subject_pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(subject, null)
-		if is_instance_valid(watcher_pawn) and is_instance_valid(subject_pawn):
-			match_manager_ref.focus_camera_on_world_pos(watcher_pawn.global_position, subject_pawn.global_position, 0.22)
+		if is_instance_valid(watcher_pawn):
+			match_manager_ref.focus_camera_on_world_pos(watcher_pawn.global_position, Vector2.INF, SHOT_CAM_PAN_SEC)
 
 		SignalBus.add_to_log.emit("%s triggers overwatch on %s!" % [watcher.crew_name, subject.crew_name])
 
@@ -442,11 +442,10 @@ func _trigger_overwatch_chain(subject : CrewData, trigger_cell : CellData) -> bo
 			await _end_pawn_peek(watcher)
 			continue
 
-		var did_hit : bool = await _resolve_ranged_shot(watcher, subject, true)
+		# Watcher was just framed during peek; skip redundant shooter pan and pan straight to target -> beat -> fire -> beat
+		var did_hit : bool = await _resolve_ranged_shot(watcher, subject, true, true)
 		if did_hit:
 			subject_hit = true
-
-		await get_tree().create_timer(OVERWATCH_POST_SHOT_DELAY).timeout
 
 		if watcher.current_state == CrewData.CrewState.ACTING:
 			watcher.current_state = CrewData.CrewState.IDLE
@@ -481,8 +480,9 @@ func _apply_action_world_effects(crew : CrewData, action_type : CrewData.ActionT
 	match action_type:
 		CrewData.ActionType.SHOOT:
 			if is_instance_valid(target_cell.crew_member):
-				
-				await _resolve_ranged_shot(crew, target_cell.crew_member, false)
+				var is_player_shooter : bool = match_manager_ref.own_crew.has(crew)
+				# Player is already looking at the target; only pan to shooter first on AI shots
+				await _resolve_ranged_shot(crew, target_cell.crew_member, false, is_player_shooter)
 		CrewData.ActionType.REPAIR:
 			var target_ship : ShipData = match_manager_ref.own_ship if match_manager_ref.own_crew.has(crew) else match_manager_ref.other_ship
 			execute_system_repair(crew, target_ship, target_cell)
@@ -609,10 +609,15 @@ func _segment_intersects_adjacent_cover(delta : Vector2, dir : Vector2i) -> bool
 	# 0.65 half-width catches diagonal shots clipping the corner of an adjacent cover tile while ignoring flanks
 	return minf(lat_near, lat_far) <= 0.65
 
-func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : bool = false) -> bool:
+func _resolve_ranged_shot(
+	shooter : CrewData,
+	target : CrewData,
+	is_overwatch : bool = false,
+	skip_shooter_focus : bool = false
+) -> bool:
 	if not is_instance_valid(shooter) or not is_instance_valid(target) or shooter.current_cell == null or target.current_cell == null:
 		return false
-	
+
 	var item_props : Dictionary = GameData.ITEM_DATA.get(shooter.current_item, {})
 	var configured_burst : int = maxi(1, int(item_props.get(GameData.ItemAttribute.BURST_COUNT, 1)))
 	var shots_to_fire : int = mini(configured_burst, shooter.current_ammo)
@@ -627,6 +632,22 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 
 	var shooter_pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(shooter, null)
 	var target_pawn : Pawn = match_manager_ref.crew_pawn_lookup.get(target, null)
+# 1. Focus camera on shooter -> beat (AI shots only; Overwatch frames watcher during peek)
+	if not skip_shooter_focus and is_instance_valid(shooter_pawn):
+		match_manager_ref.focus_camera_on_world_pos(shooter_pawn.global_position, Vector2.INF, SHOT_CAM_PAN_SEC)
+		await get_tree().create_timer(SHOT_CAM_BEAT_SEC).timeout
+
+	if not is_instance_valid(shooter) or shooter.current_state == CrewData.CrewState.DEAD:
+		return false
+	if not is_instance_valid(target) or target.current_state == CrewData.CrewState.DEAD:
+		return false
+
+	# 2. Focus camera on target -> beat (settle immediately if player is already aiming at target)
+	if is_instance_valid(target_pawn):
+		var is_player_direct_shot : bool = skip_shooter_focus and not is_overwatch
+		match_manager_ref.focus_camera_on_world_pos(target_pawn.global_position, Vector2.INF, SHOT_CAM_PAN_SEC)
+		await get_tree().create_timer(SHOT_CAM_PAN_SEC if is_player_direct_shot else SHOT_CAM_BEAT_SEC).timeout
+
 
 	var any_hit : bool = false
 	var hits_landed : int = 0
@@ -634,12 +655,10 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 	var target_killed : bool = false
 	var shot_rolls : Array[Dictionary] = []
 
-	if is_instance_valid(shooter_pawn) and is_instance_valid(target_pawn):
-		match_manager_ref.focus_camera_on_world_pos(shooter_pawn.global_position, target_pawn.global_position, 0.20)
 	var shot_sfx : GameManager.SFXType = item_props.get(GameData.ItemAttribute.SFX_TYPE, GameManager.SFXType.PDC_SHORT)
-	# Rapid 0.055s cadence for 3+ round SMG bursts; 0.09s double-tap for 2-round Carbines
 	var burst_interval : float = 0.055 if configured_burst >= 3 else 0.09
 
+	# 3. Fire burst
 	for shot_idx : int in range(shots_to_fire):
 		if target.current_state == CrewData.CrewState.DEAD or shooter.current_ammo <= 0:
 			break
@@ -648,7 +667,6 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 		var ammo_cap : int = int(item_props.get(GameData.ItemAttribute.AMMO_CAPACITY, shooter.current_ammo))
 		shooter.ammo_changed.emit(shooter.current_ammo, ammo_cap)
 
-		# Fire SFX + muzzle flash immediately on each bullet
 		SignalBus.request_sfx.emit(shot_sfx)
 		if is_instance_valid(shooter_pawn):
 			shooter_pawn._shoot_anim()
@@ -675,7 +693,6 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 		log_entry["result"] = "HIT" if did_hit else "MISS"
 		shot_rolls.append(log_entry)
 
-
 		if did_hit:
 			var died : bool = target.apply_damage(round_dmg)
 			if died:
@@ -691,9 +708,6 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 		if shot_idx < shots_to_fire - 1 and target.current_state != CrewData.CrewState.DEAD:
 			await get_tree().create_timer(burst_interval).timeout
 
-	# Brief recovery after the final bullet so peek_back() doesn't clip the last muzzle flash
-	await get_tree().create_timer(0.11).timeout
-
 	# Consolidated combat log entry for the burst / single shot
 	if not target_killed and target.current_state != CrewData.CrewState.DEAD:
 		if hits_landed > 0:
@@ -707,6 +721,10 @@ func _resolve_ranged_shot(shooter : CrewData, target : CrewData, is_overwatch : 
 	var shot_tag : String = "%s Overwatch" % shooter.crew_name if is_overwatch else "%s Shot" % shooter.crew_name
 	for entry_data : Dictionary in shot_rolls:
 		SignalBus.emit_roll_log(shot_tag, entry_data)
+
+	# 4. Post-shot beat on the target before ending peek / snapping to next turn
+	if is_inside_tree():
+		await get_tree().create_timer(POST_SHOT_PAUSE_SEC).timeout
 
 	return any_hit
 

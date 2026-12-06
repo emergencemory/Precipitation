@@ -62,7 +62,7 @@ var turn_manager_ref : TurnManager = null
 var _current_match_state : MatchManager.MatchState = MatchManager.MatchState.NONE
 var _level_up_rolls : Dictionary[GameData.StatType, int] = {}
 var _selected_level_stats : Array[GameData.StatType] = []
-
+var _crew_slot_index : int = -1
 
 func _ready() -> void:
 	var _err : Error = SignalBus.bind_turn_manager.connect(_on_bind_turn_manager) as Error
@@ -132,11 +132,9 @@ func _bind_level_up_buttons() -> void:
 				btn.pressed.connect(_on_level_up_stat_pressed.bind(stat_type))
 
 
-func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE) -> void:
-	#if OS.is_debug_build():
-	#	print("Loading crew member: " + crew_data.crew_name)
-
+func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = MatchManager.MatchState.NONE, slot_index : int = -1) -> void:
 	_current_match_state = match_state
+	_crew_slot_index = slot_index
 	_unbind_crew_data_signals()
 
 	if not SignalBus.inventory_changed.is_connected(set_inventory):
@@ -188,7 +186,7 @@ func initialize(crew_data : CrewData, match_state : MatchManager.MatchState = Ma
 
 	name_label.text = crew_data.crew_name
 	portrait.texture = load(GameData.PORTRAIT_ARRAY[crew_data.portrait_index])
-
+	_refresh_initiative_badge()
 
 func _unbind_crew_data_signals() -> void:
 	if not is_instance_valid(crew_data_ref):
@@ -294,33 +292,33 @@ func _on_bind_turn_manager(turn_manager : TurnManager) -> void:
 	_refresh_initiative_badge()
 
 
-func _refresh_initiative_badge() -> void:
-	init_label.text = "Test"
-	if crew_data_ref == null:
-		return
-	if not is_instance_valid(turn_manager_ref):
-		if OS.is_debug_build():
-			printerr("Invalid turn_manager_ref")
-		return
-	if crew_data_ref.current_state == CrewData.CrewState.DEAD:
-		init_label.text = "DEAD"
-		init_label.modulate = Color(0.6, 0.2, 0.2)
-		return
-
-	var turn_num : int = turn_manager_ref.get_global_turn_number(crew_data_ref)
-	if turn_num <= 0:
-		init_label.text = "Select"
-		return
-
-	if turn_manager_ref.selected_crew == crew_data_ref:
-		init_label.text = "#%d (NOW)" % turn_num
-		init_label.modulate = Color(0.4, 1.0, 0.5)
-	elif turn_manager_ref.has_unit_acted_this_round(crew_data_ref):
-		init_label.text = "#%d (DONE)" % turn_num
-		init_label.modulate = Color(0.6, 0.6, 0.6)
-	else:
-		init_label.text = "#%d" % turn_num
-		init_label.modulate = Color.WHITE
+#func _refresh_initiative_badge() -> void:
+#	init_label.text = "Test"
+#	if crew_data_ref == null:
+#		return
+#	if not is_instance_valid(turn_manager_ref):
+#		if OS.is_debug_build():
+#			printerr("Invalid turn_manager_ref")
+#		return
+#	if crew_data_ref.current_state == CrewData.CrewState.DEAD:
+#		init_label.text = "DEAD"
+#		init_label.modulate = Color(0.6, 0.2, 0.2)
+#		return
+#
+#	var turn_num : int = turn_manager_ref.get_global_turn_number(crew_data_ref)
+#	if turn_num <= 0:
+#		init_label.text = "Select"
+#		return
+#
+#	if turn_manager_ref.selected_crew == crew_data_ref:
+#		init_label.text = "#%d (NOW)" % turn_num
+#		init_label.modulate = Color(0.4, 1.0, 0.5)
+#	elif turn_manager_ref.has_unit_acted_this_round(crew_data_ref):
+#		init_label.text = "#%d (DONE)" % turn_num
+#		init_label.modulate = Color(0.6, 0.6, 0.6)
+#	else:
+#		init_label.text = "#%d" % turn_num
+#		init_label.modulate = Color.WHITE
 
 
 func _collapse() -> void:
@@ -587,8 +585,49 @@ func _refresh_reroll_button(money : float) -> void:
 	var show_reroll : bool = (
 		_current_match_state == MatchManager.MatchState.PREP
 		and is_instance_valid(crew_data_ref)
-		and crew_data_ref.level == 1
+		and crew_data_ref.xp == 0 #vs level 1
 	)
 	reroll_button.visible = show_reroll
 	if show_reroll:
 		reroll_button.disabled = money < GameData.REROLL_CREW_COST
+
+func _get_select_hotkey_text() -> String:
+	if _crew_slot_index < 0 or _crew_slot_index >= 8:
+		return ""
+	var action_name : String = "select_crew_%d" % (_crew_slot_index + 1)
+	var tokens : Array = GlobalSettings.mouse_keyboard_inputs.get(action_name, [])
+	if not tokens.is_empty():
+		var ev : InputEvent = GlobalSettings.create_input_event_from_string(str(tokens[0]))
+		if ev != null:
+			return GlobalSettings.format_event_display_string(ev)
+	return str(_crew_slot_index + 1)
+
+
+func _refresh_initiative_badge() -> void:
+	init_label.text = "Test"
+	if crew_data_ref == null:
+		return
+	if crew_data_ref.current_state == CrewData.CrewState.DEAD:
+		init_label.text = "DEAD"
+		init_label.modulate = Color(0.6, 0.2, 0.2)
+		return
+
+	var turn_num : int = 0
+	if is_instance_valid(turn_manager_ref):
+		turn_num = turn_manager_ref.get_global_turn_number(crew_data_ref)
+
+	if turn_num <= 0:
+		var hotkey_str : String = _get_select_hotkey_text()
+		init_label.text = "Select (%s)" % hotkey_str if not hotkey_str.is_empty() else "Select"
+		init_label.modulate = Color.WHITE
+		return
+
+	if turn_manager_ref.selected_crew == crew_data_ref:
+		init_label.text = "#%d (NOW)" % turn_num
+		init_label.modulate = Color(0.4, 1.0, 0.5)
+	elif turn_manager_ref.has_unit_acted_this_round(crew_data_ref):
+		init_label.text = "#%d (DONE)" % turn_num
+		init_label.modulate = Color(0.6, 0.6, 0.6)
+	else:
+		init_label.text = "#%d" % turn_num
+		init_label.modulate = Color.WHITE
