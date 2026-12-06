@@ -115,6 +115,29 @@ text = "Show Rolls"
 alignment = 2
 icon_alignment = 2
 
+[node name="DebugContainer" type="HBoxContainer" parent="RightSidebar/PanelContainer/VBoxContainer/CombatLog" unique_id=50323735]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="DebugWin" type="Button" parent="RightSidebar/PanelContainer/VBoxContainer/CombatLog/DebugContainer" unique_id=584665759]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 8
+text = "(Ends"
+alignment = 2
+
+[node name="DebugLose" type="Button" parent="RightSidebar/PanelContainer/VBoxContainer/CombatLog/DebugContainer" unique_id=839961593]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 8
+text = "Turn)"
+alignment = 0
+
 [node name="Panel" type="Panel" parent="RightSidebar/PanelContainer" unique_id=2060438479]
 show_behind_parent = true
 material = ExtResource("6_ru3t1")

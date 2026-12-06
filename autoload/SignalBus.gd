@@ -44,8 +44,8 @@ signal bind_turn_manager(turn_manager : TurnManager)
 signal execute_crew_action_requested(action_type : CrewData.ActionType)
 signal prime_crew_action_requested(action_type : CrewData.ActionType)
 signal request_zoom(out : bool)
-signal debug_disable_self
-signal debug_disable_other
+#signal debug_disable_self
+#signal debug_disable_other
 signal debug_lose
 signal debug_win
 signal request_save_profile
@@ -122,8 +122,8 @@ func _init_signals() -> void:
 	execute_crew_action_requested.emit(CrewData.ActionType.PASS)
 	prime_crew_action_requested.emit(CrewData.ActionType.PASS)
 	request_zoom.emit(false)
-	debug_disable_self.emit()
-	debug_disable_other.emit()
+	#debug_disable_self.emit()
+	#debug_disable_other.emit()
 	debug_lose.emit()
 	debug_win.emit()        
 	request_save_profile.emit()  

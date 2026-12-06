@@ -14,6 +14,14 @@ func _ready() -> void:
 	var _err : Error = OK
 	_err = SignalBus.log_entry_appended.connect(_on_log_entry_appended) as Error
 	_err = SignalBus.show_rolls_changed.connect(_on_show_rolls_changed) as Error
+	if OS.is_debug_build():
+		var debug_win : Button = get_node_or_null("DebugContainer/DebugWin")
+		if is_instance_valid(debug_win):
+			debug_win.pressed.connect(_on_debug_win_pressed)
+		var debug_lose : Button = get_node_or_null("DebugContainer/DebugLose")
+		if is_instance_valid(debug_lose):
+			debug_lose.pressed.connect(_on_debug_lose_pressed)
+
 
 
 func initialize(context : Dictionary) -> void:
@@ -55,3 +63,17 @@ func _append_formatted(entry : String, is_roll : bool) -> void:
 		append_text("[color=a7ffffa0][i]  -> %s[/i][/color]\n" % entry) ##88b4dc
 	else:
 		append_text(entry + "\n")
+
+
+func _on_debug_win_pressed() -> void:
+	printerr("Debug win pressed")
+	if not is_visible_in_tree():
+		return
+	SignalBus.debug_win.emit()
+
+func _on_debug_lose_pressed() -> void:
+	printerr("Debug lose pressed")
+	if not is_visible_in_tree():
+		return
+	SignalBus.debug_lose.emit()
+

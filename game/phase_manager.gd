@@ -155,8 +155,8 @@ func _ready() -> void:
 	_err = SignalBus.resolve_phase_requested.connect(_on_resolve_phase_requested) as Error
 	_err = SignalBus.request_boarding_withdraw.connect(_on_request_boarding_withdraw)  as Error
 	if OS.is_debug_build():
-		_err = SignalBus.debug_disable_self.connect(_on_debug_disable_self)  as Error
-		_err = SignalBus.debug_disable_other.connect(_on_debug_disable_other)  as Error
+		#_err = SignalBus.debug_disable_self.connect(_on_debug_disable_self)  as Error
+		#_err = SignalBus.debug_disable_other.connect(_on_debug_disable_other)  as Error
 		_err = SignalBus.debug_win.connect(_on_debug_win)  as Error
 		_err = SignalBus.debug_lose.connect(_on_debug_lose)  as Error
 
@@ -176,28 +176,28 @@ func is_resolving_system_phase() -> bool:
 		and current_system_state != SystemState.BOARDING
 	)
 	
-func _on_debug_disable_other() -> void:
-	if current_system_state == SystemState.BOARDING or not is_instance_valid(match_manager_ref):
-		return
-	for sys : ShipData.SystemType in match_manager_ref.other_ship.system_hp.keys():
-		match_manager_ref.other_ship.system_hp[sys] = 0.0
-	if _check_combat_transitions(match_manager_ref):
-		return
 
 
 func _on_debug_win() -> void:
 	if not is_instance_valid(match_manager_ref):
 		return
-	if disabled_ship == match_manager_ref.own_ship:
-		# Defending own ship: running out the clock triggers a Draw (surviving crew keep loot & kill XP)
-		boarding_turns_remaining = 0
-		SignalBus.add_to_log.emit("[DEBUG] Reinforcements arrived! Boarding ended in a Draw.")
-		SignalBus.match_over.emit()
+	if current_system_state == SystemState.BOARDING:
+		if disabled_ship == match_manager_ref.own_ship:
+			# Defending own ship: running out the clock triggers a Draw (surviving crew keep loot & kill XP)
+			boarding_turns_remaining = 0
+			SignalBus.add_to_log.emit("[DEBUG] Reinforcements arrived! Boarding ended in a Draw.")
+			SignalBus.match_over.emit()
+		else:
+			# Attacking enemy ship: secures objective for a full Victory (+100 XP & loot)
+			disabled_ship = match_manager_ref.other_ship
+			SignalBus.add_to_log.emit("[DEBUG] Enemy objective secured! Victory!")
+			SignalBus.match_over.emit()
 	else:
-		# Attacking enemy ship: secures objective for a full Victory (+100 XP & loot)
-		disabled_ship = match_manager_ref.other_ship
-		SignalBus.add_to_log.emit("[DEBUG] Enemy objective secured! Victory!")
-		SignalBus.match_over.emit()
+		for sys : ShipData.SystemType in match_manager_ref.other_ship.system_hp.keys():
+			match_manager_ref.other_ship.system_hp[sys] = 0.0
+		if _check_combat_transitions(match_manager_ref):
+			return
+
 
 
 func _on_debug_lose() -> void:

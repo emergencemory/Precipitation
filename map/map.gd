@@ -327,10 +327,12 @@ func _on_request_camera_zoom(zoom_factor : float, screen_focal_pos : Vector2) ->
 		return
 
 	# Keep the world point under screen_focal_pos anchored while zooming
-	var viewport_center : Vector2 = get_viewport().get_visible_rect().size * 0.5
-	var offset_from_center : Vector2 = screen_focal_pos - viewport_center
-	var world_offset_before : Vector2 = offset_from_center / old_zoom
-	var world_offset_after : Vector2 = offset_from_center / new_zoom
+	#var viewport_center : Vector2 = get_viewport().get_visible_rect().size * 0.5
+	#var offset_from_center : Vector2 = screen_focal_pos - viewport_center
+	#var world_offset_before : Vector2 = offset_from_center / old_zoom
+	#var world_offset_after : Vector2 = offset_from_center / new_zoom
 
 	camera_2d.zoom = new_zoom
-	reposition_camera(camera_2d.position + (world_offset_before - world_offset_after))
+
+
+	reposition_camera(camera_2d.position.lerp(screen_focal_pos, 0.1))
