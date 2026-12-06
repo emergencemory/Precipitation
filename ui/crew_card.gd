@@ -585,7 +585,8 @@ func _refresh_reroll_button(money : float) -> void:
 	var show_reroll : bool = (
 		_current_match_state == MatchManager.MatchState.PREP
 		and is_instance_valid(crew_data_ref)
-		and crew_data_ref.xp == 0 #vs level 1
+		and crew_data_ref.xp == 0
+		and crew_data_ref.level == 1
 	)
 	reroll_button.visible = show_reroll
 	if show_reroll:
