@@ -160,14 +160,6 @@ func _ready() -> void:
 		_err = SignalBus.debug_win.connect(_on_debug_win)  as Error
 		_err = SignalBus.debug_lose.connect(_on_debug_lose)  as Error
 
-func _on_debug_disable_self() -> void:
-	if current_system_state == SystemState.BOARDING or not is_instance_valid(match_manager_ref):
-		return
-	for sys : ShipData.SystemType in match_manager_ref.own_ship.system_hp.keys():
-		match_manager_ref.own_ship.system_hp[sys] = 0.0
-	if _check_combat_transitions(match_manager_ref):
-		return
-
 
 func is_resolving_system_phase() -> bool:
 	return (
@@ -175,7 +167,6 @@ func is_resolving_system_phase() -> bool:
 		and current_system_state != SystemState.NONE
 		and current_system_state != SystemState.BOARDING
 	)
-	
 
 
 func _on_debug_win() -> void:
@@ -203,16 +194,22 @@ func _on_debug_win() -> void:
 func _on_debug_lose() -> void:
 	if not is_instance_valid(match_manager_ref):
 		return
-	if disabled_ship == match_manager_ref.own_ship:
-		# Defending own ship with turns remaining triggers Defeat
-		boarding_turns_remaining = maxi(1, boarding_turns_remaining)
-		SignalBus.add_to_log.emit("[DEBUG] Enemy captured our objective! Defeat!")
-		SignalBus.match_over.emit()
-	else:
-		# Attacking enemy ship: running out the 10-turn clock triggers a Draw
-		boarding_turns_remaining = 0
-		SignalBus.add_to_log.emit("[DEBUG] Enemy reinforcements arrived! Boarding ended in a Draw.")
-		SignalBus.match_over.emit()
+	if current_system_state == SystemState.BOARDING:
+		if disabled_ship == match_manager_ref.own_ship:
+			# Defending own ship with turns remaining triggers Defeat
+			boarding_turns_remaining = maxi(1, boarding_turns_remaining)
+			SignalBus.add_to_log.emit("[DEBUG] Enemy captured our objective! Defeat!")
+			SignalBus.match_over.emit()
+		else:
+			# Attacking enemy ship: running out the 10-turn clock triggers a Draw
+			boarding_turns_remaining = 0
+			SignalBus.add_to_log.emit("[DEBUG] Enemy reinforcements arrived! Boarding ended in a Draw.")
+			SignalBus.match_over.emit()
+
+	for sys : ShipData.SystemType in match_manager_ref.own_ship.system_hp.keys():
+		match_manager_ref.own_ship.system_hp[sys] = 0.0
+	if _check_combat_transitions(match_manager_ref):
+		return
 
 func initialize(match_manager : MatchManager, turn_manager : TurnManager) -> void:
 	match_manager_ref = match_manager
