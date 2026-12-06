@@ -1,7 +1,19 @@
 extends Node
 class_name InputManager
 
-const TOUCH_DRAG_CANCEL_PX : float = 8.0
+enum TouchState {
+	NONE,
+	HOLDING,
+	LONG_PRESS,
+	TWO_FINGER_GESTURE,
+}
+
+const KEYBOARD_PAN_SPEED : float = 480.0       # Screen pixels/sec before zoom compensation
+const KEYBOARD_ZOOM_SPEED : float = 1.6        # Continuous zoom rate/sec when holding key/stick
+const WHEEL_ZOOM_IN_FACTOR : float = 1.08
+const WHEEL_ZOOM_OUT_FACTOR : float = 0.925
+const LONG_PRESS_THRESHOLD : float = 0.35      # Seconds to trigger cancel/back on hold
+const LONG_PRESS_MOVE_TOLERANCE_PX : float = 14.0
 
 var match_manager_ref : MatchManager = null
 var phase_manager_ref : PhaseManager = null
@@ -13,12 +25,20 @@ var _move_waypoints : Array[Vector2i] = []
 var _committed_path : Array[Vector2i] = []
 var _waypoint_path_lengths : Array[int] = []
 
-# Press-and-release state (shared cleanly across PC mouse, gamepad, and mobile touch)
-var _pointer_down : bool = false
-var _pointer_is_touch : bool = false
-var _active_touch_index : int = -1
-var _touch_drag_distance : float = 0.0
-var _pointer_cancelled : bool = false
+# Mouse hold-and-release state
+var _mouse_select_down : bool = false
+var _mouse_select_cancelled : bool = false
+
+# Touch gesture state
+var _touch_state : TouchState = TouchState.NONE
+var _touches : Dictionary[int, Vector2] = {}
+var _primary_touch_index : int = -1
+var _touch_start_pos : Vector2 = Vector2.ZERO
+var _last_touch_pos : Vector2 = Vector2.ZERO
+var _touch_start_time : float = 0.0
+var _touch_moved_past_hold : bool = false
+var _prev_pinch_distance : float = 0.0
+var _prev_pinch_center : Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
@@ -36,6 +56,10 @@ func bind_grid_overlay(overlay : GridOverlay) -> void:
 	grid_overlay_ref = overlay
 
 
+func _is_tactical_view_active() -> bool:
+	return is_instance_valid(match_manager_ref) and is_instance_valid(grid_overlay_ref) and grid_overlay_ref.visible
+
+
 func _is_player_command_allowed() -> bool:
 	if not is_instance_valid(match_manager_ref) or not is_instance_valid(turn_manager_ref) or not is_instance_valid(phase_manager_ref):
 		return false
@@ -47,25 +71,66 @@ func _is_player_command_allowed() -> bool:
 	return true
 
 
-func _reset_pointer_state() -> void:
-	_pointer_down = false
-	_pointer_is_touch = false
-	_active_touch_index = -1
-	_touch_drag_distance = 0.0
-	_pointer_cancelled = false
+func _process(delta : float) -> void:
+	if not _is_tactical_view_active():
+		return
+
+	# 1. Accumulated keyboard / gamepad camera pan
+	var pan_vec : Vector2 = _get_accumulated_pan_vector()
+	if pan_vec != Vector2.ZERO:
+		SignalBus.request_camera_pan.emit(pan_vec * KEYBOARD_PAN_SPEED * delta)
+
+	# 2. Continuous keyboard / gamepad zoom (Right Stick Y or held +/- keys)
+	var zoom_axis : float = Input.get_axis("zoom_out", "zoom_in")
+	if absf(zoom_axis) > 0.15:
+		var factor : float = 1.0 + (zoom_axis * KEYBOARD_ZOOM_SPEED * delta)
+		var focal : Vector2 = (
+			grid_overlay_ref.get_viewport().get_mouse_position()
+			if GlobalSettings.current_control_mode == GlobalSettings.ControlMode.KEYBOARD_MOUSE else
+			grid_overlay_ref.get_viewport().get_visible_rect().size * 0.5
+		)
+		SignalBus.request_camera_zoom.emit(factor, focal)
+
+	# 3. Single-finger long-press detection -> triggers cancel / back step
+	if _touch_state == TouchState.HOLDING and not _touch_moved_past_hold and _touches.size() == 1:
+		var held_sec : float = (Time.get_ticks_msec() / 1000.0) - _touch_start_time
+		if held_sec >= LONG_PRESS_THRESHOLD:
+			_touch_state = TouchState.LONG_PRESS
+			if DisplayServer.is_touchscreen_available():
+				Input.vibrate_handheld(40)
+			_handle_cancel_action()
 
 
-func _event_to_world_coord(event : InputEvent) -> Vector2i:
-	var local_event : InputEvent = grid_overlay_ref.make_input_local(event)
-	var local_pos : Vector2 = Vector2.ZERO
-	if local_event is InputEventMouse:
-		local_pos = (local_event as InputEventMouse).position
-	elif local_event is InputEventScreenTouch:
-		local_pos = (local_event as InputEventScreenTouch).position
-	elif local_event is InputEventScreenDrag:
-		local_pos = (local_event as InputEventScreenDrag).position
-	else:
-		local_pos = grid_overlay_ref.get_local_mouse_position()
+func _get_accumulated_pan_vector() -> Vector2:
+	var raw_pan : Vector2 = Input.get_vector("pan_left", "pan_right", "pan_up", "pan_down")
+	if raw_pan == Vector2.ZERO:
+		return Vector2.ZERO
+
+	# Avoid panning the camera with W/A/S/D while those same keys are stepping waypoints
+	var stepping_waypoints : bool = (
+		_is_player_command_allowed()
+		and turn_manager_ref.primed_action == CrewData.ActionType.MOVE
+		and is_instance_valid(turn_manager_ref.selected_crew)
+	)
+	if stepping_waypoints:
+		var move_vec : Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if move_vec != Vector2.ZERO:
+			# Still allow Arrow keys or Left Stick if pressed simultaneously
+			var alt_x : float = Input.get_joy_axis(0, JOY_AXIS_LEFT_X)
+			var alt_y : float = Input.get_joy_axis(0, JOY_AXIS_LEFT_Y)
+			if Input.is_key_pressed(KEY_LEFT): alt_x -= 1.0
+			if Input.is_key_pressed(KEY_RIGHT): alt_x += 1.0
+			if Input.is_key_pressed(KEY_UP): alt_y -= 1.0
+			if Input.is_key_pressed(KEY_DOWN): alt_y += 1.0
+			var alt_pan : Vector2 = Vector2(alt_x, alt_y)
+			return alt_pan.normalized() if alt_pan.length() > 1.0 else (alt_pan if alt_pan.length() > 0.15 else Vector2.ZERO)
+
+	return raw_pan
+
+
+func _screen_pos_to_world_coord(screen_pos : Vector2) -> Vector2i:
+	var canvas_xform : Transform2D = grid_overlay_ref.get_global_transform_with_canvas()
+	var local_pos : Vector2 = canvas_xform.affine_inverse() * screen_pos
 	return match_manager_ref.local_pos_to_world(local_pos)
 
 
@@ -78,68 +143,59 @@ func _update_hover_from_coord(new_coord : Vector2i) -> void:
 
 
 func _unhandled_input(event : InputEvent) -> void:
-	if not is_instance_valid(match_manager_ref) or not is_instance_valid(grid_overlay_ref) or not grid_overlay_ref.visible:
+	if not _is_tactical_view_active():
 		return
 
 	# Ignore synthetic mouse events generated by Emulate Mouse From Touch
 	if event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 
-	# 1. Camera zoom wheel (always allowed)
+	# 1. Discrete mouse wheel / tap zoom_in & zoom_out
 	if event is InputEventMouseButton and event.pressed:
-		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			SignalBus.request_zoom.emit(false)
+		if event.is_action("zoom_in"):
+			SignalBus.request_camera_zoom.emit(WHEEL_ZOOM_IN_FACTOR, event.position)
 			get_viewport().set_input_as_handled()
 			return
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			SignalBus.request_zoom.emit(true)
+		elif event.is_action("zoom_out"):
+			SignalBus.request_camera_zoom.emit(WHEEL_ZOOM_OUT_FACTOR, event.position)
 			get_viewport().set_input_as_handled()
 			return
 
-	# 2. Mouse hover tracking (also updates preview live while holding left-click)
-	if event is InputEventMouseMotion:
-		_update_hover_from_coord(_event_to_world_coord(event))
+	# 2. Touch screen press / release (1-finger tap/long-press, 2-finger pan/pinch)
+	if event is InputEventScreenTouch:
+		_handle_screen_touch(event as InputEventScreenTouch)
+		get_viewport().set_input_as_handled()
 		return
 
-	# 3. Touch drag tracking (cancels pending tap if finger drags to pan)
 	if event is InputEventScreenDrag:
-		var drag := event as InputEventScreenDrag
-		if _pointer_down and _pointer_is_touch and drag.index == _active_touch_index:
-			_touch_drag_distance += drag.relative.length()
-			if _touch_drag_distance >= TOUCH_DRAG_CANCEL_PX:
-				_pointer_cancelled = true
+		_handle_screen_drag(event as InputEventScreenDrag)
+		get_viewport().set_input_as_handled()
+		return
+
+	# 3. Mouse hover tracking (updates path/shot preview live, including while holding left-click)
+	if event is InputEventMouseMotion:
+		_update_hover_from_coord(_screen_pos_to_world_coord(event.position))
 		return
 
 	if not _is_player_command_allowed():
-		_reset_pointer_state()
+		_mouse_select_down = false
+		_mouse_select_cancelled = false
 		_update_tactical_previews(null, CrewData.ActionType.PASS, WorldModule.INVALID_POS, _move_waypoints)
 		return
 
-	# 4. Cancel / Right-Click: abort held click -> pop waypoint -> reset primed action -> deselect crew
+	# 4. Cancel / Right-Click
 	var cancel_pressed : bool = event.is_action_pressed("cancel") or (
 		event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT
 	)
 	if cancel_pressed:
-		if _pointer_down:
-			_reset_pointer_state()
+		if _mouse_select_down:
+			_mouse_select_down = false
+			_mouse_select_cancelled = true
 			SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
 			get_viewport().set_input_as_handled()
 			return
-
-		if is_instance_valid(turn_manager_ref.selected_crew):
-			if turn_manager_ref.primed_action == CrewData.ActionType.MOVE and _pop_last_move_waypoint(turn_manager_ref.selected_crew):
-				get_viewport().set_input_as_handled()
-				return
-
-			var default_action : CrewData.ActionType = TurnManager._get_default_action_for_crew(turn_manager_ref.selected_crew)
-			if turn_manager_ref.primed_action != default_action:
-				turn_manager_ref.primed_action = default_action
-				turn_manager_ref._refresh_selection_overlays()
-				SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
-				get_viewport().set_input_as_handled()
-			elif phase_manager_ref.current_crew_state == PhaseManager.CrewState.SELECTED:
-				SignalBus.select_crew.emit(null)
-				get_viewport().set_input_as_handled()
+		if _handle_cancel_action():
+			get_viewport().set_input_as_handled()
 		return
 
 	# 5. Directional 1-tile waypoint stepping when MOVE is primed
@@ -159,58 +215,203 @@ func _unhandled_input(event : InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	# 6. Execute keybind: confirms the last waypoint (or hovered/sole target)
+	# 6. Execute keybind
 	if event.is_action_pressed("execute") and is_instance_valid(turn_manager_ref.selected_crew):
 		_handle_execute_action_key(turn_manager_ref.selected_crew)
 		get_viewport().set_input_as_handled()
 		return
 
-	# 7. Native Touch Press / Release (mobile browsers)
-	if event is InputEventScreenTouch:
-		var touch := event as InputEventScreenTouch
-		if touch.pressed:
-			# Multi-touch cancels single-finger tap
-			if _pointer_down:
-				_pointer_cancelled = true
-				return
-			_pointer_down = true
-			_pointer_is_touch = true
-			_active_touch_index = touch.index
-			_touch_drag_distance = 0.0
-			_pointer_cancelled = false
-			_update_hover_from_coord(_event_to_world_coord(touch))
-			get_viewport().set_input_as_handled()
-		elif _pointer_down and _pointer_is_touch and touch.index == _active_touch_index:
-			var should_execute : bool = not _pointer_cancelled and _touch_drag_distance < TOUCH_DRAG_CANCEL_PX
-			var release_coord : Vector2i = _event_to_world_coord(touch)
-			_reset_pointer_state()
-			if should_execute:
-				_update_hover_from_coord(release_coord)
-				handle_cell_click(_hovered_coord, match_manager_ref.get_world_cell(_hovered_coord))
-			get_viewport().set_input_as_handled()
-		return
-
-	# 8. Desktop Mouse / Controller "select" Press -> Preview, Release -> Execute
+	# 7. Mouse / Gamepad "select": Press -> Preview, Release -> Execute
 	if event.is_action_pressed("select"):
-		_pointer_down = true
-		_pointer_is_touch = false
-		_pointer_cancelled = false
+		_mouse_select_down = true
+		_mouse_select_cancelled = false
 		if event is InputEventMouseButton:
-			_update_hover_from_coord(_event_to_world_coord(event))
+			_update_hover_from_coord(_screen_pos_to_world_coord(event.position))
 		get_viewport().set_input_as_handled()
 		return
 
 	if event.is_action_released("select"):
-		if _pointer_down and not _pointer_is_touch:
-			var should_execute : bool = not _pointer_cancelled
+		if _mouse_select_down:
+			var should_execute : bool = not _mouse_select_cancelled
+			_mouse_select_down = false
+			_mouse_select_cancelled = false
 			if event is InputEventMouseButton:
-				_update_hover_from_coord(_event_to_world_coord(event))
-			_reset_pointer_state()
+				_update_hover_from_coord(_screen_pos_to_world_coord(event.position))
 			if should_execute:
 				handle_cell_click(_hovered_coord, match_manager_ref.get_world_cell(_hovered_coord))
 			get_viewport().set_input_as_handled()
 		return
 
+	# Check crew selection hotkeys (1-8 on keyboard, Right Stick Left/Right or Tab on controller/keyboard)
+	if _handle_crew_selection_hotkeys(event):
+		get_viewport().set_input_as_handled()
+		return
+
+func _handle_crew_selection_hotkeys(event : InputEvent) -> bool:
+	if not is_instance_valid(match_manager_ref) or not is_instance_valid(phase_manager_ref):
+		return false
+
+	# Only allow manual crew switching when player can freely pick units (System Phase)
+	if phase_manager_ref.current_crew_state != PhaseManager.CrewState.SELECTED:
+		return false
+
+	var living_own_crew : Array[CrewData] = []
+	for member : CrewData in match_manager_ref.own_crew:
+		if is_instance_valid(member) and member.current_state != CrewData.CrewState.DEAD:
+			living_own_crew.append(member)
+
+	if living_own_crew.is_empty():
+		return false
+
+	# Direct 1-8 hotkeys
+	for idx : int in range(8):
+		var action_name : String = "select_crew_%d" % (idx + 1)
+		if event.is_action_pressed(action_name):
+			if idx < living_own_crew.size():
+				SignalBus.select_crew.emit(living_own_crew[idx])
+				SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
+			else:
+				SignalBus.request_sfx.emit(GameManager.SFXType.INVALID)
+			return true
+
+	# Relative cycle (next_crew / prev_crew) for controller or Tab
+	var cycle_dir : int = 0
+	if event.is_action_pressed("next_crew"):
+		cycle_dir = 1
+	elif event.is_action_pressed("prev_crew"):
+		cycle_dir = -1
+
+	if cycle_dir != 0:
+		var current_crew : CrewData = turn_manager_ref.selected_crew
+		var current_idx : int = living_own_crew.find(current_crew)
+		var next_idx : int = 0
+		if current_idx != -1:
+			next_idx = posmod(current_idx + cycle_dir, living_own_crew.size())
+		SignalBus.select_crew.emit(living_own_crew[next_idx])
+		SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
+		return true
+
+	return false
+
+
+func _handle_cancel_action() -> bool:
+	# 1. If a HUD button already has focus, release focus back to the tactical grid
+	var viewport : Viewport = get_viewport()
+	var focused : Control = viewport.gui_get_focus_owner() if is_instance_valid(viewport) else null
+	if is_instance_valid(focused):
+		viewport.gui_release_focus()
+		SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
+		return true
+
+	if is_instance_valid(turn_manager_ref.selected_crew):
+		# 2. Pop last queued movement waypoint if any exist
+		if turn_manager_ref.primed_action == CrewData.ActionType.MOVE and _pop_last_move_waypoint(turn_manager_ref.selected_crew):
+			return true
+
+		# 3. Reset a non-default primed action (e.g. SHOOT / REPAIR) back to default (MOVE)
+		var default_action : CrewData.ActionType = TurnManager._get_default_action_for_crew(turn_manager_ref.selected_crew)
+		if turn_manager_ref.primed_action != default_action:
+			turn_manager_ref.primed_action = default_action
+			turn_manager_ref._refresh_selection_overlays()
+			SignalBus.request_sfx.emit(GameManager.SFXType.CLICK_TAP_1)
+			return true
+
+		# 4. In System Phase, deselect the active crew member
+		if phase_manager_ref.current_crew_state == PhaseManager.CrewState.SELECTED:
+			SignalBus.select_crew.emit(null)
+			return true
+
+	# 5. Nothing left on the map to cancel -> hand focus to the visible HUD action buttons
+	SignalBus.request_focus_hud_action.emit()
+	return true
+
+#	return false
+
+# ==============================================================================
+# TOUCH GESTURE HANDLING (1-FINGER TAP/HOLD/LONG-PRESS, 2-FINGER PAN & PINCH)
+# ==============================================================================
+
+func _handle_screen_touch(touch : InputEventScreenTouch) -> void:
+	if touch.pressed:
+		_touches[touch.index] = touch.position
+
+		if _touches.size() == 1:
+			_touch_state = TouchState.HOLDING
+			_primary_touch_index = touch.index
+			_touch_start_pos = touch.position
+			_last_touch_pos = touch.position
+			_touch_start_time = Time.get_ticks_msec() / 1000.0
+			_touch_moved_past_hold = false
+			_prev_pinch_distance = 0.0
+
+			if _is_player_command_allowed():
+				_update_hover_from_coord(_screen_pos_to_world_coord(touch.position))
+		elif _touches.size() >= 2:
+			# Second finger touched down: switch immediately to two-finger pan + pinch zoom
+			_touch_state = TouchState.TWO_FINGER_GESTURE
+			var pts : Array[Vector2] = _touches.values()
+			_prev_pinch_distance = pts[0].distance_to(pts[1])
+			_prev_pinch_center = (pts[0] + pts[1]) * 0.5
+	else:
+		_touches.erase(touch.index)
+
+		if _touches.is_empty():
+			if _touch_state == TouchState.HOLDING and _is_player_command_allowed():
+				_update_hover_from_coord(_screen_pos_to_world_coord(_last_touch_pos))
+				handle_cell_click(_hovered_coord, match_manager_ref.get_world_cell(_hovered_coord))
+			_reset_touch_state()
+		elif _touches.size() == 1 and _touch_state == TouchState.TWO_FINGER_GESTURE:
+			# Keep gesture state until the remaining finger lifts so releasing a pinch never triggers a move
+			_prev_pinch_distance = 0.0
+
+
+func _handle_screen_drag(drag : InputEventScreenDrag) -> void:
+	_touches[drag.index] = drag.position
+
+	if _touches.size() >= 2 or _touch_state == TouchState.TWO_FINGER_GESTURE:
+		_touch_state = TouchState.TWO_FINGER_GESTURE
+		if _touches.size() >= 2:
+			var pts : Array[Vector2] = _touches.values()
+			var current_center : Vector2 = (pts[0] + pts[1]) * 0.5
+			var current_distance : float = pts[0].distance_to(pts[1])
+
+			# Two-finger swipe -> Pan camera
+			if _prev_pinch_center != Vector2.ZERO:
+				var pan_delta : Vector2 = _prev_pinch_center - current_center
+				if pan_delta != Vector2.ZERO:
+					SignalBus.request_camera_pan.emit(pan_delta)
+			_prev_pinch_center = current_center
+
+			# Pinch / unpinch -> Zoom camera around midpoint between fingers
+			if _prev_pinch_distance > 12.0 and current_distance > 12.0:
+				var zoom_factor : float = clampf(current_distance / _prev_pinch_distance, 0.85, 1.15)
+				SignalBus.request_camera_zoom.emit(zoom_factor, current_center)
+			_prev_pinch_distance = current_distance
+		return
+
+	# Single-finger drag: update path / target preview live under finger; cancel long-press if moved far
+	if _touch_state == TouchState.HOLDING and drag.index == _primary_touch_index:
+		_last_touch_pos = drag.position
+		if drag.position.distance_to(_touch_start_pos) > LONG_PRESS_MOVE_TOLERANCE_PX:
+			_touch_moved_past_hold = true
+		if _is_player_command_allowed():
+			_update_hover_from_coord(_screen_pos_to_world_coord(drag.position))
+
+
+func _reset_touch_state() -> void:
+	_touch_state = TouchState.NONE
+	_touches.clear()
+	_primary_touch_index = -1
+	_touch_moved_past_hold = false
+	_prev_pinch_distance = 0.0
+	_prev_pinch_center = Vector2.ZERO
+
+
+
+
+# ==============================================================================
+# WAYPOINT, EXECUTION & HOVER LOGIC (UNCHANGED)
+# ==============================================================================
 
 func _handle_directional_move_step(crew : CrewData, dir : Vector2i) -> void:
 	if not is_instance_valid(crew) or crew.current_cell == null:
@@ -311,7 +512,6 @@ func handle_cell_click(world_coord : Vector2i, cell : CellData) -> void:
 	var primed : CrewData.ActionType = turn_manager_ref.primed_action
 	var has_active_player : bool = is_instance_valid(active_crew) and match_manager_ref.own_crew.has(active_crew)
 
-	# 1. Targeted primed actions (REPAIR, SHOOT, INTERACT, MAN_SYSTEM, STRAP_IN)
 	if has_active_player and primed != CrewData.ActionType.MOVE:
 		if is_instance_valid(grid_overlay_ref) and grid_overlay_ref.targetable_cells.has(world_coord):
 			var path : Array[Vector2i] = match_manager_ref.build_path_to(active_crew.current_cell.world_coords, world_coord)
@@ -323,12 +523,10 @@ func handle_cell_click(world_coord : Vector2i, cell : CellData) -> void:
 		SignalBus.request_sfx.emit(GameManager.SFXType.INVALID)
 		return
 
-	# 2. System Phase: clicking a friendly crew member selects or switches to them
 	if is_system_phase and cell.has_living_crew() and match_manager_ref.own_crew.has(cell.crew_member):
 		SignalBus.select_crew.emit(cell.crew_member)
 		return
 
-	# 3. MOVE mode: prime_waypoint adds a waypoint; regular release executes the stitched path
 	if has_active_player and is_instance_valid(grid_overlay_ref) and grid_overlay_ref.reachable_cells.has(world_coord):
 		if Input.is_action_pressed("prime_waypoint"):
 			_try_add_move_waypoint(active_crew, world_coord)
@@ -343,18 +541,19 @@ func handle_cell_click(world_coord : Vector2i, cell : CellData) -> void:
 				turn_manager_ref.execute_crew_action(active_crew, CrewData.ActionType.MOVE, dest_cell, final_path)
 		return
 
-	# 4. Clicking empty/invalid space in System Phase deselects
 	if is_system_phase:
 		SignalBus.select_crew.emit(null)
 
 
 func _on_select_crew(_crew_data : CrewData) -> void:
-	_reset_pointer_state()
+	_mouse_select_down = false
+	_mouse_select_cancelled = false
 	clear_move_waypoints(false)
 
 
 func _on_prime_crew_action_selected(_action : CrewData.ActionType) -> void:
-	_reset_pointer_state()
+	_mouse_select_down = false
+	_mouse_select_cancelled = false
 	clear_move_waypoints(false)
 
 
@@ -495,12 +694,8 @@ func _update_tactical_previews(
 			var target_crew : CrewData = hovered_cell.crew_member
 			var can_shoot_target : bool = true
 			if not is_instance_valid(grid_overlay_ref) or not grid_overlay_ref.targetable_cells.has(hovered_coord):
-				if OS.is_debug_build():
-					printerr("Overlay invalid or target not in targetable cells")
 				can_shoot_target = false
 			if not selected_crew.can_execute_action(CrewData.ActionType.SHOOT, hovered_cell, turn_manager_ref._get_ship_for_crew(selected_crew)):
-				if OS.is_debug_build():
-					printerr("can execute shoot return false from crewdata")
 				can_shoot_target = false
 			var peek_origin : Vector2i = match_manager_ref.get_peek_world_coord(
 				selected_crew.current_cell.world_coords,

@@ -123,3 +123,9 @@ func _physics_process(delta: float) -> void:
 			fullscreen_button.text = "Fullscreen"
 
 
+func get_initial_focus() -> Control:
+	if is_instance_valid(resume_button) and resume_button.visible:
+		return resume_button
+	if is_instance_valid(play_button) and play_button.visible:
+		return play_button
+	return options_button

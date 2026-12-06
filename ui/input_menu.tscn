@@ -3,16 +3,39 @@
 [ext_resource type="Script" uid="uid://doeticvgn62ke" path="res://ui/input_menu.gd" id="1_gnvoy"]
 
 [node name="Inputs" type="VBoxContainer" unique_id=1032535703]
-custom_minimum_size = Vector2(512, 0)
+custom_minimum_size = Vector2(728, 0)
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -256.0
+offset_top = -52.5
+offset_right = 256.0
+offset_bottom = 52.5
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_gnvoy")
 metadata/_tab_index = 0
 
 [node name="ControllerButton" type="CheckButton" parent="." unique_id=1004623411]
 layout_mode = 2
+size_flags_horizontal = 0
 text = "Controller"
 
-[node name="InputContainer" type="VBoxContainer" parent="." unique_id=1856813867]
+[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=1719420630]
+custom_minimum_size = Vector2(0, 256)
 layout_mode = 2
+size_flags_horizontal = 17
+size_flags_vertical = 19
+follow_focus = true
+draw_focus_border = true
+horizontal_scroll_mode = 0
+
+[node name="InputContainer" type="VBoxContainer" parent="ScrollContainer" unique_id=1856813867]
+layout_mode = 2
+size_flags_horizontal = 19
+size_flags_vertical = 19
 theme_override_constants/separation = 0
 
 [node name="ResetButton" type="Button" parent="." unique_id=849201095]

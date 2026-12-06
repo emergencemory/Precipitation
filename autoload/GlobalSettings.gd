@@ -14,6 +14,8 @@ const ACTION_DISPLAY_NAMES : Dictionary[String, String] = {
 	"pan_down": "Pan Camera Down",
 	"pan_left": "Pan Camera Left",
 	"pan_right": "Pan Camera Right",
+	"zoom_in" : "Zoom In",
+	"zoom_out" : "Zoom Out",
 	"prime_move": "Prime Move",
 	"prime_shoot": "Prime Shoot",
 	"reload": "Reload Weapon",
@@ -26,6 +28,17 @@ const ACTION_DISPLAY_NAMES : Dictionary[String, String] = {
 	"interact": "Interact / Objective",
 	"pass": "End Turn / Pass",
 	"back": "Menu / Back",
+	"focus_hud" : "Set focus to HUD", 
+	"next_crew": "Next Crew Member",
+	"prev_crew": "Previous Crew Member",
+	"select_crew_1": "Select Crew 1",
+	"select_crew_2": "Select Crew 2",
+	"select_crew_3": "Select Crew 3",
+	"select_crew_4": "Select Crew 4",
+	"select_crew_5": "Select Crew 5",
+	"select_crew_6": "Select Crew 6",
+	"select_crew_7": "Select Crew 7",
+	"select_crew_8": "Select Crew 8",
 }
 
 const MOUSE_KEYBOARD_DEFAULT_INPUTS : Dictionary[String, Array] = {
@@ -45,6 +58,8 @@ const MOUSE_KEYBOARD_DEFAULT_INPUTS : Dictionary[String, Array] = {
 	"pan_left": ["Left", "A"],
 	"pan_right": ["Right", "D"],
 	"pan_up": ["Up", "W"],
+	"zoom_in": ["mouse_4", "Equal"],
+	"zoom_out": ["mouse_5", "Minus"],
 	"pass": ["Space"],
 	"prime_move": ["Q"],
 	"prime_shoot": ["Z"],
@@ -54,34 +69,58 @@ const MOUSE_KEYBOARD_DEFAULT_INPUTS : Dictionary[String, Array] = {
 	"select": ["mouse_1"],
 	"strap_in": ["I"],
 	"unstrap": ["U"],
+	"focus_hud" : ["Tab"], 
+	"next_crew": ["BracketRight"],
+	"prev_crew": ["BracketLeft"],
+	"select_crew_1": ["1"],
+	"select_crew_2": ["2"],
+	"select_crew_3": ["3"],
+	"select_crew_4": ["4"],
+	"select_crew_5": ["5"],
+	"select_crew_6": ["6"],
+	"select_crew_7": ["7"],
+	"select_crew_8": ["8"],
 }
 
 const CONTROLLER_DEFAULT_INPUTS : Dictionary[String, Array] = {
-	"back": ["JoyButton_6"],          # Back / Select / Share
-	"cancel": ["JoyButton_1"],        # B / Circle
+	"back": ["JoyButton_6"],           # Start / Menu / Options
+	"cancel": ["JoyButton_1"],         # B / Circle
 	"dev_key": [],
-	"execute": ["JoyButton_2"],       # X / Square
+	"execute": ["JoyButton_2"],        # X / Square
+	"focus_hud": ["JoyButton_4"],      # Back / View / Share
 	"hunker": [],
 	"interact": [],
 	"man_station": [],
-	"move_down": ["JoyButton_12"],    # D-Pad Down
-	"move_left": ["JoyButton_13"],    # D-Pad Left
-	"move_right": ["JoyButton_14"],   # D-Pad Right
-	"move_up": ["JoyButton_11"],      # D-Pad Up
-	"overwatch": ["JoyButton_5"],     # RB / R1
-	"pan_down": ["JoyAxis_1_Pos"],    # Left Stick Down
-	"pan_left": ["JoyAxis_0_Neg"],    # Left Stick Left
-	"pan_right": ["JoyAxis_0_Pos"],   # Left Stick Right
-	"pan_up": ["JoyAxis_1_Neg"],      # Left Stick Up
-	"pass": ["JoyButton_7"],          # Start / Options
-	"prime_move": ["JoyAxis_4_Pos"],  # LT / L2
-	"prime_shoot": ["JoyAxis_5_Pos"], # RT / R2
-	"prime_waypoint": ["JoyButton_4"],# LB / L1
-	"reload": ["JoyButton_3"],        # Y / Triangle
+	"move_down": ["JoyButton_12"],     # D-Pad Down
+	"move_left": ["JoyButton_13"],     # D-Pad Left
+	"move_right": ["JoyButton_14"],    # D-Pad Right
+	"move_up": ["JoyButton_11"],       # D-Pad Up
+	"next_crew": ["JoyAxis_2_Pos"],    # Right Stick Right
+	"overwatch": ["JoyButton_10"],     # RB / R1
+	"pan_down": ["JoyAxis_1_Pos"],     # Left Stick Down
+	"pan_left": ["JoyAxis_0_Neg"],     # Left Stick Left
+	"pan_right": ["JoyAxis_0_Pos"],    # Left Stick Right
+	"pan_up": ["JoyAxis_1_Neg"],       # Left Stick Up
+	"pass": ["JoyButton_6"],           # Start / Menu (or leave Start on "back" and reach Pass via focus_hud)
+	"prev_crew": ["JoyAxis_2_Neg"],    # Right Stick Left
+	"prime_move": ["JoyAxis_4_Pos"],   # LT / L2
+	"prime_shoot": ["JoyAxis_5_Pos"],  # RT / R2
+	"prime_waypoint": ["JoyButton_9"], # LB / L1
+	"reload": ["JoyButton_3"],         # Y / Triangle
 	"repair": [],
-	"select": ["JoyButton_0"],        # A / Cross
-	"strap_in": ["JoyButton_10"],     # R3 (Right Stick Click)
-	"unstrap": ["JoyButton_9"],       # L3 (Left Stick Click)
+	"select": ["JoyButton_0"],         # A / Cross
+	"select_crew_1": [],
+	"select_crew_2": [],
+	"select_crew_3": [],
+	"select_crew_4": [],
+	"select_crew_5": [],
+	"select_crew_6": [],
+	"select_crew_7": [],
+	"select_crew_8": [],
+	"strap_in": ["JoyButton_8"],       # R3 (Right Stick Click)
+	"unstrap": ["JoyButton_7"],        # L3 (Left Stick Click)
+	"zoom_in": ["JoyAxis_3_Neg"],      # Right Stick Up
+	"zoom_out": ["JoyAxis_3_Pos"],     # Right Stick Down
 }
 
 static var mouse_keyboard_inputs : Dictionary[String, Array] = MOUSE_KEYBOARD_DEFAULT_INPUTS.duplicate(true)
@@ -279,27 +318,35 @@ static func reset_all_input_bindings() -> void:
 	controller_inputs = CONTROLLER_DEFAULT_INPUTS.duplicate(true)
 	apply_input_bindings()
 
-
 static func create_input_event_from_string(event_name : String) -> InputEvent:
 	if event_name.is_empty():
 		return null
+	if event_name == "MouseWheelUp":
+		event_name = "mouse_4"
+	elif event_name == "MouseWheelDown":
+		event_name = "mouse_5"
+	elif event_name == "+":
+		event_name = "Equal"
+	elif event_name == "-":
+		event_name = "Minus"
+
 	if event_name.begins_with("mouse_"):
-		var mb := InputEventMouseButton.new()
+		var mb : InputEventMouseButton = InputEventMouseButton.new()
 		mb.button_index = int(event_name.split("_")[1]) as MouseButton
 		return mb
 	if event_name.begins_with("JoyAxis_"):
 		var normalized : String = event_name.replace(" -", "_Neg").replace(" +", "_Pos")
 		var parts : PackedStringArray = normalized.split("_")
-		var jm := InputEventJoypadMotion.new()
+		var jm : InputEventJoypadMotion = InputEventJoypadMotion.new()
 		jm.axis = int(parts[1]) as JoyAxis
 		jm.axis_value = -1.0 if (parts.size() > 2 and parts[2] == "Neg") else 1.0
 		return jm
 	if event_name.begins_with("JoyButton_"):
-		var jb := InputEventJoypadButton.new()
+		var jb : InputEventJoypadButton = InputEventJoypadButton.new()
 		jb.button_index = int(event_name.split("_")[1]) as JoyButton
 		return jb
 
-	var key_ev := InputEventKey.new()
+	var key_ev : InputEventKey = InputEventKey.new()
 	var code : Key = OS.find_keycode_from_string(event_name)
 	key_ev.keycode = code
 	key_ev.physical_keycode = code
@@ -327,6 +374,8 @@ static func format_event_display_string(event : InputEvent) -> String:
 			MOUSE_BUTTON_LEFT: return "Left Click"
 			MOUSE_BUTTON_RIGHT: return "Right Click"
 			MOUSE_BUTTON_MIDDLE: return "Middle Click"
+			MOUSE_BUTTON_WHEEL_UP: return "Wheel Up"
+			MOUSE_BUTTON_WHEEL_DOWN: return "Wheel Down"
 			_: return "Mouse %d" % event.button_index
 	if event is InputEventJoypadButton:
 		return "Pad Button %d" % event.button_index
@@ -337,7 +386,6 @@ static func format_event_display_string(event : InputEvent) -> String:
 	if string_parts.size() > 1:
 		input_string = string_parts[1].split(")")[0]
 	return input_string
-
 
 static func debug_print_input_map(include_builtin_ui : bool = false) -> void:
 	var kbm_dump : Dictionary = {}

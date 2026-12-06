@@ -79,6 +79,10 @@ signal request_boarding_withdraw
 signal request_buy_item(item_type : GameData.ItemType)
 signal request_reroll_crew(crew_data : CrewData)
 signal back_pressed
+signal request_camera_pan(screen_delta : Vector2)
+signal request_camera_zoom(zoom_factor : float, screen_focal_pos : Vector2)
+signal request_focus_hud_action
+signal request_focus_menu
 
 func _init_signals() -> void:
 	toggle_control_lock.emit()
@@ -133,6 +137,10 @@ func _init_signals() -> void:
 	request_buy_item.emit(GameData.ItemType.NO_ITEM)
 	request_reroll_crew.emit(null)
 	back_pressed.emit()
+	request_camera_pan.emit(Vector2.ZERO)
+	request_camera_zoom.emit(0.0, Vector2.ZERO)
+	request_focus_hud_action.emit()
+	request_focus_menu.emit()
 
 func emit_roll_log(category : String, data : Dictionary) -> void:
 	var parts : Array[String] = []

@@ -125,15 +125,15 @@ func _ready() -> void:
 	vbox.add_child(dynamic_container)
 	vbox.move_child(dynamic_container, hbox.get_index())
 
-	#if OS.is_debug_build():
-	#	debug_lose = Button.new()
-	#	debug_lose.text = "Debug disable own ship"
-	#	debug_lose.pressed.connect(SignalBus.debug_disable_self.emit)
-	#	hbox.add_child(debug_lose)
-	#	debug_win = Button.new()
-	#	debug_win.text = "Debug disable other ship"
-	#	debug_win.pressed.connect(SignalBus.debug_disable_other.emit)
-	#	hbox.add_child(debug_win)
+	if OS.is_debug_build():
+		debug_lose = Button.new()
+		debug_lose.text = "Debug disable own ship"
+		debug_lose.pressed.connect(SignalBus.debug_disable_self.emit)
+		hbox.add_child(debug_lose)
+		debug_win = Button.new()
+		debug_win.text = "Debug disable other ship"
+		debug_win.pressed.connect(SignalBus.debug_disable_other.emit)
+		hbox.add_child(debug_win)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if self.is_visible_in_tree() and event is InputEventKey and event.is_pressed() and event.is_action_pressed("execute"):
